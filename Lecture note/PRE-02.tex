@@ -1,0 +1,2208 @@
+% !TeX program = pdflatex
+% PRE-02. Multivariable and Vector Calculus
+% Graduate preparatory lecture notes for the roadmap
+% "Mathematical Foundations for Continuous-Time Generative Modeling".
+% Compile with pdflatex at least twice (contents, cross-references, citations).
+% The file is self-contained: packages, environments, notation and the
+% bibliography are all defined in it.
+\documentclass[11pt,a4paper,oneside,openany]{book}
+% ---------------------------------------------------------------------
+%  Packages
+% ---------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,hmargin=27mm,top=26mm,bottom=27mm,headheight=14pt,headsep=7mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage[shortlabels]{enumitem}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{pict2e}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage[round,authoryear]{natbib}
+\usepackage[pdfencoding=auto,bookmarksnumbered,colorlinks=true,
+  linkcolor=blue!45!black,citecolor=green!35!black,urlcolor=blue!55!black]{hyperref}
+
+% ---------------------------------------------------------------------
+%  Layout
+% ---------------------------------------------------------------------
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{2}
+\setlength{\emergencystretch}{2.5em}
+\allowdisplaybreaks[1]
+\linespread{1.05}
+\raggedbottom
+\setlist{itemsep=1.5pt,topsep=3pt}
+\definecolor{coursecolor}{rgb}{0.12,0.22,0.45}
+\titleformat{\chapter}[display]{\normalfont\bfseries\raggedright}
+  {\large\color{coursecolor}\chaptertitlename\ \thechapter}{.4em}{\huge}
+\titlespacing*{\chapter}{0pt}{0pt}{1.3em}
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{.8em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{.7em}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\nouppercase{\leftmark}}
+\fancyhead[R]{\small\coursecode}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\makeatletter
+\renewcommand{\chaptermark}[1]{\markboth{\if@mainmatter\@chapapp\ \thechapter.\ \fi #1}{}}
+\makeatother
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}%
+  \renewcommand{\headrulewidth}{0pt}}
+
+% ---------------------------------------------------------------------
+%  Theorem-like environments (one counter per chapter)
+% ---------------------------------------------------------------------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{exercise}{Exercise}[chapter]
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newenvironment{solution}{\begin{proof}[Solution]}{\end{proof}}
+
+% ---------------------------------------------------------------------
+%  Teaching boxes
+% ---------------------------------------------------------------------
+\tcbset{notesbox/.style={enhanced,breakable,boxrule=0.5pt,arc=1.2mm,
+  left=2.5mm,right=2.5mm,top=1.2mm,bottom=1.2mm,fonttitle=\small\bfseries,
+  before skip=8pt,after skip=10pt}}
+\newtcolorbox{objectives}{notesbox,colback=blue!3!white,colframe=coursecolor,
+  title={Learning objectives}}
+\newtcolorbox{keypoints}{notesbox,colback=green!3!white,colframe=green!35!black,
+  title={Key points of the chapter}}
+\newtcolorbox{bridge}[1]{notesbox,colback=orange!4!white,colframe=orange!65!black,
+  title={Research bridge: #1}}
+\newtcolorbox{caution}{notesbox,colback=red!3!white,colframe=red!55!black,
+  title={Common pitfall}}
+% Exercise level tag: [A] routine, [B] proof, [C] extended or computational
+\newcommand{\lvl}[1]{\textsf{\footnotesize[#1]}\ }
+% Link from an exercise to its solution, and solution headings
+\newcommand{\sol}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfill{\normalfont\small\hyperref[ans:#1]{Solution}}}
+\newcommand{\solhead}[1]{\par\medskip\noindent\phantomsection\label{ans:#1}%
+  \textbf{\hyperref[ex:#1]{Exercise~\ref*{ex:#1}}.}\quad}
+
+% ---------------------------------------------------------------------
+%  Notation
+% ---------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\ip}[2]{\left\langle #1,#2\right\rangle}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\push}{_{\#}}
+\newcommand{\Gauss}{\mathcal{N}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\Id}{\mathrm{I}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\DeclareMathOperator{\KL}{KL}
+\DeclareMathOperator{\Div}{div}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\spn}{span}
+\DeclareMathOperator{\Ran}{ran}
+\DeclareMathOperator{\Ker}{ker}
+\DeclareMathOperator{\Law}{Law}
+\DeclareMathOperator{\dom}{dom}
+\DeclareMathOperator{\prox}{prox}
+\DeclareMathOperator{\osc}{osc}
+\DeclareMathOperator{\Lip}{Lip}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\esssup}{ess\,sup}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+% Title page (uses \coursecode, \coursetitle, \courseweeks)
+\newcommand{\coursetitlepage}{%
+\begin{titlepage}
+\centering
+\vspace*{28mm}
+{\large\scshape Mathematical Foundations for\\[2pt] Continuous-Time Generative Modeling\par}
+\vspace{7mm}
+{\color{coursecolor}\rule{\linewidth}{0.9pt}\par}
+\vspace{9mm}
+{\Huge\bfseries \coursetitle\par}
+\vspace{7mm}
+{\Large \coursecode\quad\textperiodcentered\quad Graduate Preparatory Lecture Notes\par}
+\vspace{9mm}
+{\color{coursecolor}\rule{\linewidth}{0.9pt}\par}
+\vfill
+{\large Prerequisite course of the 64-week PhD research roadmap\par}
+\vspace{2mm}
+{Roadmap placement: \courseweeks\par}
+\vspace{18mm}
+{\small Version of December 2026\par}
+\end{titlepage}}
+\lstset{language=Python,basicstyle=\small\ttfamily,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,breaklines=true,frame=lines,
+  numbers=left,numberstyle=\tiny\color{gray},xleftmargin=1.5em}
+
+\newcommand{\coursecode}{PRE-02}
+\newcommand{\coursetitle}{Multivariable and Vector Calculus}
+\newcommand{\courseweeks}{W02 and W08--W09 (Common Core: calculus in several variables)}
+\hypersetup{pdftitle={PRE-02. Multivariable and Vector Calculus},
+  pdfsubject={Graduate preparatory lecture notes}}
+
+\begin{document}
+
+\frontmatter
+\coursetitlepage
+
+\chapter{Course information}
+
+\section*{Course description}
+This course develops differential and integral calculus in $\R^d$ around the operations that continuous-time generative models perform. Jacobians and the chain rule underlie backpropagation and Jacobian--vector products. Hessians and Taylor expansions measure curvature for Newton and Gauss--Newton steps and for log-concavity. The inverse and implicit function theorems describe invertible maps, constrained parameters and implicit differentiation of optimizers. The change-of-variables formula is the basis of normalizing flows. The divergence theorem and integration by parts on $\R^d$ give the score-matching and Stein identities. Differentiation of integrals produces log-partition identities and the heat equation. Tweedie's formula describes the Gaussian channel, and the continuity equation describes flow matching and probability-flow ODEs. Every statement is accompanied by its hypotheses: domains, integrability and boundary behaviour. Most mistakes in applying these identities come from boundary terms that were assumed to vanish without checking.
+
+\section*{Aims}
+\begin{enumerate}[(i)]
+\item To treat derivatives as linear maps and Hessians as bilinear forms, so that chain rules, transposes and traces are never ambiguous.
+\item To prove the local theorems of calculus (inverse and implicit functions, Lagrange multipliers) and use them quantitatively.
+\item To make the integral theorems (change of variables, coarea, divergence, Stokes) reliable tools for transforming densities and moving derivatives onto test functions.
+\item To derive, with all hypotheses, the identities used in score-based and flow-based generative modeling.
+\end{enumerate}
+
+\section*{Intended learning outcomes}
+On completing the course the student should be able to:
+\begin{enumerate}[label=\textbf{LO\arabic*}, leftmargin=3.2em]
+\item compute total derivatives, gradients, Jacobians and Hessians, and distinguish them from partial and directional derivatives;
+\item prove and apply the chain rule, the mean value inequality and Taylor's theorem in $\R^d$ with explicit remainders;
+\item prove the inverse and implicit function theorems and use them for tangent spaces, Lagrange multipliers and implicit differentiation of optimizers;
+\item transform densities and scores under diffeomorphisms and many-to-one maps, and integrate over level sets and spheres;
+\item state and apply the divergence theorem and integration by parts on bounded domains and on $\R^d$, with explicit control of boundary terms;
+\item differentiate integrals depending on parameters, and derive log-partition identities, the heat equation, the score-matching identity and Stein's identity;
+\item derive Tweedie's formula and the Jacobian of the score in a Gaussian channel, and derive the continuity equation and the instantaneous change-of-variables formula for flows.
+\end{enumerate}
+
+\section*{Prerequisites}
+PRE-01 (limits, Taylor's theorem, uniform convergence, dominated convergence). Matrix algebra, determinants and the spectral theorem for symmetric matrices, which are developed in PRE-05 and may be studied in parallel. Lebesgue integration on $\R^d$ (Tonelli and Fubini) is used as a tool from Chapter~\ref{ch:5} on and proved in PRE-03.
+
+\section*{Place in the roadmap}
+The course covers week W02 (multivariable calculus: pushforward densities, integration by parts on expanding balls) and supports weeks W08--W09 (weak derivatives, the continuity equation and the heat equation). Gate G2 (week 11) asks for integration by parts with explicit flux and integrability assumptions, which is Chapter~\ref{ch:7}. The score-matching, Tweedie and continuity-equation material of Chapters~\ref{ch:8}--\ref{ch:9} is used directly in W27 (score matching), W28 (probability flow), W29 (flow matching), W30 (continuous normalizing flows) and W56 (posterior sampling). Companion online courses: MIT 18.02SC (multivariable calculus) and MIT 18.06SC (linear algebra).
+
+\section*{Course plan}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}c X c@{}}
+\toprule
+Ch. & Topics & Hours (lecture + exercises)\\
+\midrule
+\ref{ch:1} & Total derivative, Jacobians, chain rule, gradients, mean value inequality & 2 + 2\\
+\ref{ch:2} & Hessians, symmetry, Taylor in $\R^d$, extrema, second-order chain rule, convexity & 2 + 2\\
+\ref{ch:3} & Contractions, inverse and implicit function theorems, tangent spaces, implicit differentiation & 3 + 2\\
+\ref{ch:4} & Lagrange multipliers, second-order conditions, sensitivity, maximum entropy & 2 + 2\\
+\ref{ch:5} & Multiple integrals, change of variables, densities and scores under maps, flows & 3 + 2\\
+\ref{ch:6} & Line integrals, conservative fields, surfaces, coarea, spherical coordinates & 2 + 2\\
+\ref{ch:7} & Divergence theorem, integration by parts on domains and on $\R^d$, Stokes, forms & 3 + 2\\
+\ref{ch:8} & Differentiating integrals, log-partition, heat equation, score matching, Stein & 3 + 3\\
+\ref{ch:9} & Tweedie, score Jacobian, continuity equation, flows and log-likelihoods & 2 + 2\\
+\midrule
+ & Total (W02 plus parts of W08--W09) & 22 + 19\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section*{How to use these notes}
+Each chapter opens with learning objectives and closes with key points, further reading and graded exercises: \lvl{A} routine, \lvl{B} proofs, \lvl{C} extended or computational problems. Every exercise links to a worked solution. \emph{Research bridge} boxes point to the use of a result later in the roadmap, and \emph{Common pitfall} boxes record frequent errors. When you apply an integral identity, write down its integrability and boundary hypotheses next to it.
+
+\section*{Assessment and self-check}
+The chapter \emph{Self-assessment} contains a closed-book problem set aligned with gate G2 and with the score-matching weeks. Aim to solve it in three hours.
+
+\section*{Notation and conventions}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+Symbol & Meaning\\
+\midrule
+$x\in\R^d$, $\ip xy=x^\top y$, $\norm x$ & column vectors, Euclidean inner product and norm\\
+$\norm A_{\op}$, $\norm A_{\mathrm F}$ & operator (spectral) norm and Frobenius norm of a matrix\\
+$DF(x)\in\R^{m\times d}$ & total derivative (Jacobian) of $F:\R^d\to\R^m$\\
+$\nabla f=Df^\top$, $D^2f$ & gradient (column) and Hessian of a scalar function\\
+$\Div v=\sum_i\partial_iv_i$, $\Delta f=\Div\nabla f$ & divergence and Laplacian\\
+$B(x,r)$, $S^{d-1}$ & open ball, unit sphere in $\R^d$\\
+$|A|$, $\dd S$, $n$ & volume of $A$, surface measure, outward unit normal\\
+$\phi_\Sigma$, $\phi_t$ & density of $\Gauss(0,\Sigma)$; of $\Gauss(0,tI)$\\
+$s=\nabla\log p$ & (spatial) score of a positive density $p$\\
+$T\push\mu$ & pushforward of a measure: $(T\push\mu)(A)=\mu(T^{-1}(A))$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Matrices act on column vectors. The Jacobian of $F$ has rows indexed by components of $F$ and columns by variables. ``Smooth'' means $C^\infty$, and ``domain'' means a nonempty connected open set.
+
+\tableofcontents
+
+\mainmatter
+
+\chapter{Differentiability in several variables}
+\label{ch:1}
+
+A neural network, a flow map or a log-density is a function between Euclidean spaces. Its derivative at a point is the single linear map that predicts the effect of \emph{every} small perturbation of the input. Checking directions one at a time is not enough: a function can have all directional derivatives at a point and still fail to have a linear approximation there. This chapter defines the total derivative, proves the chain rule on which backpropagation rests, and turns derivative bounds into Lipschitz bounds.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item work with norms of vectors and matrices, including the operator and Frobenius norms;
+\item define the total derivative and compute it for affine, quadratic and composite maps;
+\item distinguish partial, directional and total derivatives, with counterexamples;
+\item prove that continuous partial derivatives imply differentiability, and prove the chain rule;
+\item use gradients and Jacobian--vector products, and explain how gradients depend on the inner product;
+\item prove the mean value inequality and use it to bound Lipschitz constants.
+\end{itemize}
+\end{objectives}
+
+\section{Norms and linear maps}
+\label{sec:1-norms}
+
+On $\R^d$ we use the Euclidean inner product $\ip xy=x^\top y$ and norm $\norm x=\ip xx^{1/2}$, which satisfy the Cauchy--Schwarz inequality $|\ip xy|\le\norm x\norm y$. The open ball is $B(x,r)=\{y:\norm{y-x}<r\}$; a set $U$ is open if it contains a ball around each of its points. A map $F:U\to\R^m$ is continuous at $x$ if $F(y)\to F(x)$ whenever $y\to x$, equivalently if each component is continuous.
+
+\begin{definition}[Matrix norms]\label{def:1-opnorm}
+For $A\in\R^{m\times d}$, the \emph{operator norm} is $\norm A_{\op}=\sup_{\norm x=1}\norm{Ax}$ and the \emph{Frobenius norm} is $\norm A_{\mathrm F}=\bigl(\sum_{i,j}A_{ij}^2\bigr)^{1/2}=(\tr A^\top A)^{1/2}$.
+\end{definition}
+
+\begin{proposition}\label{prop:1-norms}
+For matrices of compatible sizes: $\norm{Ax}\le\norm A_{\op}\norm x$; $\norm{AB}_{\op}\le\norm A_{\op}\norm B_{\op}$; $\norm A_{\op}=\norm{A^\top}_{\op}$; and $\norm A_{\op}\le\norm A_{\mathrm F}$.
+\end{proposition}
+
+\begin{proof}
+The first two are immediate from the definition. For the third, $\norm{Ax}^2=\ip{A^\top Ax}{x}\le\norm{A^\top}_{\op}\norm{Ax}\norm x$, so $\norm A_{\op}\le\norm{A^\top}_{\op}$, and by symmetry equality holds. For the last, write $a_i^\top$ for the rows of $A$; by Cauchy--Schwarz, $\norm{Ax}^2=\sum_i\ip{a_i}x^2\le\sum_i\norm{a_i}^2\norm x^2=\norm A_{\mathrm F}^2\norm x^2$.
+\end{proof}
+
+All norms on $\R^d$ are equivalent, with constants depending on $d$; for example $\norm x_\infty\le\norm x\le\norm x_1\le\sqrt d\norm x$. The dimension dependence of such constants is harmless for fixed $d$ but matters in high-dimensional bounds, where it must be tracked (PRE-05, PRE-09).
+
+\section{The total derivative}
+\label{sec:1-total}
+
+\begin{definition}[Total derivative]\label{def:1-deriv}
+Let $U\subset\R^d$ be open and $F:U\to\R^m$. $F$ is \emph{differentiable at} $x\in U$ if there is a linear map $A:\R^d\to\R^m$ with
+\[
+F(x+h)=F(x)+Ah+o(\norm h)\qquad(h\to0).
+\]
+Then $A=DF(x)$ is the \emph{derivative} of $F$ at $x$. $F$ is $C^1$ on $U$ if it is differentiable everywhere and $x\mapsto DF(x)$ is continuous.
+\end{definition}
+
+\begin{proposition}\label{prop:1-jacobian}
+The derivative is unique, and its matrix is the Jacobian $DF(x)_{ij}=\partial_jF_i(x)$. For every $u\in\R^d$, the directional derivative $D_uF(x)=\lim_{t\to0}\frac{F(x+tu)-F(x)}t$ exists and equals $DF(x)u$.
+\end{proposition}
+
+\begin{proof}
+If $A$ and $B$ both qualify, then $(A-B)h=o(\norm h)$. Putting $h=tu$ and dividing by $t$ gives $(A-B)u=0$ for all $u$. Taking $h=tu$ in the definition gives the directional derivative; taking $u=e_j$ identifies the columns as partial derivatives.
+\end{proof}
+
+\begin{example}[Affine and quadratic maps]\label{exa:1-quadratic}
+$F(x)=Ax+b$ has $DF(x)=A$ at every point. For $f(x)=\frac12\norm{Ax-b}^2$,
+\[
+f(x+h)=f(x)+(Ax-b)^\top Ah+\tfrac12\norm{Ah}^2 ,
+\]
+so $Df(x)h=(Ax-b)^\top Ah$ and the remainder is exactly $\frac12\norm{Ah}^2=O(\norm h^2)$. Reading off the vector that represents $Df(x)$ through the inner product gives $\nabla f(x)=A^\top(Ax-b)$.
+\end{example}
+
+\begin{example}[Directional derivatives without a derivative]\label{exa:1-x3}
+Let $f(0,0)=0$ and $f(x,y)=x^3/(x^2+y^2)$ otherwise. Since $|f(x,y)|\le|x|$, $f$ is continuous. For $u=(u_1,u_2)\neq0$, $f(tu)/t=u_1^3/(u_1^2+u_2^2)$, so every directional derivative exists at $0$. The map $u\mapsto u_1^3/(u_1^2+u_2^2)$ is not linear: it equals $1$ at $e_1$, $0$ at $e_2$, and $\frac12$ at $(1,1)$ rather than $1$. By Proposition~\ref{prop:1-jacobian}, $f$ is not differentiable at $0$. Checking directions separately can hide the failure of a linear approximation.
+\end{example}
+
+Even existence of both partial derivatives does not imply continuity (Exercise~\ref{ex:1-3}). The useful sufficient condition is continuity of the partials.
+
+\begin{theorem}[Continuous partials imply differentiability]\label{thm:1-c1}
+If all partial derivatives $\partial_jF_i$ exist on a neighbourhood of $x$ and are continuous at $x$, then $F$ is differentiable at $x$. In particular, continuous partial derivatives on $U$ imply $F\in C^1(U)$.
+\end{theorem}
+
+\begin{proof}
+It suffices to treat a scalar $f$. For small $h$, let $z_0=x$ and $z_k=x+\sum_{j\le k}h_je_j$, so the path from $x$ to $x+h$ moves along one coordinate axis at a time. By the one-variable mean value theorem, $f(z_k)-f(z_{k-1})=\partial_kf(\xi_k)h_k$ for some $\xi_k$ on the segment $[z_{k-1},z_k]$. Hence
+\[
+\Bigl|f(x+h)-f(x)-\sum_k\partial_kf(x)h_k\Bigr|\le\sum_k|\partial_kf(\xi_k)-\partial_kf(x)|\,|h_k|\le\Bigl(\max_k|\partial_kf(\xi_k)-\partial_kf(x)|\Bigr)\sqrt d\,\norm h .
+\]
+The maximum tends to zero as $h\to0$ because every $\xi_k$ lies within $\norm h$ of $x$ and the partials are continuous at $x$.
+\end{proof}
+
+\section{The chain rule and gradients}
+\label{sec:1-chain}
+
+\begin{theorem}[Chain rule]\label{thm:1-chain}
+If $F:U\to\R^m$ is differentiable at $x$ and $G:V\to\R^k$ is differentiable at $F(x)$, with $F(U)\subset V$, then $G\circ F$ is differentiable at $x$ and
+\[
+D(G\circ F)(x)=DG(F(x))\,DF(x).
+\]
+\end{theorem}
+
+\begin{proof}
+Write $F(x+h)=F(x)+DF(x)h+r(h)$ with $r(h)=o(\norm h)$, and $G(y+k)=G(y)+DG(y)k+\rho(k)$ with $\rho(k)=o(\norm k)$, at $y=F(x)$. With $k=DF(x)h+r(h)$,
+\[
+G(F(x+h))=G(y)+DG(y)DF(x)h+DG(y)r(h)+\rho(k).
+\]
+The third term is $o(\norm h)$. Since $\norm k\le(\norm{DF(x)}_{\op}+1)\norm h$ for small $h$, we have $\rho(k)=o(\norm h)$ as well. (If $k=0$, then $\rho(k)=0$.)
+\end{proof}
+
+\paragraph{Gradients.} For scalar $f$, the \emph{gradient} $\nabla f(x)$ is the vector with $Df(x)h=\ip{\nabla f(x)}h$ for all $h$; in coordinates $\nabla f=Df^\top$. For $g=f\circ F$, the chain rule gives
+\begin{equation}\label{eq:1-gradchain}
+\nabla g(x)=DF(x)^\top\,\nabla f(F(x)) .
+\end{equation}
+The transpose is where most errors in hand-derived gradients occur. Writing the derivative as a linear map applied to a direction $h$, and only then reading off the gradient, avoids them.
+
+\begin{example}[Softmax and log-sum-exp]\label{exa:1-lse}
+Let $f(z)=\log\sum_{i=1}^ne^{z_i}$. Then $\partial_if=e^{z_i}/\sum_je^{z_j}=\sigma_i(z)$, so $\nabla f=\sigma(z)$ is the softmax vector. Differentiating once more, $D\sigma(z)=\diag(\sigma)-\sigma\sigma^\top$ (Exercise~\ref{ex:1-2}). This matrix is the covariance of the categorical law $\sigma$ and appears again as the Hessian of a log-partition function (Chapter~\ref{ch:8}).
+\end{example}
+
+\begin{example}[Gaussian score]\label{exa:1-gaussscore}
+For $\Sigma\succ0$ and $p$ the density of $\Gauss(m,\Sigma)$, $\log p(x)=-\frac12(x-m)^\top\Sigma^{-1}(x-m)+\text{const}$, and Example~\ref{exa:1-quadratic} with a symmetric weight gives $\nabla\log p(x)=-\Sigma^{-1}(x-m)$. The score is unbounded on $\R^d$, while its derivative $-\Sigma^{-1}$ is a bounded linear map: the score is Lipschitz with constant $\norm{\Sigma^{-1}}_{\op}$.
+\end{example}
+
+\begin{remark}[Forward and reverse mode]\label{rem:1-modes}
+For a composition $F=F_L\circ\cdots\circ F_1$, the chain rule gives $DF(x)=J_L\cdots J_1$ with $J_\ell=DF_\ell(x_{\ell-1})$. A Jacobian--vector product $DF(x)v$ can be evaluated right to left alongside the forward computation (forward mode). A vector--Jacobian product $w^\top DF(x)$ is evaluated left to right after storing the intermediate states (reverse mode). For a scalar loss, $w$ is a scalar, so one reverse pass yields the whole gradient. This is backpropagation. Its cost is a small constant multiple of one function evaluation, independent of the input dimension (PRE-10).
+\end{remark}
+
+\begin{remark}[Gradients depend on the inner product]\label{rem:1-metric}
+If $\R^d$ carries the inner product $\ip xy_M=x^\top My$ with $M\succ0$, the gradient becomes the vector $g$ with $Df(x)h=g^\top Mh$, namely $\nabla_Mf=M^{-1}\nabla f$. The derivative is intrinsic, but the gradient depends on a choice of geometry. Preconditioning, Newton's method, natural gradients and Wasserstein gradient flows are all gradient descent in a suitably chosen inner product (PRE-05, PRE-07).
+\end{remark}
+
+\section{The mean value inequality}
+\label{sec:1-mvi}
+
+For vector-valued maps there is no mean value \emph{equality}. The curve $F(t)=(\cos t,\sin t)$ satisfies $F(2\pi)-F(0)=0$ while $\norm{F'(t)}=1$ for all $t$. An inequality survives.
+
+\begin{theorem}[Mean value inequality]\label{thm:1-mvi}
+Let $U$ be open, $F\in C^1(U;\R^m)$, and let the segment $[x,y]$ lie in $U$. Then
+\[
+F(y)-F(x)=\int_0^1DF\bigl(x+t(y-x)\bigr)(y-x)\dd t,\qquad\norm{F(y)-F(x)}\le\sup_{z\in[x,y]}\norm{DF(z)}_{\op}\,\norm{y-x}.
+\]
+In particular, if $U$ is convex and $\norm{DF}_{\op}\le L$ on $U$, then $F$ is $L$-Lipschitz on $U$.
+\end{theorem}
+
+\begin{proof}
+Apply the fundamental theorem of calculus to each component of $t\mapsto F(x+t(y-x))$, whose derivative is $DF(x+t(y-x))(y-x)$ by the chain rule. For the inequality, let $w$ be a unit vector with $\ip w{F(y)-F(x)}=\norm{F(y)-F(x)}$ and apply the scalar mean value theorem to $\varphi(t)=\ip w{F(x+t(y-x))}$: $\norm{F(y)-F(x)}=\varphi'(\tau)=\ip w{DF(z)(y-x)}\le\norm{DF(z)}_{\op}\norm{y-x}$ for some $z\in[x,y]$.
+\end{proof}
+
+\begin{bridge}{Lipschitz constants of fields and networks}
+Convergence theorems for diffusion models typically assume that the score $\nabla\log p_t$ is $L$-Lipschitz \citep{song2021}. Stability estimates for flows propagate errors at rate $e^{Lt}$ through Gr\"onwall's inequality (PRE-06). Theorem~\ref{thm:1-mvi} identifies $L$ with $\sup\norm{D^2\log p_t}_{\op}$ for a score, and with the product of layer Jacobian norms for a network, by Proposition~\ref{prop:1-norms}. Example~\ref{exa:1-gaussscore} shows that Gaussian scores are globally Lipschitz. Chapter~\ref{ch:9} shows that scores of multimodal laws at small noise levels have very large Lipschitz constants.
+\end{bridge}
+
+\begin{keypoints}
+\begin{itemize}
+\item The derivative is one linear map approximating all increments with an $o(\norm h)$ remainder; directional derivatives in every direction do not suffice.
+\item Continuous partial derivatives imply differentiability; the Jacobian collects the partials.
+\item Chain rule: $D(G\circ F)=DG(F)\,DF$; gradients of compositions involve the transpose, $\nabla(f\circ F)=DF^\top\nabla f(F)$.
+\item Gradients depend on the inner product; derivatives do not.
+\item Mean value inequality: $\norm{F(y)-F(x)}\le\sup\norm{DF}_{\op}\norm{y-x}$ on segments.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Chapters~1--2]{hubbard2015} develop derivatives as linear maps with many examples; \citet[Chapter~2]{spivak1965} is a classic concise treatment. Matrix calculus identities are collected in \citet{petersen2012}.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:1-1}
+\lvl{A} Let $F(x,y)=(x+xy,y)$. Compute $DF(0)$ directly from the definition, with an explicit bound on the remainder. Find all points where $DF$ is invertible, and invert $F$ explicitly on the set $\{y>-1\}$.\sol{1-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:1-2}
+\lvl{A} Compute the Jacobians of (a) the polar map $(r,\theta)\mapsto(r\cos\theta,r\sin\theta)$; (b) the softmax map $\sigma:\R^n\to\R^n$; (c) $x\mapsto x/\norm x$ on $\R^d\setminus\{0\}$. Interpret the null spaces of (b) and (c).\sol{1-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:1-3}
+\lvl{B} Let $g(x,y)=xy/(x^2+y^2)$ for $(x,y)\neq0$ and $g(0)=0$. Show that both partial derivatives exist everywhere, that $g$ is not continuous at $0$, and explain why Theorem~\ref{thm:1-c1} does not apply.\sol{1-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:1-4}
+\lvl{B} Prove $\norm A_{\op}\le\norm A_{\mathrm F}\le\sqrt{\rank A}\,\norm A_{\op}$. (You may use the singular value decomposition, PRE-05.) Give examples showing that both inequalities can be equalities.\sol{1-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:1-5}
+\lvl{B} Let $f(x)=\frac12x^\top Qx-b^\top x$ with $Q\succ0$. Compute the gradient of $f$ with respect to the inner product $\ip xy_M=x^\top My$. Show that one gradient step $x\mapsto x-\nabla_Mf(x)$ with $M=Q$ reaches the minimizer from any starting point, and interpret this as Newton's method.\sol{1-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:1-6}
+\lvl{B} Let $F(x)=\tanh(Wx+b)$ componentwise, with $W\in\R^{d\times d}$. Show that $F$ is Lipschitz with constant $\norm W_{\op}$, and that a composition of $L$ such layers is Lipschitz with constant $\prod_\ell\norm{W_\ell}_{\op}$. Give an example where this bound is far from sharp.\sol{1-6}
+\end{exercise}
+
+\begin{exercise}\label{ex:1-7}
+\lvl{C} Let $F=F_L\circ\cdots\circ F_1$ with $F_\ell:\R^d\to\R^d$ and a final scalar $f:\R^d\to\R$. Suppose a Jacobian--vector or vector--Jacobian product of one layer costs as much as evaluating the layer. Compare the cost of computing (a) $\nabla(f\circ F)(x)$, (b) the full Jacobian $DF(x)$, and (c) $\tr DF(x)$, using forward mode, reverse mode, and a Hutchinson estimate $\E[v^\top DF(x)v]$ with $\E vv^\top=I$. Explain why divergences of learned vector fields are usually estimated stochastically (Chapter~\ref{ch:8}).\sol{1-7}
+\end{exercise}
+
+\chapter{Higher derivatives, Taylor's theorem, and curvature}
+\label{ch:2}
+
+The second derivative measures how the linear approximation itself changes. It decides whether a critical point is a minimum, how fast gradient descent can go, and whether a log-density is concave. This chapter proves the symmetry of second derivatives and Taylor's theorem in several variables, derives the second-order chain rule (the source of Gauss--Newton approximations), and characterizes convexity through the Hessian.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item define second derivatives as bilinear forms and prove the symmetry of the Hessian for $C^2$ functions;
+\item state and prove Taylor's theorem in $\R^d$ with integral and multi-index remainders, and the descent lemma;
+\item prove first- and second-order conditions for local extrema with quantitative bounds;
+\item compute second derivatives of compositions and explain when the Gauss--Newton approximation is accurate;
+\item characterize convex $C^2$ functions by their Hessians and transform curvature bounds under affine changes of variables.
+\end{itemize}
+\end{objectives}
+
+\section{Second derivatives and the symmetry of the Hessian}
+\label{sec:2-hessian}
+
+If $f:U\to\R$ is differentiable and $x\mapsto\nabla f(x)$ is again differentiable, the derivative of the gradient is the \emph{Hessian} $D^2f(x)\in\R^{d\times d}$ with entries $\partial_j\partial_if(x)$. As a bilinear form, $D^2f(x)[u,v]=u^\top D^2f(x)\,v$ is the derivative in direction $v$ of the directional derivative $D_uf$. A function is $C^2$ if all second partial derivatives exist and are continuous.
+
+\begin{theorem}[Schwarz]\label{thm:2-schwarz}
+If $f\in C^2(U)$, then $\partial_i\partial_jf=\partial_j\partial_if$ on $U$; the Hessian is symmetric.
+\end{theorem}
+
+\begin{proof}
+Fix $x$ and $i\neq j$, and for small $h,k$ consider the double difference
+\[
+\Delta(h,k)=f(x+he_i+ke_j)-f(x+he_i)-f(x+ke_j)+f(x).
+\]
+With $\varphi(s)=f(x+se_i+ke_j)-f(x+se_i)$, we have $\Delta=\varphi(h)-\varphi(0)=h\varphi'(\sigma)$ for some $\sigma$ between $0$ and $h$, by the mean value theorem. Since $\varphi'(\sigma)=\partial_if(x+\sigma e_i+ke_j)-\partial_if(x+\sigma e_i)$, a second application in the $j$-th variable gives $\Delta=hk\,\partial_j\partial_if(\xi)$ for some $\xi$ in the rectangle spanned by $he_i$ and $ke_j$. Exchanging the roles of the two variables gives $\Delta=hk\,\partial_i\partial_jf(\eta)$. Dividing by $hk$ and letting $h,k\to0$, continuity of the second partials gives the claim.
+\end{proof}
+
+Continuity matters. For $f(x,y)=xy(x^2-y^2)/(x^2+y^2)$ with $f(0)=0$, the two mixed partials at the origin are $-1$ and $+1$ (Exercise~\ref{ex:2-1}).
+
+\begin{remark}[Symmetric Jacobians and gradients]
+A $C^1$ vector field $v$ is a gradient on a ball only if its Jacobian $Dv$ is symmetric, by Theorem~\ref{thm:2-schwarz} applied to the potential. The converse holds on star-shaped domains (Chapter~\ref{ch:6}). A score $\nabla\log p$ therefore has a symmetric Jacobian. A vector field learned by a neural network without constraints generally does not, and the antisymmetric part of its Jacobian measures how far it is from being a score.
+\end{remark}
+
+\section{Taylor's theorem in several variables}
+\label{sec:2-taylor}
+
+Restricting $f$ to the segment from $x$ to $x+h$ reduces Taylor's theorem to one variable. Let $g(t)=f(x+th)$. By the chain rule, $g'(t)=\ip{\nabla f(x+th)}h$ and $g''(t)=h^\top D^2f(x+th)h$.
+
+\begin{theorem}[Taylor's theorem, second order]\label{thm:2-taylor}
+If $f\in C^2(U)$ and the segment $[x,x+h]$ lies in $U$, then
+\[
+f(x+h)=f(x)+\ip{\nabla f(x)}h+\int_0^1(1-t)\,h^\top D^2f(x+th)\,h\dd t .
+\]
+Consequently $f(x+h)=f(x)+\ip{\nabla f(x)}h+\frac12h^\top D^2f(x)h+o(\norm h^2)$, and if $\norm{D^2f}_{\op}\le L$ on the segment, the remainder after the linear term is at most $\frac L2\norm h^2$.
+\end{theorem}
+
+\begin{proof}
+Apply the integral form of Taylor's theorem (PRE-01, Theorem~5.15) to $g$ on $[0,1]$ with $n=1$. The $o(\norm h^2)$ form follows by continuity of $D^2f$ at $x$, since $\int_0^1(1-t)\dd t=\frac12$.
+\end{proof}
+
+For higher orders use multi-indices $\alpha=(\alpha_1,\dots,\alpha_d)\in\N_0^d$, $|\alpha|=\sum\alpha_i$, $\alpha!=\prod\alpha_i!$, $h^\alpha=\prod h_i^{\alpha_i}$ and $\partial^\alpha=\partial_1^{\alpha_1}\cdots\partial_d^{\alpha_d}$. By the multinomial theorem $g^{(j)}(t)=\sum_{|\alpha|=j}\frac{j!}{\alpha!}\partial^\alpha f(x+th)h^\alpha$. One-variable Taylor then gives, for $f\in C^{k+1}$,
+\[
+f(x+h)=\sum_{|\alpha|\le k}\frac{\partial^\alpha f(x)}{\alpha!}h^\alpha+\sum_{|\alpha|=k+1}\frac{k+1}{\alpha!}h^\alpha\int_0^1(1-t)^k\partial^\alpha f(x+th)\dd t .
+\]
+
+\begin{lemma}[Descent lemma]\label{lem:2-descent}
+If $f\in C^1$ on a convex set and $\nabla f$ is $L$-Lipschitz there, then
+$f(y)\le f(x)+\ip{\nabla f(x)}{y-x}+\frac L2\norm{y-x}^2$.
+\end{lemma}
+
+\begin{proof}
+By Theorem~\ref{thm:1-mvi} applied to $f$ and the Cauchy--Schwarz inequality,
+\[
+\begin{aligned}f(y)-f(x)-\ip{\nabla f(x)}{y-x}&=\int_0^1\ip{\nabla f(x+t(y-x))-\nabla f(x)}{y-x}\dd t\\&\le\int_0^1Lt\norm{y-x}^2\dd t=\frac L2\norm{y-x}^2 .\end{aligned}\qedhere
+\]
+\end{proof}
+
+The descent lemma needs only a Lipschitz gradient, not a second derivative. It is the starting point of every convergence proof for gradient descent (PRE-07): with step $1/L$, one step decreases $f$ by at least $\norm{\nabla f(x)}^2/(2L)$ (Exercise~\ref{ex:2-6}).
+
+\section{Local extrema}
+\label{sec:2-extrema}
+
+\begin{theorem}[Optimality conditions]\label{thm:2-optimality}
+Let $f\in C^2(U)$ and $x\in U$.
+\begin{enumerate}[(i)]
+\item If $x$ is a local minimum, then $\nabla f(x)=0$ and $D^2f(x)\succeq0$.
+\item If $\nabla f(x)=0$ and $D^2f(x)\succ0$ with smallest eigenvalue $\lambda>0$, then there is $r>0$ with $f(x+h)\ge f(x)+\frac\lambda4\norm h^2$ for $\norm h<r$; in particular $x$ is a strict local minimum.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) For each $u$, $t\mapsto f(x+tu)$ has a local minimum at $0$, so its first derivative $\ip{\nabla f(x)}u$ vanishes and its second derivative $u^\top D^2f(x)u$ is nonnegative.
+(ii) By continuity choose $r$ with $\norm{D^2f(z)-D^2f(x)}_{\op}\le\lambda/2$ on $B(x,r)$. Then $h^\top D^2f(z)h\ge(\lambda-\lambda/2)\norm h^2$ there, and Theorem~\ref{thm:2-taylor} gives $f(x+h)-f(x)\ge\int_0^1(1-t)\frac\lambda2\norm h^2\dd t=\frac\lambda4\norm h^2$.
+\end{proof}
+
+At a critical point with an indefinite Hessian, such as $0$ for $x^2-y^2$, the function increases in some directions and decreases in others: a \emph{saddle point}. If the Hessian is only semidefinite, second-order information is inconclusive ($x^4$ and $-x^4$ at $0$).
+
+\section{Second derivatives of compositions}
+\label{sec:2-composition}
+
+\begin{proposition}[Second-order chain rule]\label{prop:2-chain2}
+Let $F:\R^n\to\R^m$ and $g:\R^m\to\R$ be $C^2$. For directions $u,v\in\R^n$,
+\[
+D^2(g\circ F)(x)[u,v]=D^2g(F(x))\bigl[DF(x)u,DF(x)v\bigr]+Dg(F(x))\bigl[D^2F(x)[u,v]\bigr],
+\]
+where $D^2F(x)[u,v]\in\R^m$ has components $D^2F_i(x)[u,v]$.
+\end{proposition}
+
+\begin{proof}
+Differentiate $D(g\circ F)(x)u=Dg(F(x))DF(x)u$ in direction $v$ with the product rule. The derivative of the first factor gives $D^2g(F(x))[DF(x)v,DF(x)u]$, and that of the second gives $Dg(F(x))D^2F(x)[u,v]$; then use symmetry.
+\end{proof}
+
+\begin{example}[Gauss--Newton]\label{exa:2-gaussnewton}
+For $g(z)=\frac12\norm z^2$ and residuals $F$, the Hessian of $\frac12\norm{F(x)}^2$ is
+\[
+DF(x)^\top DF(x)+\sum_{i=1}^mF_i(x)D^2F_i(x).
+\]
+The Gauss--Newton approximation keeps only the first term. It is always positive semidefinite and is exact for affine residuals and at zero-residual points. Away from a solution it can omit negative curvature. For $F(x)=x^2-1$ at $x=0$, the true Hessian of $\frac12F^2$ is $(2x)^2+(x^2-1)\cdot2=-2$, while the Gauss--Newton value is $0$.
+\end{example}
+
+\begin{proposition}[Curvature under affine changes of variables]\label{prop:2-affinecurv}
+Let $p\propto e^{-V}$ with $V\in C^2(\R^d)$ and $mI\preceq D^2V\preceq LI$, and let $Y=AX+b$ with $A$ invertible and $X\sim p$. Then $Y$ has density $\propto e^{-U}$ with $U(y)=V(A^{-1}(y-b))$, and
+\[
+\nabla U=A^{-\top}\nabla V\circ A^{-1}(\cdot-b),\qquad D^2U=A^{-\top}\bigl(D^2V\circ A^{-1}(\cdot-b)\bigr)A^{-1}.
+\]
+If $m\ge0$, then $\frac m{\norm A_{\op}^2}I\preceq D^2U\preceq L\norm{A^{-1}}_{\op}^2I$. If $m<0$, the lower bound becomes $m\norm{A^{-1}}_{\op}^2I$.
+\end{proposition}
+
+\begin{proof}
+The density formula is the change of variables of Chapter~\ref{ch:5}; the determinant of $A$ only changes the normalizing constant. The derivatives follow from the chain rule. For a unit vector $u$, $u^\top D^2Uu=w^\top D^2Vw$ with $w=A^{-1}u$, whose squared norm lies between $\norm A_{\op}^{-2}$ and $\norm{A^{-1}}_{\op}^2$. Multiply the bounds $m\norm w^2\le w^\top D^2Vw\le L\norm w^2$ accordingly; when $m<0$, multiplying by the larger value of $\norm w^2$ gives the worse lower bound.
+\end{proof}
+
+Under a nonlinear change of variables, second derivatives of the map and derivatives of the log-Jacobian determinant contribute additional terms, and affine curvature bounds cannot simply be reused.
+
+\section{Convexity in several variables}
+\label{sec:2-convex}
+
+\begin{theorem}\label{thm:2-convex}
+Let $U\subset\R^d$ be open and convex and $f\in C^2(U)$. The following are equivalent: (i) $f$ is convex; (ii) $f(y)\ge f(x)+\ip{\nabla f(x)}{y-x}$ for all $x,y\in U$; (iii) $D^2f(x)\succeq0$ for all $x\in U$. If $D^2f\succ0$ on $U$, then $f$ is strictly convex.
+\end{theorem}
+
+\begin{proof}
+Each condition holds if and only if it holds for every restriction $g(t)=f(x+tu)$ to a line, where $g''(t)=u^\top D^2f(x+tu)u$. Apply the one-variable characterization (PRE-01, Theorem~4.23).
+\end{proof}
+
+\begin{definition}\label{def:2-strong}
+$f\in C^2$ is \emph{$m$-strongly convex} if $D^2f\succeq mI$ and \emph{$L$-smooth} if $\norm{D^2f}_{\op}\le L$; the ratio $L/m$ is its \emph{condition number}. A density $p\propto e^{-V}$ is \emph{(strongly) log-concave} if $V$ is (strongly) convex.
+\end{definition}
+
+\begin{bridge}{log-concavity and sampling}
+Gaussian laws are strongly log-concave with $m=\lambda_{\min}(\Sigma^{-1})$ and $L=\lambda_{\max}(\Sigma^{-1})$. Strong log-concavity implies a unique mode and Gaussian concentration. It also gives exponential convergence of Langevin dynamics with rate $m$ and a logarithmic Sobolev inequality (PRE-07, W38--W40). Mixtures of well-separated Gaussians are not log-concave (Exercise~\ref{ex:2-5}). Diffusion models nevertheless sample them, because adding noise makes $p_t$ log-concave at large $t$ and the reverse process never has to cross a barrier by diffusion alone (Chapter~\ref{ch:9}).
+\end{bridge}
+
+\begin{keypoints}
+\begin{itemize}
+\item Hessians of $C^2$ functions are symmetric; gradient fields have symmetric Jacobians.
+\item Taylor in $\R^d$ is one-variable Taylor along a segment; the integral remainder gives the descent lemma.
+\item $\nabla f=0$ and $D^2f\succ0$ give a strict local minimum with explicit quadratic growth.
+\item Second-order chain rule: curvature of $g$ transported by $DF$ plus curvature of $F$ weighted by $\nabla g$; Gauss--Newton drops the second term.
+\item Convexity is positivity of the Hessian; affine maps transform curvature bounds by $\norm A_{\op}$ and $\norm{A^{-1}}_{\op}$.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Chapter~3]{hubbard2015} covers higher derivatives and Taylor polynomials in several variables; convexity and smoothness are developed further in PRE-07.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:2-1}
+\lvl{A} For $f(x,y)=xy(x^2-y^2)/(x^2+y^2)$, $f(0)=0$, compute $\partial_xf(0,y)$ and $\partial_yf(x,0)$, and show $\partial_y\partial_xf(0)=-1\neq1=\partial_x\partial_yf(0)$.\sol{2-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:2-2}
+\lvl{A} Show that the Hessian of $f(z)=\log\sum_ie^{z_i}$ is $\diag(\sigma)-\sigma\sigma^\top$, that it is positive semidefinite, and that its null space is $\spn\{\mathbf1\}$. Conclude that $f$ is convex but not strictly convex.\sol{2-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:2-3}
+\lvl{B} Let $f\in C^2(\R^d)$ be $m$-strongly convex. Prove that $f$ has a unique minimizer $x^*$ and that $\frac m2\norm{x-x^*}^2\le f(x)-f(x^*)\le\frac1{2m}\norm{\nabla f(x)}^2$.\sol{2-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:2-4}
+\lvl{B} For the Rosenbrock residual $F(x)=(x_1-1,\,10(x_2-x_1^2))$, compute the Gauss--Newton matrix and the exact Hessian of $\frac12\norm F^2$ at $(0,1)$. Show that the exact Hessian is indefinite there while the Gauss--Newton matrix is positive semidefinite, and identify the term responsible.\sol{2-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:2-5}
+\lvl{B} Let $p=\frac12\Gauss(-a,1)+\frac12\Gauss(a,1)$ on $\R$. Show $(\log p)''(0)=a^2-1$. Conclude that $p$ is not log-concave for $a>1$, although each component is.\sol{2-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:2-6}
+\lvl{B} Under the hypotheses of Lemma~\ref{lem:2-descent} on $\R^d$, show that the gradient step $x^+=x-\frac1L\nabla f(x)$ satisfies $f(x^+)\le f(x)-\frac1{2L}\norm{\nabla f(x)}^2$. Combined with Exercise~\ref{ex:2-3}, deduce $f(x_k)-f^*\le(1-m/L)^k\bigl(f(x_0)-f^*\bigr)$ for strongly convex $f$.\sol{2-6}
+\end{exercise}
+
+\begin{exercise}\label{ex:2-7}
+\lvl{C} Write the Taylor polynomial of order $3$ of $f(x,y)=e^x\sin y$ at $0$ in multi-index form. Bound the remainder at $(0.1,0.2)$ with the formula of Section~\ref{sec:2-taylor} and compare with the actual error.\sol{2-7}
+\end{exercise}
+
+\chapter{Inverse and implicit function theorems}
+\label{ch:3}
+
+When can a system of nonlinear equations be solved, and how do its solutions depend on parameters? The inverse function theorem answers locally: if the linearization is invertible, so is the map near the point, and the inverse is as smooth as the map. The implicit function theorem follows from it and describes level sets, constrained parameters and the dependence of optimizers on hyperparameters. Both are proved with the contraction mapping principle, which reappears as Picard iteration for ODEs.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item prove the contraction mapping principle and the Neumann series bound for matrix inverses;
+\item prove the inverse function theorem with explicit radii, and explain why it is only local;
+\item derive the implicit function theorem and the formula $D\varphi=-(D_vG)^{-1}D_uG$;
+\item describe level sets of full-rank maps as smooth submanifolds and compute tangent spaces and orthogonal projectors;
+\item differentiate minimizers and optimal values with respect to parameters.
+\end{itemize}
+\end{objectives}
+
+\section{Contractions and the Neumann series}
+\label{sec:3-contraction}
+
+\begin{theorem}[Contraction mapping principle]\label{thm:3-contraction}
+Let $C\subset\R^n$ be closed and nonempty, and $T:C\to C$ with $\norm{T(x)-T(y)}\le q\norm{x-y}$ for some $q<1$. Then $T$ has a unique fixed point $x^*$, and for any $x_0\in C$ the iterates $x_{k+1}=T(x_k)$ satisfy $\norm{x_k-x^*}\le\frac{q^k}{1-q}\norm{x_1-x_0}$.
+\end{theorem}
+
+\begin{proof}
+$\norm{x_{k+1}-x_k}\le q^k\norm{x_1-x_0}$, so for $l>k$, $\norm{x_l-x_k}\le\sum_{j\ge k}q^j\norm{x_1-x_0}=\frac{q^k}{1-q}\norm{x_1-x_0}$. The sequence is Cauchy coordinatewise and converges to some $x^*\in C$ because $C$ is closed. Continuity of $T$ gives $T(x^*)=x^*$, uniqueness follows from $\norm{x^*-y^*}\le q\norm{x^*-y^*}$, and letting $l\to\infty$ gives the bound.
+\end{proof}
+
+\begin{lemma}[Neumann series]\label{lem:3-neumann}
+If $\norm B_{\op}<1$, then $I-B$ is invertible, $(I-B)^{-1}=\sum_{k\ge0}B^k$, and $\norm{(I-B)^{-1}}_{\op}\le(1-\norm B_{\op})^{-1}$. Consequently the set of invertible matrices is open, and $A\mapsto A^{-1}$ is continuous on it.
+\end{lemma}
+
+\begin{proof}
+The series converges absolutely in operator norm, since $\norm{B^k}\le\norm B^k$, and $(I-B)\sum_{k\le n}B^k=I-B^{n+1}\to I$. If $A$ is invertible and $\norm{A-E}_{\op}<1/\norm{A^{-1}}_{\op}$, then $E=A\bigl(I-A^{-1}(A-E)\bigr)$ is invertible. The bound $\norm{A^{-1}-E^{-1}}\le\norm{A^{-1}}\norm{E^{-1}}\norm{A-E}$, from $A^{-1}-E^{-1}=A^{-1}(E-A)E^{-1}$, together with the uniform bound on $\norm{E^{-1}}$ near $A$, gives continuity.
+\end{proof}
+
+\section{The inverse function theorem}
+\label{sec:3-ift}
+
+\begin{theorem}[Inverse function theorem]\label{thm:3-inverse}
+Let $U\subset\R^d$ be open, $F\in C^1(U;\R^d)$, and $A=DF(a)$ invertible. Then there are open sets $V\ni a$ and $W\ni F(a)$ such that $F:V\to W$ is a bijection, its inverse $F^{-1}:W\to V$ is $C^1$, and
+\[
+D(F^{-1})(F(x))=DF(x)^{-1}\qquad(x\in V).
+\]
+If $F\in C^k$, then $F^{-1}\in C^k$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: a contraction.} By continuity of $DF$, choose $r>0$ with $\bar B=\bar B(a,r)\subset U$ and $\norm{I-A^{-1}DF(x)}_{\op}\le\frac12$ for $x\in\bar B$. For $y\in\R^d$ put $G_y(x)=x+A^{-1}(y-F(x))$; its fixed points are the solutions of $F(x)=y$. Since $DG_y=I-A^{-1}DF$, Theorem~\ref{thm:1-mvi} shows that $G_y$ is $\frac12$-Lipschitz on the convex set $\bar B$.
+
+\emph{Step 2: solvability.} Let $W=\{y:\norm{A^{-1}(y-F(a))}<r/2\}$, an open set containing $F(a)$. For $y\in W$ and $x\in\bar B$,
+\[
+\norm{G_y(x)-a}\le\norm{G_y(x)-G_y(a)}+\norm{G_y(a)-a}\le\tfrac r2+\norm{A^{-1}(y-F(a))}<r ,
+\]
+so $G_y$ maps $\bar B$ into itself. Theorem~\ref{thm:3-contraction} gives a unique $x\in\bar B$ with $F(x)=y$, and the estimate shows $x\in B(a,r)$. With $V=B(a,r)\cap F^{-1}(W)$, which is open, $F:V\to W$ is a bijection.
+
+\emph{Step 3: Lipschitz inverse.} The map $x\mapsto x-A^{-1}F(x)$ is $\frac12$-Lipschitz on $\bar B$, so for $x,x'\in\bar B$,
+$\norm{x-x'}\le\frac12\norm{x-x'}+\norm{A^{-1}}_{\op}\norm{F(x)-F(x')}$, i.e.\ $\norm{x-x'}\le2\norm{A^{-1}}_{\op}\norm{F(x)-F(x')}$.
+
+\emph{Step 4: differentiability.} For $x\in V$, $A^{-1}DF(x)=I-(I-A^{-1}DF(x))$ is invertible by Lemma~\ref{lem:3-neumann}, so $DF(x)$ is invertible. Let $y=F(x)$ and $y+k\in W$, with $x+h=F^{-1}(y+k)$. Then $k=DF(x)h+o(\norm h)$, and by Step~3, $\norm h\le2\norm{A^{-1}}\norm k$, so $o(\norm h)=o(\norm k)$. Hence $h=DF(x)^{-1}k+o(\norm k)$, which is the claimed derivative. It is continuous in $y$, being the composition of the continuous maps $F^{-1}$, $DF$ and matrix inversion. If $F\in C^k$, the formula $D(F^{-1})=(DF)^{-1}\circ F^{-1}$ and induction give $F^{-1}\in C^k$.
+\end{proof}
+
+\begin{caution}
+The theorem is local. The map $E(x,y)=(e^x\cos y,e^x\sin y)$ has $\det DE=e^{2x}>0$ everywhere, so it is locally invertible at every point. It is not injective, since it is $2\pi$-periodic in $y$ (Exercise~\ref{ex:3-6}). A density transformation $p_Y(F(x))=p_X(x)/|\det DF(x)|$ (Chapter~\ref{ch:5}) requires global injectivity. A nonvanishing Jacobian determinant is not enough, and a model that is only locally invertible assigns the wrong likelihood wherever several preimages exist.
+\end{caution}
+
+\section{The implicit function theorem}
+\label{sec:3-implicit}
+
+\begin{theorem}[Implicit function theorem]\label{thm:3-implicit}
+Let $G:\R^k\times\R^m\supset\Omega\to\R^m$ be $C^1$, $G(a,b)=0$, and suppose the partial Jacobian $D_vG(a,b)\in\R^{m\times m}$ is invertible. Then there are open sets $U'\ni a$ and $V'\ni b$ and a unique $C^1$ map $\varphi:U'\to V'$ such that, for $(u,v)\in U'\times V'$, $G(u,v)=0$ holds if and only if $v=\varphi(u)$. Moreover
+\[
+D\varphi(u)=-\bigl(D_vG(u,\varphi(u))\bigr)^{-1}D_uG(u,\varphi(u)).
+\]
+\end{theorem}
+
+\begin{proof}
+Apply Theorem~\ref{thm:3-inverse} to $\Phi(u,v)=(u,G(u,v))$, whose derivative $\begin{pmatrix}I&0\\D_uG&D_vG\end{pmatrix}$ is invertible at $(a,b)$. The local inverse has the form $\Phi^{-1}(u,w)=(u,\psi(u,w))$, and $\varphi(u)=\psi(u,0)$; shrinking the neighbourhoods to a product gives the stated equivalence. Differentiating $G(u,\varphi(u))=0$ with the chain rule gives $D_uG+D_vG\,D\varphi=0$.
+\end{proof}
+
+\begin{example}\label{exa:3-circle}
+For $G(u,v)=u^2+v^2-1$, $D_vG=2v$. Near any point with $v>0$ the circle is the graph $v=\sqrt{1-u^2}$, with slope $-u/v$. At $(\pm1,0)$ the theorem fails in the variable $v$ but applies with the roles of $u$ and $v$ exchanged. The failure reflects the choice of coordinates, not a singularity of the circle.
+\end{example}
+
+\section{Level sets and tangent spaces}
+\label{sec:3-manifold}
+
+\begin{definition}\label{def:3-regular}
+Let $g:\R^d\to\R^k$ be $C^1$ with $k<d$, and $\cM=\{x:g(x)=0\}$. A point $x\in\cM$ is \emph{regular} if $Dg(x)$ has full row rank $k$. The \emph{tangent space} $T_x\cM$ is the set of velocities $\gamma'(0)$ of $C^1$ curves $\gamma:(-\eps,\eps)\to\cM$ with $\gamma(0)=x$.
+\end{definition}
+
+\begin{proposition}\label{prop:3-tangent}
+At a regular point, $\cM$ is near $x$ the graph of a $C^1$ function of $d-k$ of the coordinates, $T_x\cM=\Ker Dg(x)$, and the orthogonal projector onto $T_x\cM$ is
+\[
+P_x=I-Dg(x)^\top\bigl(Dg(x)Dg(x)^\top\bigr)^{-1}Dg(x).
+\]
+\end{proposition}
+
+\begin{proof}
+Some $k$ columns of $Dg(x)$ are linearly independent; after permuting coordinates, Theorem~\ref{thm:3-implicit} writes $\cM$ locally as $\{(u,\varphi(u))\}$. If $\gamma$ is a curve in $\cM$, differentiating $g(\gamma(t))=0$ gives $Dg(x)\gamma'(0)=0$, so $T_x\cM\subset\Ker Dg(x)$. Conversely, the curves $t\mapsto(u+tw,\varphi(u+tw))$ have velocities $(w,D\varphi(u)w)$, which form a $(d-k)$-dimensional space, the dimension of $\Ker Dg(x)$; so the two spaces coincide. For the projector, write $J=Dg(x)$. Then $JP_x=0$, $P_x^2=P_x$, $P_x^\top=P_x$, and $P_xv=v$ for $v\in\Ker J$.
+\end{proof}
+
+\begin{example}[The sphere]\label{exa:3-sphere}
+For $g(x)=\frac12(\norm x^2-1)$, $Dg(x)=x^\top$ and $P_x=I-xx^\top$ on the unit sphere. For $f$ defined near the sphere, the gradient of $f|_\cM$ with respect to the inherited inner product is $P_x\nabla f(x)$. An Euler step $x+hv$ with $v\in T_x\cM$ leaves the sphere, $\norm{x+hv}^2=1+h^2\norm v^2$: a tangent velocity does not by itself enforce a constraint after a finite step. Optimization and sampling on manifolds therefore add a \emph{retraction}, such as $x\mapsto(x+hv)/\norm{x+hv}$, or a projection \citep{absil2008}.
+\end{example}
+
+\section{Differentiating minimizers and optimal values}
+\label{sec:3-sensitivity}
+
+\begin{theorem}[Implicit differentiation of minimizers]\label{thm:3-argmin}
+Let $L(x,\theta)$ be $C^2$ on $\R^d\times\R^p$, $\nabla_xL(x_0,\theta_0)=0$ and $H=\nabla^2_{xx}L(x_0,\theta_0)\succ0$. Then near $\theta_0$ there is a unique $C^1$ branch $x^*(\theta)$ of strict local minimizers with $x^*(\theta_0)=x_0$, and
+\[
+Dx^*(\theta)=-\bigl(\nabla^2_{xx}L\bigr)^{-1}\nabla^2_{x\theta}L\quad\text{at }(x^*(\theta),\theta).
+\]
+The value $V(\theta)=L(x^*(\theta),\theta)$ satisfies the \emph{envelope formula} $\nabla V(\theta)=\nabla_\theta L(x^*(\theta),\theta)$. For scalar $\theta$,
+\[
+V''(\theta_0)=L_{\theta\theta}-(\nabla_xL_\theta)^\top H^{-1}\nabla_xL_\theta .
+\]
+\end{theorem}
+
+\begin{proof}
+Apply Theorem~\ref{thm:3-implicit} to $G(\theta,x)=\nabla_xL(x,\theta)$, whose partial Jacobian in $x$ is $H$. Positive definiteness persists near $(x_0,\theta_0)$ by continuity, so Theorem~\ref{thm:2-optimality} makes $x^*(\theta)$ a strict local minimizer. The chain rule gives $\nabla V=(Dx^*)^\top\nabla_xL+\nabla_\theta L=\nabla_\theta L$, because $\nabla_xL=0$ along the branch. Differentiating $V'(\theta)=L_\theta(x^*(\theta),\theta)$ once more gives $V''=L_{\theta\theta}+(\nabla_xL_\theta)^\top Dx^*$; substitute $Dx^*$.
+\end{proof}
+
+\begin{example}\label{exa:3-ridge}
+For $L(x,\theta)=\frac12(x-\theta)^2+\frac\lambda2x^2$, $x^*=\theta/(1+\lambda)$ and $V(\theta)=\frac{\lambda\theta^2}{2(1+\lambda)}$. The formula gives $V''=1-\frac{(-1)^2}{1+\lambda}=\frac\lambda{1+\lambda}$, in agreement. The regularization shrinks the minimizer by the factor $1/(1+\lambda)$, and its sensitivity to the data is the same factor.
+\end{example}
+
+\begin{caution}
+Theorem~\ref{thm:3-argmin} concerns one regular local branch. When a parameter varies, competing local minima can exchange the role of global minimizer. The global optimal value is then the minimum of several smooth branches and has kinks, and the global minimizer jumps. Implicit differentiation through such a point gives the derivative of a branch that is no longer selected.
+\end{caution}
+
+\begin{bridge}{hypergradients, implicit layers and differentiating through solvers}
+Theorem~\ref{thm:3-argmin} computes gradients of a validation loss with respect to hyperparameters (bilevel optimization). It also differentiates through implicit layers $z=f(z,x)$ (Exercise~\ref{ex:3-7}) and through the inner optimization of a learned prior in an inverse problem. The alternative is to differentiate through the iterations of the solver, which differentiates the approximate algorithm rather than the exact solution. The two agree only when the solver has converged (PRE-10, Chapter~7).
+\end{bridge}
+
+\begin{keypoints}
+\begin{itemize}
+\item Contractions on closed sets have unique fixed points; small perturbations of invertible matrices are invertible (Neumann series).
+\item Inverse function theorem: invertible $DF(a)$ gives a local $C^1$ inverse with $D(F^{-1})=(DF)^{-1}$; global injectivity is a separate issue.
+\item Implicit function theorem: $G(u,v)=0$ with invertible $D_vG$ defines $v=\varphi(u)$ with $D\varphi=-(D_vG)^{-1}D_uG$.
+\item Regular level sets are locally graphs; $T_x\cM=\Ker Dg(x)$ with projector $I-Dg^\top(DgDg^\top)^{-1}Dg$.
+\item Minimizers vary smoothly where the Hessian is positive definite; the envelope formula differentiates optimal values without differentiating the minimizer.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Chapter~2]{hubbard2015} gives a quantitative (Kantorovich-type) version of the inverse function theorem; \citet[Chapter~2]{spivak1965} gives the classical proof. Optimization on manifolds is developed in \citet{absil2008}.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:3-1}
+\lvl{A} Where is the polar map $(r,\theta)\mapsto(r\cos\theta,r\sin\theta)$ locally invertible? Is it injective on $(0,\infty)\times\R$? Find an open set on which it is a diffeomorphism onto the plane minus a closed half-line.\sol{3-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:3-2}
+\lvl{A} For $g(x)=x^\top Bx-1$ with $B\succ0$, compute the tangent projector at points of the ellipsoid $\{g=0\}$.\sol{3-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:3-3}
+\lvl{B} Show that the equation $x^3+xy+y^3=3$ defines $y=\varphi(x)$ near $(1,1)$, and compute $\varphi'(1)$ and $\varphi''(1)$.\sol{3-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:3-4}
+\lvl{B} Let $x^*(\lambda)=\argmin_x\norm{Ax-b}^2+\lambda\norm x^2$ for $\lambda>0$. Compute $\frac{\dd}{\dd\lambda}x^*(\lambda)$ by implicit differentiation and verify it against the closed form $x^*(\lambda)=(A^\top A+\lambda I)^{-1}A^\top b$.\sol{3-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:3-5}
+\lvl{B} Prove the quantitative perturbation bound $\norm{A^{-1}-E^{-1}}_{\op}\le\frac{\norm{A^{-1}}^2\norm{A-E}}{1-\norm{A^{-1}}\norm{A-E}}$ when $\norm{A^{-1}}\norm{A-E}<1$ (all norms operator norms). Interpret $\norm A\norm{A^{-1}}$ as a relative sensitivity.\sol{3-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:3-6}
+\lvl{B} Show that $E(x,y)=(e^x\cos y,e^x\sin y)$ has invertible derivative everywhere, determine its image, and show that it is not injective. Find a domain on which it is a diffeomorphism onto its image.\sol{3-6}
+\end{exercise}
+
+\begin{exercise}\label{ex:3-7}
+\lvl{C} (Implicit layers.) Let $W\in\R^{d\times d}$ with $\norm W_{\op}<1$, $U\in\R^{d\times p}$, and consider $z=\tanh(Wz+Ux)$. Prove that for each $x$ there is a unique solution $z^*(x)$, that $z^*$ is $C^1$, and that $Dz^*(x)=(I-DW)^{-1}DU$ with $D=\diag(\tanh'(Wz^*+Ux))$. Compare the cost of this formula with backpropagation through $K$ fixed-point iterations.\sol{3-7}
+\end{exercise}
+
+\chapter{Constrained optimization and Lagrange multipliers}
+\label{ch:4}
+
+Parameters are often constrained: probability vectors sum to one, covariance matrices have fixed determinant, samples live on a sphere, a transport plan has prescribed marginals. Which directions remain feasible near a constrained optimum, and what curvature is relevant there? This chapter derives the Lagrange multiplier rule from the tangent-space description of Chapter~\ref{ch:3}, identifies the correct second-order test, and interprets multipliers as sensitivities. The final section shows that exponential families and Gaussians arise as solutions of maximum-entropy problems. That is the first appearance of the duality between natural parameters and moments, developed in PRE-07 and PRE-09.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item prove the Lagrange multiplier rule for equality constraints and apply it;
+\item compute the second variation along feasible curves and apply the second-order conditions with the Hessian of the Lagrangian on the tangent space;
+\item interpret multipliers as derivatives of the optimal value with respect to constraint levels;
+\item derive Gibbs distributions and Gaussians as maximum-entropy laws, and Gaussian conditioning as a constrained least-squares problem.
+\end{itemize}
+\end{objectives}
+
+\section{First-order conditions}
+\label{sec:4-lagrange}
+
+Let $f:\R^d\to\R$ and $g:\R^d\to\R^k$ be $C^1$, and $\cM=\{g=0\}$.
+
+\begin{theorem}[Lagrange multiplier rule]\label{thm:4-lagrange}
+If $x^*$ is a local minimum of $f$ on $\cM$ and $Dg(x^*)$ has full row rank, then there is a unique $\lambda\in\R^k$ with
+\[
+\nabla f(x^*)=Dg(x^*)^\top\lambda=\sum_{i=1}^k\lambda_i\nabla g_i(x^*).
+\]
+\end{theorem}
+
+\begin{proof}
+For every $C^1$ curve $\gamma$ in $\cM$ with $\gamma(0)=x^*$, the function $f\circ\gamma$ has a local minimum at $0$, so $\ip{\nabla f(x^*)}{\gamma'(0)}=0$. By Proposition~\ref{prop:3-tangent}, the velocities $\gamma'(0)$ fill $T_{x^*}\cM=\Ker Dg(x^*)$. Hence $\nabla f(x^*)\in(\Ker Dg(x^*))^\perp=\Ran Dg(x^*)^\top$, by the fundamental theorem of linear algebra (PRE-05). Uniqueness holds because $Dg(x^*)^\top$ is injective.
+\end{proof}
+
+Equivalently, $x^*$ is a critical point of the \emph{Lagrangian} $\cL(x,\lambda)=f(x)-\lambda^\top g(x)$ in both variables. The rank condition (a \emph{constraint qualification}) matters. For $\min x$ subject to $x^2=0$, the minimizer $0$ has $\nabla f=1$ and $\nabla g=0$, and no multiplier exists.
+
+\begin{example}[Rayleigh quotient]\label{exa:4-rayleigh}
+Maximize $f(x)=x^\top Qx$ with $Q$ symmetric on the unit sphere $g(x)=\norm x^2-1=0$. The sphere is compact, so a maximizer $x^*$ exists, and every point of the sphere is regular. Theorem~\ref{thm:4-lagrange} gives $2Qx^*=2\lambda x^*$: the maximizer is an eigenvector, and $\lambda=(x^*)^\top Qx^*$ is the largest eigenvalue. This is a complete proof that a real symmetric matrix has a real eigenvector. Induction on orthogonal complements gives the spectral theorem (PRE-05).
+\end{example}
+
+\section{Second-order conditions}
+\label{sec:4-second}
+
+At an unconstrained minimum the Hessian of $f$ is positive semidefinite. With constraints, the relevant curvature includes the curvature of the constraint set.
+
+\begin{proposition}[Second variation along feasible curves]\label{prop:4-secondvar}
+Let $f,g$ be $C^2$, let $x^*$ satisfy the first-order condition with multiplier $\lambda$, and let $\gamma$ be a $C^2$ curve in $\cM$ with $\gamma(0)=x^*$ and $\gamma'(0)=u$. Then
+\[
+(f\circ\gamma)''(0)=u^\top\Bigl(D^2f(x^*)-\sum_{i=1}^k\lambda_iD^2g_i(x^*)\Bigr)u=u^\top D_x^2\cL(x^*,\lambda)\,u .
+\]
+\end{proposition}
+
+\begin{proof}
+$(f\circ\gamma)''(0)=u^\top D^2f(x^*)u+\ip{\nabla f(x^*)}{\gamma''(0)}$. Differentiating $g_i(\gamma(t))=0$ twice gives $u^\top D^2g_i(x^*)u+\ip{\nabla g_i(x^*)}{\gamma''(0)}=0$. Using $\nabla f=\sum_i\lambda_i\nabla g_i$, the acceleration term becomes $\sum_i\lambda_i\ip{\nabla g_i}{\gamma''(0)}=-\sum_i\lambda_iu^\top D^2g_iu$.
+\end{proof}
+
+\begin{theorem}[Second-order conditions]\label{thm:4-second}
+Under the assumptions of Proposition~\ref{prop:4-secondvar} with $x^*$ regular:
+\begin{enumerate}[(i)]
+\item if $x^*$ is a local minimum of $f$ on $\cM$, then $u^\top D_x^2\cL\,u\ge0$ for all $u\in T_{x^*}\cM$;
+\item if $u^\top D_x^2\cL\,u>0$ for all nonzero $u\in T_{x^*}\cM$, then $x^*$ is a strict local minimum of $f$ on $\cM$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Every $u\in T_{x^*}\cM$ is the velocity of a $C^2$ curve in $\cM$, by the graph representation of Proposition~\ref{prop:3-tangent} with $C^2$ data. Apply Proposition~\ref{prop:4-secondvar}. (ii) In the local graph coordinates $x=\psi(w)=(w,\varphi(w))$ around $x^*=\psi(w^*)$, the function $h=f\circ\psi$ has a critical point at $w^*$. Its Hessian is $D^2h(w^*)[a,a]=(f\circ\gamma)''(0)$ for the curve $\gamma(t)=\psi(w^*+ta)$, whose velocity $u=D\psi(w^*)a$ ranges over $T_{x^*}\cM$. By Proposition~\ref{prop:4-secondvar} and the hypothesis, $D^2h(w^*)\succ0$, and Theorem~\ref{thm:2-optimality} applies.
+\end{proof}
+
+\begin{example}[Curvature supplied by the constraint]\label{exa:4-circle}
+Minimize $f(x,y)=y$ on the unit circle $g=\frac12(x^2+y^2-1)=0$. At $(0,-1)$, $\nabla f=(0,1)=\lambda(0,-1)$ gives $\lambda=-1$. The ambient Hessian of $f$ is zero, so the unconstrained second-order test is inconclusive. The Lagrangian Hessian is $D^2f-\lambda D^2g=I$, and on the tangent line $\{(u,0)\}$ it is positive. The point is a strict constrained minimum, and all of its curvature comes from the constraint.
+\end{example}
+
+\section{Multipliers as sensitivities}
+\label{sec:4-sensitivity}
+
+Consider the perturbed problems $V(c)=\min\{f(x):g(x)=c\}$ and suppose that, for $c$ near $0$, there is a $C^1$ branch of regular minimizers $x^*(c)$ with multipliers $\lambda(c)$.
+
+\begin{proposition}\label{prop:4-sensitivity}
+Under these assumptions $\nabla V(c)=\lambda(c)$.
+\end{proposition}
+
+\begin{proof}
+Differentiate $g(x^*(c))=c$: $Dg\,Dx^*=I$. Then $DV=\nabla f^\top Dx^*=\lambda^\top Dg\,Dx^*=\lambda^\top$.
+\end{proof}
+
+The multiplier measures how much the optimal value would improve if the constraint were relaxed. This is the ``shadow price'' interpretation, and in convex problems it becomes the dual variable (PRE-07). In optimal transport, the multipliers of the marginal constraints are the Kantorovich potentials. In the next section they are the natural parameters of an exponential family.
+
+\section{Maximum entropy}
+\label{sec:4-maxent}
+
+The (Shannon) entropy of a probability vector $p$ on $\{1,\dots,n\}$ is $H(p)=-\sum_ip_i\log p_i$, a strictly concave function on the open simplex.
+
+\begin{theorem}[Gibbs distributions maximize entropy]\label{thm:4-gibbs}
+Let $T:\{1,\dots,n\}\to\R$ be nonconstant and $\min T<\mu<\max T$. Among probability vectors with $\sum_ip_iT(i)=\mu$, the entropy is maximized uniquely by
+\[
+p_i(\theta)=\exp\bigl(\theta T(i)-A(\theta)\bigr),\qquad A(\theta)=\log\sum_je^{\theta T(j)},
+\]
+where $\theta\in\R$ is the unique solution of $A'(\theta)=\mu$.
+\end{theorem}
+
+\begin{proof}
+\emph{Existence of $\theta$.} $A'(\theta)=\sum_iT(i)p_i(\theta)$ is the mean of $T$ under $p(\theta)$, and $A''(\theta)$ is its variance, which is positive because $T$ is nonconstant (Exercise~\ref{ex:2-2}). Thus $A'$ is strictly increasing, with limits $\min T$ and $\max T$ as $\theta\to\mp\infty$, and the intermediate value theorem gives a unique $\theta$.
+\emph{Optimality.} For any feasible $q$, with $p=p(\theta)$,
+\[
+H(p)-H(q)=\sum_iq_i\log q_i-\sum_ip_i\log p_i=\sum_iq_i\log\frac{q_i}{p_i}+\sum_i(q_i-p_i)\log p_i .
+\]
+The last sum is $\theta\sum_i(q_i-p_i)T(i)-A(\theta)\sum_i(q_i-p_i)=0$ because $p$ and $q$ have the same mean and total mass. The first sum is $\KL(q\Vert p)\ge0$, with equality only if $q=p$ (PRE-01, Example~4.25).
+\end{proof}
+
+The Lagrange rule leads to the same form: stationarity of $-\sum p_i\log p_i-\alpha(\sum p_i-1)-\theta'(\sum p_iT(i)-\mu)$ gives $\log p_i=\text{const}+\theta T(i)$, and the multiplier of the moment constraint is the natural parameter. The proof above avoids checking second-order conditions and boundary points of the simplex, by comparing directly through the relative entropy.
+
+\begin{theorem}[The Gaussian maximizes entropy at fixed covariance]\label{thm:4-gaussmaxent}
+Let $q$ be a probability density on $\R^d$ with mean $m$ and covariance $\Sigma\succ0$, and let $\phi$ be the density of $\Gauss(m,\Sigma)$. Then the differential entropy $H(q)=-\int q\log q$ satisfies
+\[
+H(q)=H(\phi)-\KL(q\Vert\phi)\le H(\phi)=\tfrac12\log\bigl((2\pi e)^d\det\Sigma\bigr),
+\]
+whenever $H(q)$ is finite, with equality only for $q=\phi$.
+\end{theorem}
+
+\begin{proof}
+$-\log\phi(x)=\frac12\log((2\pi)^d\det\Sigma)+\frac12(x-m)^\top\Sigma^{-1}(x-m)$ is a quadratic polynomial. Its expectation under $q$ and under $\phi$ coincide, since only the first two moments enter, and equal $H(\phi)$ because $\E(x-m)^\top\Sigma^{-1}(x-m)=\tr(\Sigma^{-1}\Sigma)=d$. Hence $-\int q\log\phi=H(\phi)$, and $H(q)=-\int q\log\phi-\int q\log(q/\phi)=H(\phi)-\KL(q\Vert\phi)$. Relative entropy is nonnegative and vanishes only for $q=\phi$ (PRE-03, PRE-08).
+\end{proof}
+
+\begin{bridge}{energy-based models and moment matching}
+Theorem~\ref{thm:4-gibbs} is the template of energy-based modeling. Fixing the expectations of features $T$ and maximizing entropy produces $p_\theta\propto e^{\theta^\top T}$, and fitting $\theta$ by maximum likelihood reduces to matching moments, $\nabla A(\theta)=\bar T$ (Chapter~\ref{ch:8}, PRE-09). The log-partition function $A$ is the difficult part. Score matching avoids it because the spatial score $\nabla_x\log p_\theta$ does not involve $A$ at all (Chapter~\ref{ch:8}).
+\end{bridge}
+
+\begin{keypoints}
+\begin{itemize}
+\item At a regular constrained minimum, $\nabla f=Dg^\top\lambda$: the gradient is normal to the constraint set.
+\item The relevant curvature is the Hessian of the Lagrangian restricted to the tangent space; constraints can supply curvature.
+\item Multipliers are derivatives of the optimal value with respect to the constraint levels.
+\item Maximum entropy under moment constraints gives exponential families; under a covariance constraint it gives the Gaussian, by a one-line relative entropy argument.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Section~3.7]{hubbard2015} treats Lagrange multipliers with geometric examples; the convex theory with inequality constraints, KKT conditions and duality is the subject of PRE-07.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:4-1}
+\lvl{A} For $r>0$, minimize $x^2+2y^2$ subject to $x+y=r$. Compute the minimizer, the multiplier for the convention $\nabla f=\lambda\nabla g$ with $g=x+y$, and the derivative of the optimal value in $r$. Check the second-order condition.\sol{4-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:4-2}
+\lvl{A} Use Lagrange multipliers to compute the distance from $y\in\R^d$ to the affine subspace $\{x:Ax=b\}$, where $A$ has full row rank, and compare with the orthogonal projection formula.\sol{4-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:4-3}
+\lvl{B} Let $Q$ be symmetric with eigenvalues $\lambda_1\ge\cdots\ge\lambda_d$. Show that the Lagrangian Hessian at a unit eigenvector $v_j$ of the problem in Example~\ref{exa:4-rayleigh} (maximization) is $2(Q-\lambda_jI)$, and deduce that $v_j$ is a local maximum on the sphere only if $\lambda_j=\lambda_1$.\sol{4-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:4-4}
+\lvl{B} Compute the entropy of $\Gauss(m,\Sigma)$ and verify the formula in Theorem~\ref{thm:4-gaussmaxent}. Show that among densities on $[0,\infty)$ with mean $\mu$, the exponential law with mean $\mu$ maximizes entropy.\sol{4-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:4-5}
+\lvl{B} (Sensitivity of a maximum-entropy law.) In Theorem~\ref{thm:4-gibbs}, show that $\frac{\dd\theta}{\dd\mu}=1/\Var_{p(\theta)}(T)$, and that the maximal entropy $H^*(\mu)$ satisfies $\frac{\dd H^*}{\dd\mu}=-\theta$. Interpret both identities.\sol{4-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:4-6}
+\lvl{C} (Gaussian conditioning as constrained least squares.) Let $\Sigma\succ0$, $B\in\R^{k\times d}$ of full row rank and $y\in\R^k$. Show that the minimizer of $\frac12(x-m)^\top\Sigma^{-1}(x-m)$ subject to $Bx=y$ is
+\[
+x^*=m+\Sigma B^\top(B\Sigma B^\top)^{-1}(y-Bm).
+\]
+Identify $x^*$ with the conditional mean $\E[X\mid BX=y]$ for $X\sim\Gauss(m,\Sigma)$ (PRE-05) and explain why the two problems have the same answer.\sol{4-6}
+\end{exercise}
+
+\chapter{Multiple integrals and the change of variables}
+\label{ch:5}
+
+A change of coordinates redistributes mass. If $X$ has density $p_X$ and $Y=T(X)$, the density of $Y$ at $T(x)$ is $p_X(x)$ divided by the factor by which $T$ expands volume near $x$, the absolute Jacobian determinant. This single formula is the basis of normalizing flows, of Gaussian reparametrizations, and of every computation of a pushforward density. This chapter states the change-of-variables theorem, computes the Gaussian integral with it, transforms densities and scores, and treats maps that are not injective.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item compute multiple integrals by iteration (Fubini and Tonelli) and by polar coordinates, including the Gaussian integral in $\R^d$;
+\item state the change-of-variables theorem and explain the role of $|\det DT|$ through the linear case;
+\item transform densities and scores under diffeomorphisms, and differentiate log-determinants with Jacobi's formula;
+\item compute log-likelihoods of compositions and triangular maps, as in normalizing flows;
+\item compute densities of images under many-to-one maps by summing over branches.
+\end{itemize}
+\end{objectives}
+
+\section{Multiple integrals}
+\label{sec:5-fubini}
+
+We use the Lebesgue integral on $\R^d$, constructed in PRE-03. For continuous functions on boxes it agrees with the Riemann integral defined by upper and lower sums over partitions into sub-boxes. Two facts are used constantly.
+
+\begin{theorem}[Tonelli and Fubini; PRE-03]\label{thm:5-fubini}
+Let $f:\R^{k}\times\R^{m}\to\R$ be measurable. If $f\ge0$, then
+\[
+\int_{\R^{k+m}}f=\int_{\R^k}\Bigl(\int_{\R^m}f(u,v)\dd v\Bigr)\dd u=\int_{\R^m}\Bigl(\int_{\R^k}f(u,v)\dd u\Bigr)\dd v,
+\]
+with $+\infty$ allowed (Tonelli). If $\int|f|<\infty$, the same identities hold with all integrals finite (Fubini).
+\end{theorem}
+
+To exchange the order of integration of a signed function, first verify absolute integrability by applying Tonelli to $|f|$. The series counterexample of PRE-01 (Example~2.23) shows what happens otherwise.
+
+\section{The change-of-variables theorem}
+\label{sec:5-cov}
+
+\begin{theorem}[Change of variables]\label{thm:5-cov}
+Let $U,V\subset\R^d$ be open and $T:U\to V$ a $C^1$ diffeomorphism. For every measurable $f\ge0$ on $V$, and for every integrable $f$,
+\[
+\int_Vf(y)\dd y=\int_Uf(T(x))\,|\det DT(x)|\dd x .
+\]
+\end{theorem}
+
+\begin{proof}[Idea of the proof]
+\emph{Linear maps.} For $T(x)=Ax$, both sides define measures on Borel sets that are invariant under translations, so $|A(Q)|=c_A|Q|$ for the unit cube $Q$ and all its translates and dilates. Every invertible $A$ is a product of elementary matrices: permutations, scalings of one coordinate, and shears $x\mapsto x+te_ie_j^\top x$. Permutations preserve volume, scaling a coordinate by $t$ multiplies volume by $|t|$, and a shear preserves volume by Fubini, since it translates each line parallel to $e_i$. Since determinants are multiplicative, $c_A=|\det A|$.
+\emph{Nonlinear maps.} Partition $U$ into small cubes $Q_j$ with centres $x_j$. On $Q_j$, $T$ is close to the affine map $x\mapsto T(x_j)+DT(x_j)(x-x_j)$. Uniform continuity of $DT$ on compact subsets, together with the inverse function theorem, shows $|T(Q_j)|=|\det DT(x_j)|\,|Q_j|(1+o(1))$ uniformly as the mesh tends to zero. Summing proves the formula for indicators of cubes, and the general case follows by approximation. Complete proofs are in \citet[Section~4.10]{hubbard2015} and \citet[Theorem~2.47]{folland1999}.
+\end{proof}
+
+The determinant measures \emph{oriented} volume. Its absolute value enters because volumes and probabilities are nonnegative; orientation is the subject of differential forms (Chapter~\ref{ch:7}).
+
+\begin{example}[Polar coordinates and the Gaussian integral]\label{exa:5-gauss}
+$T(r,\theta)=(r\cos\theta,r\sin\theta)$ is a diffeomorphism from $(0,\infty)\times(-\pi,\pi)$ onto the plane minus a half-line, which has measure zero, and $\det DT=r$. With $I=\int_\R e^{-x^2/2}\dd x$, Tonelli and the change of variables give
+\[
+I^2=\int_{\R^2}e^{-(x^2+y^2)/2}\dd x\dd y=\int_{-\pi}^{\pi}\int_0^\infty e^{-r^2/2}\,r\dd r\dd\theta=2\pi ,
+\]
+so $I=\sqrt{2\pi}$. More generally, for $\Sigma\succ0$ the substitution $x=\Sigma^{1/2}y$ gives $\int_{\R^d}e^{-x^\top\Sigma^{-1}x/2}\dd x=(2\pi)^{d/2}(\det\Sigma)^{1/2}$, the normalizing constant of $\Gauss(0,\Sigma)$.
+\end{example}
+
+\section{Densities and scores under diffeomorphisms}
+\label{sec:5-densities}
+
+\begin{proposition}[Transformed density and score]\label{prop:5-density}
+Let $X$ have density $p_X$ on an open set $U$, and let $T:U\to V$ be a $C^1$ diffeomorphism. Then $Y=T(X)$ has density
+\[
+p_Y(y)=p_X\bigl(T^{-1}(y)\bigr)\,\bigl|\det DT^{-1}(y)\bigr|,\qquad\text{i.e.}\qquad p_Y(T(x))=\frac{p_X(x)}{|\det DT(x)|}.
+\]
+If moreover $T$ is a $C^2$ diffeomorphism and $p_X$ is $C^1$ and positive, the scores satisfy
+\[
+s_Y(T(x))=DT(x)^{-\top}\bigl(s_X(x)-\nabla_x\log|\det DT(x)|\bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+For a measurable $\varphi\ge0$, $\E\varphi(Y)=\int_U\varphi(T(x))p_X(x)\dd x$. Apply Theorem~\ref{thm:5-cov} to $T^{-1}:V\to U$, with $|\det D(T^{-1})(y)|=1/|\det DT(T^{-1}(y))|$, to obtain $\E\varphi(Y)=\int_V\varphi(y)p_X(T^{-1}(y))|\det DT^{-1}(y)|\dd y$. This identifies $p_Y$. For the score, take logarithms in $p_Y(T(x))=p_X(x)/|\det DT(x)|$ and differentiate in $x$. The chain rule gives $DT(x)^\top s_Y(T(x))$ on the left and $s_X(x)-\nabla_x\log|\det DT(x)|$ on the right.
+\end{proof}
+
+\begin{caution}
+Two terms are easily forgotten. The score is transformed by $DT^{-\top}$, not by $DT$: scores are covectors, and they transform like gradients. The log-determinant contributes its own gradient. Propagating only $s_X$ through the chain rule gives the wrong answer whenever $T$ is nonlinear (Exercise~\ref{ex:5-3}).
+\end{caution}
+
+\begin{lemma}[Jacobi's formula]\label{lem:5-jacobi}
+If $t\mapsto A(t)$ is a differentiable path of invertible matrices, then $\frac{\dd}{\dd t}\log|\det A(t)|=\tr\bigl(A(t)^{-1}\dot A(t)\bigr)$. Consequently $\partial_i\log|\det DT(x)|=\tr\bigl(DT(x)^{-1}\partial_iDT(x)\bigr)$.
+\end{lemma}
+
+\begin{proof}
+Write $A(t+\eps)=A(t)\bigl(I+\eps A(t)^{-1}\dot A(t)+o(\eps)\bigr)$. Since $\det(I+\eps M)=1+\eps\tr M+O(\eps^2)$ (expand the determinant and keep the terms linear in $\eps$, which come from the diagonal), multiplicativity of the determinant gives the claim.
+\end{proof}
+
+\begin{example}[Affine maps and Gaussians]\label{exa:5-affine}
+For $Y=AX+b$ with $A$ invertible, the log-determinant is constant, so
+\[
+p_Y(y)=\frac{p_X(A^{-1}(y-b))}{|\det A|},\qquad s_Y(y)=A^{-\top}s_X\bigl(A^{-1}(y-b)\bigr).
+\]
+For $X\sim\Gauss(0,I)$ this gives $s_Y(y)=-A^{-\top}A^{-1}(y-b)=-(AA^\top)^{-1}(y-b)$, the score of $\Gauss(b,AA^\top)$, as it must be.
+\end{example}
+
+\section{Compositions and triangular maps}
+\label{sec:5-flows}
+
+If $T=T_K\circ\cdots\circ T_1$ and $x_k=T_k(x_{k-1})$ with $x_0=x$, multiplicativity of determinants and Proposition~\ref{prop:5-density} give
+\begin{equation}\label{eq:5-flowlik}
+\log p_Y(T(x))=\log p_X(x)-\sum_{k=1}^K\log\bigl|\det DT_k(x_{k-1})\bigr| .
+\end{equation}
+A \emph{normalizing flow} is such a composition with a simple base density $p_X$, usually $\Gauss(0,I)$, and layers whose inverses and log-determinants are cheap \citep{papamakarios2021}. Computing a general $d\times d$ determinant costs $O(d^3)$, so architectures are designed to make it cheap.
+
+\paragraph{Triangular maps.} If each component $T_i(x)$ depends only on $x_1,\dots,x_i$, then $DT$ is lower triangular and $\det DT=\prod_i\partial_iT_i$. If moreover each $x_i\mapsto T_i(x_{1:i})$ is increasing, $T$ is invertible by solving one coordinate at a time. Every density on $\R^d$ with positive continuous conditional densities can be mapped to $\Gauss(0,I)$ by such an increasing triangular map. One composes, coordinate by coordinate, the conditional distribution functions with the Gaussian quantile function (the Knothe--Rosenblatt rearrangement), which is the multivariate version of the quantile transform of PRE-01, Chapter~3. \emph{Affine coupling layers} split $x=(x_a,x_b)$ and set $y_a=x_a$, $y_b=x_b\odot e^{\sigma(x_a)}+\tau(x_a)$, with log-determinant $\sum_i\sigma_i(x_a)$.
+
+\begin{bridge}{from discrete flows to continuous flows}
+Formula~\eqref{eq:5-flowlik} needs one log-determinant per layer. In a \emph{continuous} normalizing flow the composition becomes the flow of an ODE $\dot x=v_t(x)$. The sum of log-determinants then becomes a time integral of the divergence of $v_t$ (Chapter~\ref{ch:9}), which can be estimated by Hutchinson's trick (Chapter~\ref{ch:8}). The same identity gives exact likelihoods for the probability-flow ODE of a diffusion model \citep{song2021} and for flow-matching models \citep{lipman2023}.
+\end{bridge}
+
+\section{Maps that are not injective}
+\label{sec:5-branches}
+
+If $U=\bigcup_jU_j$ up to a null set, with disjoint open $U_j$ on each of which $T$ is a diffeomorphism onto its image, then applying Proposition~\ref{prop:5-density} on each piece and adding gives
+\[
+p_Y(y)=\sum_{j:\,y\in T(U_j)}\frac{p_X(x_j(y))}{|\det DT(x_j(y))|},\qquad x_j(y)=(T|_{U_j})^{-1}(y).
+\]
+
+\begin{example}[Squaring]\label{exa:5-square}
+For $Y=X^2$ with $X$ having a continuous density $p$ on $\R$, the two branches $x=\pm\sqrt y$ give
+\[
+p_Y(y)=\frac{p(\sqrt y)+p(-\sqrt y)}{2\sqrt y},\qquad y>0 .
+\]
+For standard normal $X$ this is $e^{-y/2}/\sqrt{2\pi y}$, the $\chi^2_1$ density, which integrates to one. Dropping one branch loses half of the mass. The factor $1/(2\sqrt y)$ is singular where the branches meet, at the critical point $x=0$ of $T$.
+\end{example}
+
+\begin{keypoints}
+\begin{itemize}
+\item Exchange orders of integration with Tonelli (nonnegative) or Fubini (absolutely integrable).
+\item Change of variables: $\int f=\int f\circ T\,|\det DT|$; the Gaussian integral follows from polar coordinates.
+\item Densities transform as $p_Y(T(x))=p_X(x)/|\det DT(x)|$; scores as $s_Y\circ T=DT^{-\top}(s_X-\nabla\log|\det DT|)$.
+\item Log-determinants of compositions add; triangular and coupling layers make them cheap.
+\item For many-to-one maps, sum the contributions of all branches.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Section~4.10]{hubbard2015} proves the change-of-variables formula in detail; \citet{papamakarios2021} survey normalizing flows, including triangular, coupling and continuous constructions.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:5-1}
+\lvl{A} For $F(x,y)=(x,e^xy)$, compute $\det DF$, the inverse map, and the density of $F(X)$ in terms of the density of $X$.\sol{5-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:5-2}
+\lvl{A} Let $X\sim\Gauss(0,I_2)$ and $Y=AX$ with $A=\begin{pmatrix}2&0\\1&1\end{pmatrix}$. Compute the density and the score of $Y$ in two ways: with Example~\ref{exa:5-affine}, and by identifying $Y\sim\Gauss(0,AA^\top)$.\sol{5-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:5-3}
+\lvl{B} Let $X$ have the logistic density $p(x)=e^{-x}/(1+e^{-x})^2$ and $Y=(1+e^{-X})^{-1}$. Derive the score of $Y$ with Proposition~\ref{prop:5-density}, verify it by computing the distribution function of $Y$, and show what goes wrong if only $s_X$ is propagated through the chain rule.\sol{5-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:5-4}
+\lvl{B} Show that if $X\sim\Gauss(0,I_d)$ and $Q$ is orthogonal, then $QX\sim\Gauss(0,I_d)$. For $\Sigma\succ0$ with Cholesky factor $\Sigma=LL^\top$ ($L$ lower triangular with positive diagonal), show that $x\mapsto Lx$ is an increasing triangular map pushing $\Gauss(0,I)$ to $\Gauss(0,\Sigma)$, and compute its log-determinant.\sol{5-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:5-5}
+\lvl{B} Prove the matrix determinant lemma $\det(I+uv^\top)=1+v^\top u$. Use it to compute $\det DT$ for the planar flow $T(x)=x+u\tanh(w^\top x+b)$, and show that $w^\top u>-1$ is sufficient for $\det DT>0$ everywhere.\sol{5-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:5-6}
+\lvl{B} Compute the density of $Y=\norm X$ for $X\sim\Gauss(0,I_2)$ in two ways: by polar coordinates, and by the formula for $\norm X^2$ as a sum of two independent $\chi^2_1$ variables.\sol{5-6}
+\end{exercise}
+
+\begin{exercise}\label{ex:5-7}
+\lvl{C} Let $T_\eps(x)=x+\eps v(x)$ with $v\in C^2_c(\R^d;\R^d)$. Using Lemma~\ref{lem:5-jacobi}, show $\log\det DT_\eps(x)=\eps\Div v(x)+O(\eps^2)$, and deduce that $\log p_{T_\eps(X)}(T_\eps(x))=\log p_X(x)-\eps\Div v(x)+O(\eps^2)$. This is the infinitesimal change of variables behind Chapter~\ref{ch:9}.\sol{5-7}
+\end{exercise}
+
+\chapter{Curves, surfaces, and integration over level sets}
+\label{ch:6}
+
+Work along a curve and flux across a surface measure different features of a vector field. Work detects whether a field is a gradient, which is the defining property of a score. Integrals over lower-dimensional sets (spheres, level sets of a function) appear whenever a high-dimensional integral is computed in radial or level-set coordinates. In particular they explain why Gaussian samples in high dimension concentrate on a thin spherical shell far from the mode.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item compute line integrals and decide whether a vector field is conservative, using path independence and the Poincar\'e lemma;
+\item compute $k$-dimensional surface measures with the Gram determinant;
+\item derive and apply the coarea formula and spherical coordinates in $\R^d$, including the area of $S^{d-1}$;
+\item describe the radial law of a Gaussian vector and its concentration in high dimension;
+\item distinguish unsigned surface integrals from oriented flux integrals.
+\end{itemize}
+\end{objectives}
+
+\section{Line integrals and conservative fields}
+\label{sec:6-line}
+
+For a piecewise $C^1$ curve $\gamma:[a,b]\to\R^d$ and a continuous vector field $F$, the \emph{line integral} (work) is
+\[
+\int_\gamma F\cdot\dd r=\int_a^b\ip{F(\gamma(t))}{\gamma'(t)}\dd t .
+\]
+It is unchanged under orientation-preserving reparametrization and changes sign under reversal. The \emph{length} of $\gamma$ is $\int_a^b\norm{\gamma'(t)}\dd t$.
+
+\begin{proposition}[Gradient fields]\label{prop:6-gradient}
+If $F=\nabla u$ with $u\in C^1$, then $\int_\gamma F\cdot\dd r=u(\gamma(b))-u(\gamma(a))$; in particular the work around every closed curve is zero. Conversely, if $F$ is continuous on a domain $\Omega$ and has zero work around every closed piecewise $C^1$ curve in $\Omega$, then $F=\nabla u$ for some $u\in C^1(\Omega)$.
+\end{proposition}
+
+\begin{proof}
+The first part is the chain rule and the fundamental theorem of calculus applied to $u\circ\gamma$. For the converse, fix $x_0\in\Omega$ and let $u(x)$ be the work along any piecewise $C^1$ path from $x_0$ to $x$; it does not depend on the path, since two paths form a closed curve. For small $t$, extend a path to $x$ by the segment from $x$ to $x+te_i$: $u(x+te_i)-u(x)=\int_0^tF_i(x+se_i)\dd s$, and dividing by $t$ gives $\partial_iu(x)=F_i(x)$ by continuity of $F$.
+\end{proof}
+
+A $C^1$ gradient field has a symmetric Jacobian, $\partial_iF_j=\partial_jF_i$ (Theorem~\ref{thm:2-schwarz}). The converse needs a condition on the domain.
+
+\begin{theorem}[Poincar\'e lemma]\label{thm:6-poincare}
+Let $\Omega$ be star-shaped with respect to $0$ (if $x\in\Omega$, then $tx\in\Omega$ for $t\in[0,1]$), and let $F\in C^1(\Omega;\R^d)$ have symmetric Jacobian. Then $F=\nabla u$ with $u(x)=\int_0^1\ip{F(tx)}x\dd t$.
+\end{theorem}
+
+\begin{proof}
+Differentiating under the integral (the integrand is $C^1$ on a compact parameter range),
+\[
+\begin{aligned}\partial_iu(x)&=\int_0^1\Bigl(F_i(tx)+t\sum_jx_j\,\partial_iF_j(tx)\Bigr)\dd t=\int_0^1\Bigl(F_i(tx)+t\sum_jx_j\,\partial_jF_i(tx)\Bigr)\dd t\\&=\int_0^1\frac{\dd}{\dd t}\bigl(tF_i(tx)\bigr)\dd t=F_i(x),\end{aligned}
+\]
+where symmetry was used in the second equality.
+\end{proof}
+
+\begin{example}[A field that is locally but not globally a gradient]\label{exa:6-angle}
+On $\R^2\setminus\{0\}$ let $F=(-y,x)/(x^2+y^2)$. Its Jacobian is symmetric, and on every star-shaped subdomain (for instance the plane minus a half-line) $F$ is the gradient of a branch of the polar angle. Around the unit circle $\gamma(t)=(\cos t,\sin t)$, however, the work is $\int_0^{2\pi}1\dd t=2\pi\neq0$, so $F$ is not a gradient on the punctured plane. The hole in the domain is responsible.
+\end{example}
+
+\begin{remark}[Which vector fields are scores]\label{rem:6-scores}
+A score $s=\nabla\log p$ of a $C^2$ positive density on $\R^d$ is a gradient on the star-shaped set $\R^d$, so it has a symmetric Jacobian and zero circulation. Being a gradient is not enough: the potential $u$ must also satisfy $\int e^u<\infty$ to define a normalizable density. Score networks that parametrize $s$ directly need not produce gradient fields. Their circulation, or the antisymmetric part $\frac12(Ds-Ds^\top)$, is an error invisible to the density but visible to the sampler (W27--W28).
+\end{remark}
+
+\section{Surfaces and the Gram determinant}
+\label{sec:6-surfaces}
+
+Let $U\subset\R^k$ be open and $r:U\to\R^d$ a $C^1$ injective map with $Dr(u)$ of full column rank $k$ (a \emph{parametrized $k$-surface}). Near $u$, a small cube of side $h$ is mapped approximately onto the parallelepiped spanned by the columns $h\,\partial_jr(u)$. Its $k$-dimensional volume is $h^k\sqrt{\det G(u)}$, where $G=Dr^\top Dr$ is the \emph{Gram matrix} (Exercise~\ref{ex:6-3}). This motivates the definition of the \emph{surface measure}
+\[
+\int_{r(U)}f\dd S=\int_Uf(r(u))\sqrt{\det\bigl(Dr(u)^\top Dr(u)\bigr)}\dd u ,
+\]
+which does not depend on the parametrization, by Theorem~\ref{thm:5-cov}.
+
+\begin{example}\label{exa:6-surfaces}
+For a curve ($k=1$), $\sqrt{\det G}=\norm{r'(t)}$, recovering arc length. For a surface in $\R^3$, $\sqrt{\det G}=\norm{r_u\times r_v}$. For the graph $r(x)=(x,h(x))$ of $h:\R^{d-1}\to\R$, $G=I+\nabla h\nabla h^\top$ and $\sqrt{\det G}=\sqrt{1+\norm{\nabla h}^2}$ by the matrix determinant lemma (Exercise~\ref{ex:5-5}).
+\end{example}
+
+\section{The coarea formula and spherical coordinates}
+\label{sec:6-coarea}
+
+\begin{theorem}[Coarea formula, smooth version]\label{thm:6-coarea}
+Let $g\in C^1(\Omega)$ with $\nabla g\neq0$ on $\Omega$, and let $f\ge0$ be measurable (or integrable). Then
+\[
+\int_\Omega f(x)\dd x=\int_\R\Bigl(\int_{\{g=s\}\cap\Omega}\frac{f(x)}{\norm{\nabla g(x)}}\dd S(x)\Bigr)\dd s .
+\]
+\end{theorem}
+
+\begin{proof}[Proof in a chart]
+Near a point where $\partial_dg\neq0$, use the coordinates $(x',s)=(x_1,\dots,x_{d-1},g(x))$. By the inverse function theorem this is a local diffeomorphism, with inverse $(x',s)\mapsto(x',\psi(x',s))$ and $\partial_s\psi=1/\partial_dg$. The volume element becomes $\dd x=|\partial_dg|^{-1}\dd x'\dd s$. On the level set $\{g=s\}$, parametrized by $x'\mapsto(x',\psi(x',s))$, the surface element is $\sqrt{1+\norm{\nabla_{x'}\psi}^2}\dd x'=\frac{\norm{\nabla g}}{|\partial_dg|}\dd x'$, since $\nabla_{x'}\psi=-\nabla_{x'}g/\partial_dg$. Hence $\dd x=\norm{\nabla g}^{-1}\dd S\dd s$ in the chart. A partition of unity, or a countable cover by such charts, extends the identity to $\Omega$.
+\end{proof}
+
+With $g(x)=\norm x$ on $\R^d\setminus\{0\}$, $\norm{\nabla g}=1$ and $\{g=r\}=rS^{d-1}$, whose surface measure is $r^{d-1}$ times that of $S^{d-1}$. This gives \emph{spherical coordinates}:
+\begin{equation}\label{eq:6-spherical}
+\int_{\R^d}f(x)\dd x=\int_0^\infty\!\!\int_{S^{d-1}}f(r\omega)\,r^{d-1}\dd\sigma(\omega)\dd r .
+\end{equation}
+
+\begin{proposition}\label{prop:6-sphere}
+$|S^{d-1}|=\dfrac{2\pi^{d/2}}{\Gamma(d/2)}$ and $|B(0,1)|=\dfrac{\pi^{d/2}}{\Gamma(d/2+1)}$.
+\end{proposition}
+
+\begin{proof}
+Apply~\eqref{eq:6-spherical} to $e^{-\norm x^2/2}$. The left side is $(2\pi)^{d/2}$ by Example~\ref{exa:5-gauss} and Tonelli. The right side is $|S^{d-1}|\int_0^\infty r^{d-1}e^{-r^2/2}\dd r=|S^{d-1}|\,2^{d/2-1}\Gamma(d/2)$, by the substitution $r^2/2=t$. For the ball, $|B(0,1)|=|S^{d-1}|\int_0^1r^{d-1}\dd r=|S^{d-1}|/d$.
+\end{proof}
+
+\begin{proposition}[Radial law of a Gaussian vector]\label{prop:6-chi}
+If $X\sim\Gauss(0,I_d)$, then $R=\norm X$ has density
+\[
+p_R(r)=\frac{2^{1-d/2}}{\Gamma(d/2)}\,r^{d-1}e^{-r^2/2}\qquad(r>0),
+\]
+the $\chi_d$ density. Its mode is $\sqrt{d-1}$, $\E R^2=d$, $\Var(R^2)=2d$, and $\Prob\bigl(|R^2/d-1|>\eps\bigr)\le\frac{2}{d\eps^2}$.
+\end{proposition}
+
+\begin{proof}
+By~\eqref{eq:6-spherical}, $\Prob(R\le\rho)=(2\pi)^{-d/2}|S^{d-1}|\int_0^\rho r^{d-1}e^{-r^2/2}\dd r$; differentiate and use Proposition~\ref{prop:6-sphere}. The mode maximizes $(d-1)\log r-r^2/2$. $R^2=\sum_iX_i^2$ is a sum of independent variables with mean $1$ and variance $\E X_i^4-1=2$, and Chebyshev's inequality gives the last bound.
+\end{proof}
+
+\begin{bridge}{where high-dimensional Gaussian samples live}
+The density of $\Gauss(0,I_d)$ is largest at the origin, yet samples have norm close to $\sqrt d$. The radial density $r^{d-1}e^{-r^2/2}$ balances the volume factor $r^{d-1}$ against the decay of the density, and it peaks at $\sqrt{d-1}$ with fluctuations of order one. In diffusion models the terminal noise and the noised data at large noise levels therefore lie in thin shells, and a sampler started at the mode would be atypical. Bounds that integrate a pointwise score error against the data law, rather than taking a supremum, track the typical shell and not the mode (PRE-08, W31).
+\end{bridge}
+
+\section{Orientation and flux}
+\label{sec:6-flux}
+
+The surface integral $\int f\dd S$ integrates a scalar density and needs no orientation. The \emph{flux} of a vector field through an oriented hypersurface with unit normal $n$ is $\int F\cdot n\dd S$. For a parametrized surface in $\R^3$ with the orientation of $r_u\times r_v$, it equals $\int_U\ip{F(r(u,v))}{r_u\times r_v}\dd u\dd v$. Reversing the orientation reverses the sign. The divergence theorem (Chapter~\ref{ch:7}) expresses the outward flux through a closed surface as the integral of the divergence over the enclosed region.
+
+\begin{keypoints}
+\begin{itemize}
+\item Gradient fields have path-independent work; on star-shaped domains a symmetric Jacobian suffices, but holes in the domain can carry circulation.
+\item Scores are gradients; parametrized vector fields need not be.
+\item $k$-dimensional surface measure is $\sqrt{\det(Dr^\top Dr)}\dd u$.
+\item Coarea: $\dd x=\norm{\nabla g}^{-1}\dd S\dd s$; spherical coordinates give $|S^{d-1}|=2\pi^{d/2}/\Gamma(d/2)$.
+\item $\norm X$ for $X\sim\Gauss(0,I_d)$ concentrates around $\sqrt d$, far from the mode.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Chapters~5--6]{hubbard2015} develop surface measures and integration over manifolds; the general (Lipschitz) coarea formula is in geometric measure theory texts, and the smooth version proved here is what the roadmap needs.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:6-1}
+\lvl{A} Let $v(x)=(-x_2,x_1)$ on $\R^2$. Compute $\Div v$, show that $\norm x^2$ is constant along solutions of $\dot x=v(x)$, compute the work of $v$ around the unit circle, and decide whether $v$ is a gradient.\sol{6-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:6-2}
+\lvl{A} Compute the length of the helix $r(t)=(\cos t,\sin t,ct)$, $t\in[0,2\pi]$, and the area of the sphere of radius $R$ in $\R^3$ using spherical angles.\sol{6-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:6-3}
+\lvl{B} Let $v_1,\dots,v_k\in\R^d$ be the columns of $M\in\R^{d\times k}$ with full column rank. Using a QR factorization $M=QR$ ($Q$ with orthonormal columns, $R$ upper triangular), show that the $k$-dimensional volume of the parallelepiped spanned by the $v_j$, defined as $|\det R|$, equals $\sqrt{\det M^\top M}$.\sol{6-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:6-4}
+\lvl{B} Show that $|B(0,1)|\to0$ as $d\to\infty$, and that for every fixed $\eps\in(0,1)$ the fraction of the volume of $B(0,1)$ lying in the shell $\{1-\eps<\norm x<1\}$ tends to one.\sol{6-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:6-5}
+\lvl{B} Using spherical coordinates, compute $\E\norm X$ for $X\sim\Gauss(0,I_d)$ in terms of Gamma functions, and show $\sqrt{d-1}\le\E\norm X\le\sqrt d$. (Hint: for the lower bound, $\E\norm X^2=d$ and $\Var\norm X\le1$; you may use $\Var\norm X\le1$ as known.)\sol{6-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:6-6}
+\lvl{C} Let $F\in C^1(\R^2;\R^2)$ have symmetric Jacobian. Write the potential of Theorem~\ref{thm:6-poincare} explicitly, and verify it for $F(x,y)=(2xy+1,x^2)$. Then explain why the angle field of Example~\ref{exa:6-angle} does not contradict the theorem, and compute its potential on the slit plane.\sol{6-6}
+\end{exercise}
+
+\chapter{The divergence theorem and integration by parts}
+\label{ch:7}
+
+Integration by parts moves a derivative from one factor to another at the price of a boundary term. In $\R^d$ the boundary term is a flux through the boundary of the domain, and the divergence theorem is the identity that accounts for it. Almost every identity used in score-based modeling, including the score-matching objective, Stein's identity, the weak form of the continuity and Fokker--Planck equations, and Fisher information identities, is an integration by parts on $\R^d$ whose boundary term vanishes. This chapter proves the divergence theorem in the form needed, extends integration by parts to all of $\R^d$ with explicit integrability hypotheses, and discusses circulation, Stokes' theorem and distributional sources.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item state the divergence theorem, prove it on boxes, and derive Green's identities;
+\item prove integration by parts on $\R^d$ by a cutoff argument and state exactly which integrability conditions are needed;
+\item recognize boundary terms on bounded domains and singular sources such as $\Delta\log\norm x=2\pi\delta_0$ in the plane;
+\item use Green's and Stokes' theorems to relate circulation to curl;
+\item express the integral theorems in the language of differential forms and distinguish orientation from volume.
+\end{itemize}
+\end{objectives}
+
+\section{The divergence theorem}
+\label{sec:7-divergence}
+
+For a $C^1$ vector field $F$ on $\R^d$, the \emph{divergence} is $\Div F=\sum_i\partial_iF_i=\tr DF$, and for a $C^2$ function $f$ the \emph{Laplacian} is $\Delta f=\Div\nabla f=\tr D^2f$.
+
+\begin{theorem}[Divergence theorem]\label{thm:7-divergence}
+Let $\Omega\subset\R^d$ be a bounded open set with $C^1$ boundary and outward unit normal $n$, and let $F\in C^1(\Omega;\R^d)$ extend continuously, with its first derivatives, to $\bar\Omega$. Then
+\[
+\int_\Omega\Div F\dd x=\int_{\partial\Omega}F\cdot n\dd S .
+\]
+\end{theorem}
+
+\begin{proof}[Proof for a box, and idea of the general proof]
+Let $\Omega=\prod_i(a_i,b_i)$. By Fubini and the fundamental theorem of calculus in the $i$-th variable,
+\[
+\int_\Omega\partial_iF_i\dd x=\int_{\prod_{j\neq i}(a_j,b_j)}\bigl(F_i|_{x_i=b_i}-F_i|_{x_i=a_i}\bigr)\dd x'.
+\]
+This is the flux of $F_ie_i$ through the two faces orthogonal to $e_i$, where $n=\pm e_i$; the other faces contribute nothing because $e_i\cdot n=0$ there. Summing over $i$ gives the theorem for boxes. For a general $C^1$ domain, a partition of unity reduces to fields supported in small sets where $\partial\Omega$ is the graph of a $C^1$ function. In such a set, the same computation in the direction transverse to the graph, combined with the surface element of Example~\ref{exa:6-surfaces}, gives the result \citep[Appendix~C]{evans2010}.
+\end{proof}
+
+The theorem says that the total source inside $\Omega$ equals the net outflow through its boundary. Dividing by $|B(x,r)|$ for a small ball and letting $r\to0$ gives the interpretation of $\Div F(x)$ as the outflow per unit volume near $x$.
+
+\begin{corollary}[Integration by parts and Green's identities]\label{cor:7-green}
+Under the hypotheses of Theorem~\ref{thm:7-divergence}, for $f,g\in C^2(\bar\Omega)$ and $v\in C^1(\bar\Omega;\R^d)$:
+\begin{align*}
+\int_\Omega\nabla f\cdot v\dd x&=-\int_\Omega f\Div v\dd x+\int_{\partial\Omega}f\,v\cdot n\dd S,\\
+\int_\Omega f\Delta g\dd x&=-\int_\Omega\nabla f\cdot\nabla g\dd x+\int_{\partial\Omega}f\,\partial_ng\dd S,\\
+\int_\Omega(f\Delta g-g\Delta f)\dd x&=\int_{\partial\Omega}(f\partial_ng-g\partial_nf)\dd S,
+\end{align*}
+where $\partial_ng=\nabla g\cdot n$.
+\end{corollary}
+
+\begin{proof}
+Apply Theorem~\ref{thm:7-divergence} to $fv$, using $\Div(fv)=\nabla f\cdot v+f\Div v$. Then take $v=\nabla g$, and subtract the same identity with $f$ and $g$ exchanged.
+\end{proof}
+
+\begin{example}[A boundary term that does not vanish]\label{exa:7-uniform}
+Let $p=\ind_{(0,1)}$ be the uniform density and $s(x)=x$. Then $\int_0^1s'\,p=1$, while $\int_0^1s\,p'$ is zero because $p'=0$ inside. Integration by parts on $(0,1)$ reads $\int_0^1s'p=[sp]_0^1-\int_0^1sp'$, and the boundary term $[sp]_0^1=1$ accounts for the whole difference. An identity derived on $\R^d$ by assuming that boundary terms vanish fails for laws with compact support and a jump at the boundary. This is the situation of image data in a bounded pixel range.
+\end{example}
+
+\section{Integration by parts on \texorpdfstring{$\R^d$}{Rd}}
+\label{sec:7-ibpRd}
+
+On all of $\R^d$ there is no boundary, and the boundary term is replaced by a condition at infinity. The clean way to state it uses a cutoff. Let $\chi\in C^\infty_c(\R^d)$ with $0\le\chi\le1$, $\chi=1$ on $B(0,1)$ and $\chi=0$ outside $B(0,2)$ (PRE-01, Exercise~6.7, applied to $\norm x$), and set $\chi_R(x)=\chi(x/R)$, so that $\norm{\nabla\chi_R}_\infty\le C/R$.
+
+\begin{proposition}[Integration by parts on $\R^d$]\label{prop:7-ibpRd}
+Let $f\in C^1(\R^d)$ and $v\in C^1(\R^d;\R^d)$, and suppose that $fv$, $\nabla f\cdot v$ and $f\Div v$ are integrable. Then
+\[
+\int_{\R^d}\nabla f\cdot v\dd x=-\int_{\R^d}f\Div v\dd x .
+\]
+\end{proposition}
+
+\begin{proof}
+The field $\chi_Rfv$ is $C^1$ with compact support, so Theorem~\ref{thm:7-divergence} on a large ball gives $\int\Div(\chi_Rfv)=0$, that is,
+\[
+\int\chi_R\nabla f\cdot v+\int\chi_Rf\Div v=-\int f\,v\cdot\nabla\chi_R .
+\]
+The right side is at most $\frac CR\int|fv|\to0$. On the left, $\chi_R\to1$ pointwise with $|\chi_R|\le1$, so dominated convergence (envelopes $|\nabla f\cdot v|$ and $|f\Div v|$) gives the limits.
+\end{proof}
+
+\begin{caution}
+All three integrability conditions are needed. In one dimension, $v(x)=\tanh x$ and $f\equiv1$ give $\int v'=\int\operatorname{sech}^2=2\neq0$. Here $v'$ is integrable but $fv=\tanh$ is not, and the missing flux $v(+\infty)-v(-\infty)=2$ escapes to infinity. In score matching this condition takes the form ``$p\,s$ is integrable and $p\,s\to0$ at infinity''; it fails for score models that grow too fast relative to the decay of the data density.
+\end{caution}
+
+\begin{example}[Gauss's law]\label{exa:7-gauss}
+On $\R^d\setminus\{0\}$, $d\ge2$, the field $E(x)=x/\norm x^d$ satisfies $\Div E=0$ (Exercise~\ref{ex:7-4}). Its flux through every sphere $\norm x=r$ is $r^{1-d}\cdot r^{d-1}|S^{d-1}|=|S^{d-1}|\neq0$. Theorem~\ref{thm:7-divergence} applied to the annulus between two spheres shows that the flux is the same through both. The source sits at the excluded point: in the sense of distributions, $\Div E=|S^{d-1}|\,\delta_0$. Divergence identities on domains with holes must keep the inner boundary.
+\end{example}
+
+\section{Circulation, Green's theorem and Stokes' theorem}
+\label{sec:7-stokes}
+
+\begin{theorem}[Green's theorem]\label{thm:7-green}
+Let $\Omega\subset\R^2$ be a bounded domain with piecewise $C^1$ boundary, oriented counterclockwise (the domain lies to the left), and let $P,Q\in C^1(\bar\Omega)$. Then
+\[
+\oint_{\partial\Omega}P\dd x+Q\dd y=\int_\Omega(\partial_xQ-\partial_yP)\dd x\dd y .
+\]
+\end{theorem}
+
+\begin{proof}
+Apply Theorem~\ref{thm:7-divergence} to $F=(Q,-P)$. If $(\dot x,\dot y)$ is the counterclockwise unit tangent, the outward normal is $n=(\dot y,-\dot x)$, so $F\cdot n=Q\dot y+P\dot x$.
+\end{proof}
+
+In $\R^3$ the \emph{curl} of $F$ is $\nabla\times F$, and \emph{Stokes' theorem} reads $\oint_{\partial S}F\cdot\dd r=\int_S(\nabla\times F)\cdot n\dd S$ for an oriented surface $S$ whose boundary is oriented by the right-hand rule. For $F=\frac12(-y,x,0)$, $\nabla\times F=(0,0,1)$, and the circulation around a counterclockwise circle of radius $R$ is $\pi R^2$, the area of the disk. The angle field of Example~\ref{exa:6-angle} has zero curl away from the origin but circulation $2\pi$. No spanning disk lies in its domain, so Stokes' theorem does not apply.
+
+\section{Polar coordinates and a singular source}
+\label{sec:7-polar}
+
+In the plane, write a field as $F=F_re_r+F_\theta e_\theta$ with $e_r=(\cos\theta,\sin\theta)$ and $e_\theta=(-\sin\theta,\cos\theta)$. Comparing fluxes through the four sides of a small annular sector of area $r\Delta r\Delta\theta$ (or applying the chain rule) gives
+\[
+\Div F=\frac1r\partial_r(rF_r)+\frac1r\partial_\theta F_\theta,\qquad\nabla f=f_re_r+\frac1rf_\theta e_\theta,\qquad\Delta f=f_{rr}+\frac1rf_r+\frac1{r^2}f_{\theta\theta}.
+\]
+For radial functions in $\R^d$ the Laplacian is $\Delta f=f''(r)+\frac{d-1}rf'(r)$ (Exercise~\ref{ex:7-5}).
+
+\begin{proposition}[A point source in the plane]\label{prop:7-log}
+For every $\varphi\in C_c^\infty(\R^2)$,
+\[
+\int_{\R^2}\log\norm x\,\Delta\varphi(x)\dd x=2\pi\varphi(0),
+\]
+that is, $\Delta\log\norm x=2\pi\delta_0$ in the sense of distributions.
+\end{proposition}
+
+\begin{proof}
+$\log\norm x$ is harmonic away from $0$, because $f_{rr}+f_r/r=-r^{-2}+r^{-2}=0$, and it is locally integrable. Apply the third Green identity on the annulus $\eps<\norm x<R$, with $R$ beyond the support of $\varphi$. The outer boundary contributes nothing. On the inner circle the outward normal of the annulus points toward the origin, so $\partial_n=-\partial_r$, and the boundary integral is
+\[
+\int_{\norm x=\eps}\bigl(\log\eps\,(-\partial_r\varphi)+\varphi\,\eps^{-1}\bigr)\dd S .
+\]
+The first term is $O(\eps|\log\eps|)\to0$, and the second tends to $2\pi\varphi(0)$ by continuity of $\varphi$. The left side converges to $\int\log\norm x\Delta\varphi$ by dominated convergence.
+\end{proof}
+
+Polar coordinates introduce an apparent singularity at $r=0$ for every function. The function $\log r$ has a genuine one: a point source of unit strength $2\pi$. When a divergence identity is applied, coordinate singularities and singular sources must be distinguished.
+
+\section{Differential forms and the general Stokes theorem}
+\label{sec:7-forms}
+
+The theorems above are instances of one statement. A \emph{$k$-form} on $\R^d$ assigns to each point an alternating $k$-linear function of tangent vectors. In coordinates, $\omega=\sum_{i_1<\dots<i_k}a_{i_1\cdots i_k}(x)\dd x_{i_1}\wedge\cdots\wedge\dd x_{i_k}$, where $(\dd x_i\wedge\dd x_j)(u,v)=u_iv_j-u_jv_i$. The top form $\dd x_1\wedge\cdots\wedge\dd x_d$ evaluated on $d$ vectors is their determinant: it measures \emph{oriented} volume. For a smooth map $T$, the \emph{pullback} $T^*\omega$ evaluates $\omega$ at $T(x)$ on the images $DT(x)u$ of tangent vectors, and $(S\circ T)^*=T^*S^*$ by the chain rule. For polar coordinates, $T^*(\dd x\wedge\dd y)=r\dd r\wedge\dd\theta$. For the reflection $(u,v)\mapsto(-u,v)$ it is $-\dd u\wedge\dd v$. Integrating a nonnegative density over the reflected region uses $|\det|=1$ instead.
+
+The \emph{exterior derivative} acts by $\dd(a\dd x_{i_1}\wedge\cdots)=\sum_j\partial_ja\,\dd x_j\wedge\dd x_{i_1}\wedge\cdots$. In the plane, $\dd(P\dd x+Q\dd y)=(\partial_xQ-\partial_yP)\dd x\wedge\dd y$, and $\dd(\dd f)=0$ for $C^2$ functions by Theorem~\ref{thm:2-schwarz}. The \emph{generalized Stokes theorem} states
+\[
+\int_M\dd\omega=\int_{\partial M}\omega
+\]
+for an oriented compact $k$-dimensional manifold $M$ with boundary, carrying the induced orientation, and a $C^1$ $(k-1)$-form $\omega$ \citep{spivak1965}. For $k=1$ on an interval it is the fundamental theorem of calculus; in the plane it is Green's theorem. In $\R^3$, encoding $F$ as $\omega_F=F_1\dd y\wedge\dd z+F_2\dd z\wedge\dd x+F_3\dd x\wedge\dd y$ gives $\dd\omega_F=(\Div F)\dd x\wedge\dd y\wedge\dd z$, and Stokes becomes the divergence theorem.
+
+\begin{bridge}{integration by parts is the engine of score-based identities}
+Every identity in Chapter~\ref{ch:8} has the form ``integrate by parts on $\R^d$ and check Proposition~\ref{prop:7-ibpRd}''. Examples are the score-matching objective, Stein's identity, $\E[ss^\top]=-\E[D^2\log p]$, and the weak form of the Fokker--Planck equation (PRE-06, PRE-08). On bounded data domains, or for densities that vanish on part of the space, the boundary term returns (Example~\ref{exa:7-uniform}). Bounded-domain variants of score matching keep it explicitly or multiply by a weight that vanishes on the boundary (Exercise~\ref{ex:8-3}).
+\end{bridge}
+
+\begin{keypoints}
+\begin{itemize}
+\item Divergence theorem: total source equals outward flux; integration by parts and Green's identities follow.
+\item On $\R^d$, $\int\nabla f\cdot v=-\int f\Div v$ when $fv$, $\nabla f\cdot v$ and $f\Div v$ are integrable; the cutoff proof shows exactly why.
+\item Boundary terms survive on bounded domains and for densities with jumps; point sources hide in excluded points.
+\item Green and Stokes relate circulation to curl; holes in the domain can carry circulation.
+\item Forms unify the integral theorems: $\int_M\dd\omega=\int_{\partial M}\omega$; forms track orientation, densities use $|\det|$.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Appendix~C]{evans2010} proves the divergence theorem and Green's identities for $C^1$ domains; \citet[Chapter~6]{hubbard2015} and \citet[Chapter~5]{spivak1965} develop forms and the general Stokes theorem.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:7-1}
+\lvl{A} Pull back the one-form $x\dd y-y\dd x$ to the unit circle $\gamma(t)=(\cos t,\sin t)$ and integrate. Verify the result with Green's theorem on the unit disk.\sol{7-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:7-2}
+\lvl{A} Verify the divergence theorem for $F(x)=x$ on the unit ball of $\R^d$, using Proposition~\ref{prop:6-sphere}.\sol{7-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:7-3}
+\lvl{B} Use Green's first identity to prove uniqueness for the Dirichlet problem: if $u_1,u_2\in C^2(\bar\Omega)$ solve $\Delta u=f$ in $\Omega$ and $u=g$ on $\partial\Omega$, then $u_1=u_2$.\sol{7-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:7-4}
+\lvl{B} Show that $E(x)=x/\norm x^d$ is divergence-free on $\R^d\setminus\{0\}$. Show that its flux through the boundary of any bounded $C^1$ domain containing $0$ equals $|S^{d-1}|$, and through that of any bounded $C^1$ domain whose closure avoids $0$ equals zero.\sol{7-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:7-5}
+\lvl{B} Prove $\Delta f(\norm x)=f''(r)+\frac{d-1}rf'(r)$ for radial $C^2$ functions on $\R^d\setminus\{0\}$. Deduce that $\norm x^{2-d}$ ($d\ge3$) and $\log\norm x$ ($d=2$) are harmonic away from $0$, and find all radial harmonic functions there.\sol{7-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:7-6}
+\lvl{B} Let $p$ be the standard Gaussian density on $\R^d$ and $v\in C^1(\R^d;\R^d)$ with $\norm{v(x)}+\norm{Dv(x)}_{\op}\le C(1+\norm x^k)$. Prove $\E_p[\Div v(X)]=\E_p[X\cdot v(X)]$ by verifying the hypotheses of Proposition~\ref{prop:7-ibpRd} for $f=p$.\sol{7-6}
+\end{exercise}
+
+\begin{exercise}\label{ex:7-7}
+\lvl{C} In $\R^3$, let $F$ be $C^2$. Show $\Div(\nabla\times F)=0$ and $\nabla\times\nabla f=0$, and interpret both as instances of $\dd\circ\dd=0$. Then show that the velocity field $v(x)=Ax$ with $A$ antisymmetric preserves every rotation-invariant density, and explain why a velocity field generating a given path of densities is never unique.\sol{7-7}
+\end{exercise}
+
+\chapter{Differentiating integrals and score matching}
+\label{ch:8}
+
+The normalizing constant of an unnormalized density $e^{-U_\theta(x)}$ is an integral that usually cannot be computed. Derivatives of that integral with respect to $\theta$ are expectations, which is the basis of maximum-likelihood learning in exponential families and energy-based models. Spatial derivatives of $\log p$ do not involve the normalizer at all. Integration by parts then turns the unknown score into an expression involving only the model and samples from the data. This chapter develops both mechanisms with their hypotheses. It also derives the heat equation for Gaussian smoothing, Stein's identity and the Fisher information identity, and shows how random projections make the divergence term computable.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item differentiate integrals depending on several parameters under explicit domination, to first and second order;
+\item compute gradients and Hessians of log-partition functions as means and covariances;
+\item derive the heat equation for Gaussian smoothing of an arbitrary probability measure;
+\item prove the score-matching identity on $\R^d$ and on bounded domains with weights;
+\item prove Stein's identity and the Fisher information identity, and use Hutchinson's estimator for divergences.
+\end{itemize}
+\end{objectives}
+
+\section{Differentiation under the integral sign}
+\label{sec:8-diff}
+
+\begin{theorem}[Domination criterion]\label{thm:8-diff}
+Let $\Theta\subset\R^p$ be open, $(X,\mu)$ a measure space, and $h:\Theta\times X\to\R$ with $h(\theta,\cdot)\in L^1(\mu)$ for each $\theta$. Suppose that for every $x$ the map $\theta\mapsto h(\theta,x)$ is $C^1$, and that for each $\theta_0\in\Theta$ there are a neighbourhood $N$ and $g\in L^1(\mu)$ with $\norm{\nabla_\theta h(\theta,x)}\le g(x)$ for $\theta\in N$. Then $H(\theta)=\int h(\theta,x)\dd\mu(x)$ is $C^1$ on $\Theta$ and $\nabla H(\theta)=\int\nabla_\theta h(\theta,x)\dd\mu(x)$. The same applies to higher derivatives under corresponding dominations.
+\end{theorem}
+
+\begin{proof}
+Apply the one-parameter theorem (PRE-01, Theorem~8.6) to each partial derivative along a coordinate line. Continuity of each $\partial_jH$ follows from dominated convergence (PRE-01, Corollary~8.5), and Theorem~\ref{thm:1-c1} gives differentiability.
+\end{proof}
+
+\begin{example}[Normalizing constants]\label{exa:8-normalizer}
+If $Z(\theta)=\int e^{-U_\theta(x)}\dd x$ is finite and positive and the domination holds, then
+\[
+\nabla_\theta\log Z(\theta)=-\E_{p_\theta}\bigl[\nabla_\theta U_\theta(X)\bigr],\qquad p_\theta=e^{-U_\theta}/Z(\theta).
+\]
+The parameter gradient of the log-normalizer is an expectation under the model, which can only be estimated by sampling from the model. In contrast, the spatial score $\nabla_x\log p_\theta(x)=-\nabla_xU_\theta(x)$ removes $Z$ algebraically.
+\end{example}
+
+\section{Log-partition functions}
+\label{sec:8-logpartition}
+
+Let $\nu$ be a reference measure, $T:\R^d\to\R^p$ a statistic, and
+\[
+A(\theta)=\log\int e^{\theta^\top T(x)}\dd\nu(x),\qquad p_\theta(x)=e^{\theta^\top T(x)-A(\theta)}\ \ (\text{density with respect to }\nu).
+\]
+
+\begin{proposition}[Moments from the log-partition function]\label{prop:8-logpartition}
+Suppose $A$ is finite on an open set $\Theta$. Then on $\Theta$, $A$ is $C^\infty$ and
+\[
+\nabla A(\theta)=\E_\theta T(X),\qquad\nabla^2A(\theta)=\Cov_\theta\bigl(T(X)\bigr)\succeq0 .
+\]
+In particular $A$ is convex, and strictly convex in every direction $v$ for which $v^\top T(X)$ is not almost surely constant.
+\end{proposition}
+
+\begin{proof}
+Fix $\theta_0\in\Theta$ and $\delta>0$ such that $\theta_0+2\delta\sigma\in\Theta$ for every sign vector $\sigma\in\{-1,1\}^p$. For $\norm{\theta-\theta_0}<\delta$ and every $k\ge0$,
+\[
+\norm T^ke^{\theta^\top T}\le C_{k,\delta}\,e^{\theta_0^\top T}e^{2\delta\norm T_1}\le C_{k,\delta}\sum_{\sigma}e^{(\theta_0+2\delta\sigma)^\top T},
+\]
+using $\norm t^k\le C_{k,\delta}e^{\delta\norm t_1}$, $(\theta-\theta_0)^\top t\le\delta\norm t_1$, and $e^{c\norm t_1}=\max_\sigma e^{c\sigma^\top t}\le\sum_\sigma e^{c\sigma^\top t}$. The right side is $\nu$-integrable because each $\theta_0+2\delta\sigma\in\Theta$. Theorem~\ref{thm:8-diff} applies to $e^{A}=\int e^{\theta^\top T}\dd\nu$ to every order, with derivatives $\int T^{\otimes k}e^{\theta^\top T}\dd\nu$. Then $\nabla A=\nabla e^A/e^A=\E_\theta T$ and $\nabla^2A=\nabla^2e^A/e^A-\nabla A\nabla A^\top=\E_\theta TT^\top-\E_\theta T\E_\theta T^\top$. Finally $v^\top\nabla^2Av=\Var_\theta(v^\top T)$.
+\end{proof}
+
+\begin{example}\label{exa:8-gausslocation}
+With $\nu=\Gauss(0,1)$ on $\R$ and $T(x)=x$, $A(\theta)=\log\E e^{\theta Z}=\theta^2/2$. The tilted law $p_\theta\,\dd\nu$ is $\Gauss(\theta,1)$, $A'(\theta)=\theta$ is its mean, and $A''=1$ its variance. The Hessian $\nabla^2A$ is also the Fisher information of the family (PRE-09).
+\end{example}
+
+\begin{bridge}{maximum likelihood, moment matching, and energy-based models}
+For data $x_1,\dots,x_n$, the log-likelihood $\theta^\top\bar T-A(\theta)$ with $\bar T=\frac1n\sum_iT(x_i)$ is concave by Proposition~\ref{prop:8-logpartition}. Its gradient vanishes exactly when $\E_\theta T=\bar T$: maximum likelihood matches moments, the dual of maximum entropy (Chapter~\ref{ch:4}). For a general energy-based model $p_\theta\propto e^{-U_\theta}$, the likelihood gradient is $-\overline{\nabla_\theta U_\theta}+\E_{p_\theta}\nabla_\theta U_\theta$. The second term requires samples from the model at every step, the cost that score matching avoids.
+\end{bridge}
+
+\section{The heat equation for Gaussian smoothing}
+\label{sec:8-heat}
+
+Let $\phi_t(x)=(2\pi t)^{-d/2}e^{-\norm x^2/(2t)}$ be the density of $\Gauss(0,tI)$. A direct computation (Exercise~\ref{ex:8-4}) gives, for $t>0$,
+\[
+\nabla\phi_t(x)=-\frac xt\phi_t(x),\qquad\partial_t\phi_t=\tfrac12\Delta\phi_t .
+\]
+
+\begin{proposition}[Heat equation]\label{prop:8-heat}
+Let $\mu$ be any probability measure on $\R^d$ and $p_t(x)=\int\phi_t(x-z)\dd\mu(z)$, the density of $X+\sqrt tZ$ with $X\sim\mu$ and $Z\sim\Gauss(0,I)$ independent. Then $p_t$ is $C^\infty$ and positive on $(0,\infty)\times\R^d$, and
+\[
+\partial_tp_t=\tfrac12\Delta p_t,\qquad\nabla p_t(x)=\int\frac{z-x}t\,\phi_t(x-z)\dd\mu(z).
+\]
+\end{proposition}
+
+\begin{proof}
+On $t\in[t_0/2,2t_0]$, every derivative of $\phi_t(y)$ in $t$ and $y$ is a polynomial in $y$, $t^{-1}$ and $t^{-1/2}$ times $e^{-\norm y^2/(4t_0)}$, so it is bounded uniformly in $y$ and $t$ in that range. Since $\mu$ is a finite measure, constant envelopes are integrable, and Theorem~\ref{thm:8-diff} lets us differentiate under the integral to every order. The heat equation for $p_t$ then follows from that of $\phi_t$, and positivity from $\phi_t>0$.
+\end{proof}
+
+No assumption on $\mu$ is needed. Gaussian smoothing produces a smooth positive density from any law, including a finite sum of Dirac masses. All its derivatives are bounded at positive $t$, by constants that blow up as $t\downarrow0$ (PRE-03).
+
+\section{The score-matching identity}
+\label{sec:8-sm}
+
+Let $p$ be a positive $C^1$ density on $\R^d$ with score $\nabla\log p$, and let $s:\R^d\to\R^d$ be a $C^1$ model field. The \emph{Fisher divergence} $\frac12\E_p\norm{s-\nabla\log p}^2$ involves the unknown score. Integration by parts removes it.
+
+\begin{proposition}[Score matching; \citealp{hyvarinen2005}]\label{prop:8-sm}
+Suppose $ps$, $\nabla p\cdot s$ and $p\Div s$ are integrable, and $\E_p\norm s^2$ and $\E_p\norm{\nabla\log p}^2$ are finite. Then
+\[
+\frac12\E_p\norm{s-\nabla\log p}^2=\E_p\Bigl[\frac12\norm s^2+\Div s\Bigr]+\frac12\E_p\norm{\nabla\log p}^2 .
+\]
+\end{proposition}
+
+\begin{proof}
+Expand the square. The cross term is $-\E_p[s\cdot\nabla\log p]=-\int s\cdot\nabla p$, since $p\nabla\log p=\nabla p$. By Proposition~\ref{prop:7-ibpRd} with $f=p$ and $v=s$, $-\int s\cdot\nabla p=\int p\Div s=\E_p\Div s$.
+\end{proof}
+
+The last term does not depend on $s$, so minimizing $J(s)=\E_p[\frac12\norm s^2+\Div s]$ over a model class minimizes the Fisher divergence, and $J$ can be estimated from samples of $p$ alone. For a model $s=\nabla_x\log q_\theta$ with $q_\theta$ unnormalized, $\Div s=\Delta_x\log q_\theta$, so second derivatives of the model enter. This is the reason kernel score estimators need second-derivative features (PRE-04).
+
+\begin{proposition}[Weighted score matching]\label{prop:8-weighted}
+Let $a\in C^1(\R^d)$, $a\ge0$, and suppose the hypotheses of Proposition~\ref{prop:8-sm} hold with $s$ replaced by $as$ (and with the weighted moments finite). Then
+\[
+\frac12\E_p\bigl[a\norm{s-\nabla\log p}^2\bigr]=\E_p\Bigl[\frac a2\norm s^2+a\Div s+\nabla a\cdot s\Bigr]+\frac12\E_p\bigl[a\norm{\nabla\log p}^2\bigr].
+\]
+\end{proposition}
+
+\begin{proof}
+The cross term is $-\int a\,s\cdot\nabla p=\int p\Div(as)$ and $\Div(as)=a\Div s+\nabla a\cdot s$.
+\end{proof}
+
+Changing a loss weight therefore changes the derivative term as well as the quadratic term. On a bounded domain, a weight vanishing on the boundary removes the boundary term that would otherwise appear (Exercise~\ref{ex:8-3}, Example~\ref{exa:7-uniform}).
+
+\section{Stein's identity and the Fisher information identity}
+\label{sec:8-stein}
+
+\begin{proposition}[Gaussian Stein identity]\label{prop:8-stein}
+Let $X\sim\Gauss(m,C)$ with $C\succ0$, and $f\in C^1(\R^d)$ with $|f|+\norm{\nabla f}$ of polynomial growth. Then $\E[(X-m)f(X)]=C\,\E[\nabla f(X)]$.
+\end{proposition}
+
+\begin{proof}
+For the density $\phi$ of $\Gauss(m,C)$, $\nabla\phi(x)=-C^{-1}(x-m)\phi(x)$. Proposition~\ref{prop:7-ibpRd}, applied componentwise with the vector fields $fe_i$, gives $\int\phi\nabla f=-\int f\nabla\phi=C^{-1}\int(x-m)f\phi$. The integrability conditions hold by the polynomial growth.
+\end{proof}
+
+With $f(x)=x_j$ this recovers $\Cov(X)=C$. With $f(x)=e^{t^\top(x-m)}$ it gives the differential equation $\nabla M(t)=CtM(t)$ for the centred moment generating function $M(t)=\E e^{t^\top(X-m)}$, whose solution is $e^{t^\top Ct/2}$ (Exercise~\ref{ex:8-5}). For a general positive density $p$ with score $s_p$, the same integration by parts shows that the \emph{Stein operator} $\mathcal A_pf=\Div f+s_p\cdot f$ satisfies $\E_p[\mathcal A_pf]=0$ for all sufficiently integrable vector fields $f$. Kernel Stein discrepancies measure how far a sample is from $p$ by the size of $\E[\mathcal A_pf]$ over a ball of test fields \citep{liu2016ksd}.
+
+\begin{proposition}[Fisher information identity]\label{prop:8-fisher}
+Let $p$ be a positive $C^2$ density with $\ell=\log p$ and $s=\nabla\ell$. If $\nabla p$, $D^2p$, $p\,ss^\top$ and $pD^2\ell$ are integrable, then $\E_p[ss^\top]=-\E_p[D^2\ell]$.
+\end{proposition}
+
+\begin{proof}
+Differentiating $\nabla p=ps$ gives $\partial_{ij}p=p(\partial_{ij}\ell+\partial_i\ell\,\partial_j\ell)$. Proposition~\ref{prop:7-ibpRd} with $f\equiv1$ and the integrable fields $\partial_jp\,e_i$, whose divergence $\partial_{ij}p$ is integrable, gives $\int\partial_{ij}p=0$. Integrate the identity.
+\end{proof}
+
+The left side is positive semidefinite, so log-densities are concave \emph{on average}. This does not mean $D^2\ell(x)\preceq0$ at every point; for well-separated mixtures it fails between the components (Exercise~\ref{ex:2-5}, Chapter~\ref{ch:9}). For $p=\Gauss(m,C)$, $s=-C^{-1}(x-m)$ and both sides equal $C^{-1}$.
+
+\section{Divergences by random projection}
+\label{sec:8-hutchinson}
+
+The divergence term $\Div s=\tr Ds$ in score matching costs $d$ Jacobian--vector products (Exercise~\ref{ex:1-7}). Random projections reduce this to one.
+
+\begin{lemma}[Hutchinson]\label{lem:8-hutchinson}
+If $v$ is a random vector with $\E vv^\top=I$, then $\E[v^\top Mv]=\tr M$ for every $M\in\R^{d\times d}$. If $v\sim\Gauss(0,I)$ and $M$ is symmetric, then $\Var(v^\top Mv)=2\norm M_{\mathrm F}^2$.
+\end{lemma}
+
+\begin{proof}
+$\E v^\top Mv=\E\tr(Mvv^\top)=\tr(M\E vv^\top)=\tr M$. For the variance, diagonalize $M=Q\Lambda Q^\top$; $Q^\top v\sim\Gauss(0,I)$, so $v^\top Mv=\sum_i\lambda_iw_i^2$ with independent standard $w_i$, whose variance is $\sum_i\lambda_i^2\Var(w_i^2)=2\sum_i\lambda_i^2$.
+\end{proof}
+
+Applied to $M=Ds(x)$, this gives the \emph{sliced score-matching} objective \citep{song2020sliced}
+\[
+J_{\mathrm{SSM}}(s)=\E_{x\sim p}\E_v\Bigl[v^\top Ds(x)\,v+\tfrac12\bigl(v^\top s(x)\bigr)^2\Bigr],
+\]
+which equals $J(s)$ whenever $\E vv^\top=I$, because $\E_v(v^\top s)^2=\norm s^2$. Each evaluation needs only the directional derivative $Ds(x)v$, one Jacobian--vector product. The same estimator computes the divergence of a velocity field in continuous normalizing flows (Chapter~\ref{ch:9}, PRE-10).
+
+\begin{keypoints}
+\begin{itemize}
+\item Derivatives of integrals are integrals of derivatives under a local integrable envelope.
+\item For exponential families, $\nabla A=$ mean and $\nabla^2A=$ covariance; maximum likelihood is moment matching.
+\item Gaussian smoothing of any law satisfies $\partial_tp_t=\frac12\Delta p_t$.
+\item Score matching: $\frac12\E\norm{s-\nabla\log p}^2=\E[\frac12\norm s^2+\Div s]+$ const, by one integration by parts; weights add $\nabla a\cdot s$.
+\item Stein: $\E[(X-m)f]=C\E\nabla f$ for Gaussians; Fisher: $\E ss^\top=-\E D^2\log p$.
+\item Hutchinson's estimator makes divergences cost one Jacobian--vector product.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet{hyvarinen2005} introduces score matching; \citet{song2020sliced} develops the sliced version; \citet{sriperumbudur2017} analyze score matching in kernel exponential families (PRE-04); \citet{liu2016ksd} introduce kernel Stein discrepancies.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:8-1}
+\lvl{A} For $p=\Gauss(0,I_d)$ and $s(x)=-Bx$ with $B\in\R^{d\times d}$, compute $\Div s$ and $J(s)=\E_p[\frac12\norm s^2+\Div s]$. Show that $J$ is minimized exactly at $B=I$ and compute the minimum.\sol{8-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:8-2}
+\lvl{A} Write the Bernoulli and Poisson laws as exponential families with $T(x)=x$, compute $A(\theta)$, and verify $A'=$ mean and $A''=$ variance.\sol{8-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:8-3}
+\lvl{B} Let $p(x)=e^{-x}$ on $[0,\infty)$ and let $u$ be smooth and bounded with bounded derivative. Compute the boundary term in $\int_0^\infty u'p=\int_0^\infty u\,p-u(0)$, and evaluate the cross term $\E_p[u\,(\log p)']$ of score matching for $u\equiv1$. Show that the weight $a(x)=x$ removes the boundary contribution.\sol{8-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:8-4}
+\lvl{B} Verify $\partial_t\phi_t=\frac12\Delta\phi_t$ and $\nabla\phi_t(x)=-\frac xt\phi_t(x)$ by direct differentiation.\sol{8-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:8-5}
+\lvl{B} Use Proposition~\ref{prop:8-stein} with $f(x)=e^{t^\top(x-m)}$ to show that $M(t)=\E e^{t^\top(X-m)}$ satisfies $\nabla M(t)=CtM(t)$, and deduce $M(t)=e^{t^\top Ct/2}$.\sol{8-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:8-6}
+\lvl{B} For symmetric $M$ and $v$ with independent Rademacher entries ($\pm1$ with probability $\frac12$), show $\E v^\top Mv=\tr M$ and $\Var(v^\top Mv)=2\bigl(\norm M_{\mathrm F}^2-\sum_iM_{ii}^2\bigr)$. Compare with the Gaussian case and explain which is preferable for nearly diagonal $M$.\sol{8-6}
+\end{exercise}
+
+\begin{exercise}\label{ex:8-7}
+\lvl{C} (A Stein test.) For $p=\Gauss(0,I_d)$ and the test field $f(x)=x$, compute $\E_q[\mathcal A_pf]$ when $q=\Gauss(0,\sigma^2I_d)$. Explain how the sign and size of the result detect a mismatch of scale, and discuss why a single test field cannot detect every discrepancy (consider $q=\Gauss(0,\Sigma)$ with $\tr\Sigma=d$).\sol{8-7}
+\end{exercise}
+
+\chapter{Gaussian channels and the continuity equation}
+\label{ch:9}
+
+The two central objects of continuous-time generative modeling are the score of a noised law and the velocity field of a flow. For the first, an observer sees a signal corrupted by Gaussian noise; the posterior mean and covariance of the signal determine the score of the observation and its Jacobian. For the second, a velocity field moves particles, and the density changes according to the continuity equation; following a particle, the log-density changes by minus the divergence. This chapter derives both from the calculus of the previous chapters.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item derive Tweedie's formula for the score of a Gaussian channel and the formula $Ds=-\sigma^{-2}I+\sigma^{-4}\Cov(X\mid y)$ for its Jacobian;
+\item explain the denoising interpretation and the equivalence of denoising and explicit score matching;
+\item derive the continuity equation in weak form and the evolution of moments under linear fields;
+\item derive the infinitesimal change of variables and Liouville's formula, and compute log-likelihoods along flows;
+\item relate the transport of functions and of densities by inverse flows.
+\end{itemize}
+\end{objectives}
+
+\section{Tweedie's formula and the Jacobian of the score}
+\label{sec:9-tweedie}
+
+Let $X\sim\mu$, a probability measure on $\R^d$, and $Y=X+\sigma Z$ with $Z\sim\Gauss(0,I)$ independent and $\sigma>0$. The law of $Y$ has the density $q(y)=\int\phi_{\sigma^2}(y-x)\dd\mu(x)$, which is smooth and positive (Proposition~\ref{prop:8-heat}). The posterior law of $X$ given $Y=y$ has density proportional to $\phi_{\sigma^2}(y-x)$ with respect to $\mu$. Write $m(y)=\E[X\mid Y=y]$ and $C(y)=\Cov(X\mid Y=y)$; both are finite for every $y$, since $\norm x^k\phi_{\sigma^2}(y-x)$ is bounded in $x$.
+
+\begin{theorem}[Tweedie's formula and the score Jacobian]\label{thm:9-tweedie}
+The score $s=\nabla\log q$ and its Jacobian satisfy
+\[
+s(y)=\frac{m(y)-y}{\sigma^2},\qquad Ds(y)=-\frac1{\sigma^2}I+\frac1{\sigma^4}C(y).
+\]
+In particular $Ds$ is symmetric and $Ds(y)\succeq-\sigma^{-2}I$. If $\mu$ is supported in a ball of radius $R$, then $Ds(y)\preceq(R^2/\sigma^2-1)\sigma^{-2}I$.
+\end{theorem}
+
+\begin{proof}
+Differentiating under the integral (Proposition~\ref{prop:8-heat}), $\nabla q(y)=\int\frac{x-y}{\sigma^2}\phi_{\sigma^2}(y-x)\dd\mu(x)$, and dividing by $q(y)$ gives the first formula. For the second, write $m_i=a_i/q$ with $a_i(y)=\int x_i\phi_{\sigma^2}(y-x)\dd\mu(x)$. Then $\partial_ja_i=\int x_i\frac{x_j-y_j}{\sigma^2}\phi_{\sigma^2}(y-x)\dd\mu$ and $\partial_jq/q=(m_j-y_j)/\sigma^2$, so the quotient rule gives
+\[
+\partial_jm_i=\frac{\E[X_i(X_j-y_j)\mid y]-m_i(m_j-y_j)}{\sigma^2}=\frac{C_{ij}(y)}{\sigma^2}.
+\]
+Hence $Ds=\sigma^{-2}(Dm-I)=-\sigma^{-2}I+\sigma^{-4}C$. Covariance matrices are symmetric positive semidefinite. A law supported in a ball of radius $R$ has covariance $\preceq R^2I$, which gives the upper bound.
+\end{proof}
+
+The formula $m(y)=y+\sigma^2s(y)$ says that the optimal denoiser in mean square, the posterior mean, is one gradient step on $\log q$ with step $\sigma^2$ \citep{efron2011}. The upper bound is attained in order of magnitude: the score of a noised multimodal law can increase steeply between the modes.
+
+\begin{example}[Two atoms]\label{exa:9-twoatoms}
+Let $\mu=\frac12\delta_{-a}+\frac12\delta_a$ in one dimension. At $y=0$ the posterior is symmetric, so $C(0)=a^2$ and $s'(0)=-\sigma^{-2}+a^2\sigma^{-4}$. For $a>\sigma$ the score is \emph{increasing} at the ambiguous midpoint (Figure~\ref{fig:9-bimodal}). The Lipschitz constant of the score is at least $(a^2-\sigma^2)/\sigma^4$, which blows up as $\sigma\downarrow0$. This simple calculation is a sensitive test for Jacobian code and explains why small noise levels are the hardest part of a diffusion sampler.
+\end{example}
+
+\begin{figure}[htbp]\centering
+\setlength{\unitlength}{1mm}
+\begin{picture}(100.000,50.000)
+\linethickness{0.3pt}
+\polyline(96.000,11.000)(16.000,11.000)(16.000,44.000)
+\polyline(16.000,11.000)(16.000,10.000)
+\put(16.000,9.000){\makebox(0,0)[t]{\footnotesize -3}}
+\polyline(56.000,11.000)(56.000,10.000)
+\put(56.000,9.000){\makebox(0,0)[t]{\footnotesize 0}}
+\polyline(96.000,11.000)(96.000,10.000)
+\put(96.000,9.000){\makebox(0,0)[t]{\footnotesize 3}}
+\polyline(16.000,14.808)(15.000,14.808)
+\put(14.000,14.808){\makebox(0,0)[r]{\footnotesize -2}}
+\polyline(16.000,27.500)(15.000,27.500)
+\put(14.000,27.500){\makebox(0,0)[r]{\footnotesize 0}}
+\polyline(16.000,40.192)(15.000,40.192)
+\put(14.000,40.192){\makebox(0,0)[r]{\footnotesize 2}}
+\put(56.000,1.000){\makebox(0,0)[b]{\footnotesize $y$}}
+\put(16.000,46.000){\makebox(0,0)[bl]{\footnotesize score}}
+{\color{blue!65!black}\linethickness{0.8pt}\polyline(16.000,42.933)(17.600,42.202)(19.200,41.475)(20.800,40.754)(22.400,40.038)(24.000,39.328)(25.600,38.625)(27.200,37.930)(28.800,37.245)(30.400,36.568)(32.000,35.903)(33.600,35.249)(35.200,34.608)(36.800,33.980)(38.400,33.366)(40.000,32.766)(41.600,32.182)(43.200,31.613)(44.800,31.059)(46.400,30.520)(48.000,29.993)(49.600,29.479)(51.200,28.975)(52.800,28.479)(54.400,27.988)(56.000,27.500)(57.600,27.012)(59.200,26.521)(60.800,26.025)(62.400,25.521)(64.000,25.007)(65.600,24.480)(67.200,23.941)(68.800,23.387)(70.400,22.818)(72.000,22.234)(73.600,21.634)(75.200,21.020)(76.800,20.392)(78.400,19.751)(80.000,19.097)(81.600,18.432)(83.200,17.755)(84.800,17.070)(86.400,16.375)(88.000,15.672)(89.600,14.962)(91.200,14.246)(92.800,13.525)(94.400,12.798)(96.000,12.067)}
+{\color{red!70!black}\linethickness{0.8pt}\polyline(16.000,35.751)(17.600,34.990)(19.200,34.229)(20.800,33.468)(22.400,32.708)(24.000,31.948)(25.600,31.190)(27.200,30.433)(28.800,29.679)(30.400,28.928)(32.000,28.182)(33.600,27.444)(35.200,26.718)(36.800,26.010)(38.400,25.328)(40.000,24.686)(41.600,24.100)(43.200,23.598)(44.800,23.215)(46.400,22.998)(48.000,23.002)(49.600,23.287)(51.200,23.899)(52.800,24.850)(54.400,26.091)(56.000,27.500)(57.600,28.909)(59.200,30.150)(60.800,31.101)(62.400,31.713)(64.000,31.998)(65.600,32.002)(67.200,31.785)(68.800,31.402)(70.400,30.900)(72.000,30.314)(73.600,29.672)(75.200,28.990)(76.800,28.282)(78.400,27.556)(80.000,26.818)(81.600,26.072)(83.200,25.321)(84.800,24.567)(86.400,23.810)(88.000,23.052)(89.600,22.292)(91.200,21.532)(92.800,20.771)(94.400,20.010)(96.000,19.249)}
+\end{picture}
+\par{\footnotesize \textcolor{blue!65!black}{\rule{1em}{0.7pt}}\ $a=0.6$\qquad \textcolor{red!70!black}{\rule{1em}{0.7pt}}\ $a=1.7$}
+\caption{Scores of the equal mixtures $\frac12\Gauss(-a,1)+\frac12\Gauss(a,1)$, i.e.\ the two-atom law of Example~\ref{exa:9-twoatoms} noised with $\sigma=1$. The slope at the midpoint, $a^2-1$, changes sign at $a=1$.}
+\label{fig:9-bimodal}
+\end{figure}
+
+\begin{proposition}[Denoising score matching]\label{prop:9-dsm}
+Let $\E\norm X^2<\infty$ and let $s_\theta:\R^d\to\R^d$ be measurable with $\E\norm{s_\theta(Y)}^2<\infty$. Then
+\[
+\E\Bigl\|s_\theta(Y)-\frac{X-Y}{\sigma^2}\Bigr\|^2=\E\norm{s_\theta(Y)-s(Y)}^2+\E\Bigl\|s(Y)-\frac{X-Y}{\sigma^2}\Bigr\|^2,
+\]
+and the last term does not depend on $\theta$.
+\end{proposition}
+
+\begin{proof}
+By Theorem~\ref{thm:9-tweedie}, $s(Y)=\E\bigl[\frac{X-Y}{\sigma^2}\bigm|Y\bigr]$. Expand the square around $s(Y)$. The cross term $\E\bigl[\ip{s_\theta(Y)-s(Y)}{s(Y)-\frac{X-Y}{\sigma^2}}\bigr]$ vanishes by conditioning on $Y$, because the first factor is a function of $Y$ and the second has conditional mean zero (PRE-08).
+\end{proof}
+
+The regression target $(X-Y)/\sigma^2=-Z/\sigma$ is available for every training pair, while the true score $s$ is not. Minimizing the left side therefore minimizes the Fisher divergence to the score of the noised law $q$, not of $\mu$ \citep{vincent2011}. This is the noise-level bias analysed in PRE-01, Chapter~9.
+
+\section{The continuity equation}
+\label{sec:9-continuity}
+
+Let $v_t(x)$ be a velocity field and $\rho_t$ a path of probability densities. Mass conservation says that the mass in a fixed region changes only through the flux across its boundary: $\frac{\dd}{\dd t}\int_\Omega\rho_t=-\int_{\partial\Omega}\rho_tv_t\cdot n\dd S$. By Theorem~\ref{thm:7-divergence} and the arbitrariness of $\Omega$, this is the \emph{continuity equation}
+\begin{equation}\label{eq:9-continuity}
+\partial_t\rho_t+\Div(\rho_tv_t)=0 .
+\end{equation}
+
+\begin{proposition}[Weak form]\label{prop:9-weak}
+Let $\rho$ and $v$ be smooth and satisfy~\eqref{eq:9-continuity}, and let $f_t(x)$ be a smooth test function such that $f_t\rho_tv_t$, $\nabla f_t\cdot v_t\rho_t$, $f_t\Div(\rho_tv_t)$ and $\partial_t(f_t\rho_t)$ are integrable in $x$, locally uniformly in $t$. Then
+\[
+\frac{\dd}{\dd t}\int f_t\rho_t\dd x=\int\bigl(\partial_tf_t+\nabla f_t\cdot v_t\bigr)\rho_t\dd x .
+\]
+\end{proposition}
+
+\begin{proof}
+Differentiate under the integral (Theorem~\ref{thm:8-diff}), insert $\partial_t\rho_t=-\Div(\rho_tv_t)$, and integrate by parts on $\R^d$ (Proposition~\ref{prop:7-ibpRd}).
+\end{proof}
+
+The weak form is the definition used when $\rho_t$ is not a density, for example an empirical measure or a Dirac mass moving along a trajectory: one requires the identity for all compactly supported smooth $f$ (PRE-03, PRE-06). It also gives moment equations without solving the PDE.
+
+\begin{example}[Linear fields]\label{exa:9-linear}
+For $v_t(x)=A_tx+b_t$ and a law with mean $m_t$ and covariance $\Sigma_t$, test functions $x$ and $(x-m_t)(x-m_t)^\top$ in Proposition~\ref{prop:9-weak} give
+\[
+\dot m_t=A_tm_t+b_t,\qquad\dot\Sigma_t=A_t\Sigma_t+\Sigma_tA_t^\top .
+\]
+These matrix equations can be checked against sample statistics without estimating any density. For a Gaussian initial law they determine the whole path, since linear flows preserve Gaussianity (Exercise~\ref{ex:9-4}).
+\end{example}
+
+\section{Infinitesimal change of variables}
+\label{sec:9-infinitesimal}
+
+Why does~\eqref{eq:9-continuity} have the sign and form it has? Consider a single small step $T_\eps(x)=x+\eps v(x)$ with $v\in C^2_c$; for small $|\eps|$ it is a diffeomorphism (Exercise~\ref{ex:5-7}).
+
+\begin{proposition}\label{prop:9-infinitesimal}
+For a smooth density $p$ and every $f\in C_c^\infty(\R^d)$,
+\[
+\frac{\dd}{\dd\eps}\Big|_{\eps=0}\int f\dd\bigl(T_\eps{}\push p\bigr)=\int\nabla f\cdot v\,p\dd x=-\int f\Div(pv)\dd x .
+\]
+\end{proposition}
+
+\begin{proof}
+$\int f\dd(T_\eps{}\push p)=\int f(x+\eps v(x))p(x)\dd x$. Differentiate under the integral; $v$ and $\nabla f$ are bounded and $p$ is integrable. Then integrate by parts.
+\end{proof}
+
+The density of $T_\eps{}\push p$ therefore changes at rate $-\Div(pv)$, in the sense of distributions. The same answer comes from the density formula: $T_\eps^{-1}(y)=y-\eps v(y)+O(\eps^2)$ and $\det DT_\eps=1+\eps\Div v+O(\eps^2)$, so the inverse map contributes $-\nabla p\cdot v$ and the inverse determinant contributes $-p\Div v$. Their sum is $-\Div(pv)$. A likelihood computation must keep both terms.
+
+\begin{example}\label{exa:9-scaling}
+For $v(x)=cx$ (not compactly supported, but all terms are integrable for Gaussian $p$) and $p=\Gauss(0,I)$, the pushforward of $T_\eps$ is $\Gauss(0,(1+\eps c)^2I)$. Its density derivative at $\eps=0$ is $c(\norm y^2-d)p(y)$, and indeed $-\Div(cyp(y))=-c(d-\norm y^2)p(y)$. The total mass derivative is zero because $\E\norm Y^2=d$.
+\end{example}
+
+\section{Flows, Liouville's formula and log-likelihoods}
+\label{sec:9-liouville}
+
+Let $v_t(x)$ be $C^1$ in $x$, continuous in $t$, and such that the ODE $\partial_t\Phi_t(x)=v_t(\Phi_t(x))$, $\Phi_0(x)=x$, has a unique global solution. The flow maps $\Phi_t$ are then $C^1$ diffeomorphisms (PRE-06).
+
+\begin{theorem}[Liouville's formula]\label{thm:9-liouville}
+$J_t(x)=\det D\Phi_t(x)$ satisfies $\partial_tJ_t(x)=\Div v_t(\Phi_t(x))\,J_t(x)$, hence
+\[
+\det D\Phi_t(x)=\exp\Bigl(\int_0^t\Div v_s\bigl(\Phi_s(x)\bigr)\dd s\Bigr).
+\]
+If $\rho_t=\Phi_t{}\push\rho_0$, then along trajectories
+\[
+\frac{\dd}{\dd t}\log\rho_t\bigl(\Phi_t(x)\bigr)=-\Div v_t\bigl(\Phi_t(x)\bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+Differentiating the ODE in $x$ gives $\partial_tD\Phi_t=Dv_t(\Phi_t)D\Phi_t$, the variational equation. By Lemma~\ref{lem:5-jacobi}, $\partial_t\log J_t=\tr\bigl(D\Phi_t^{-1}Dv_t(\Phi_t)D\Phi_t\bigr)=\tr Dv_t(\Phi_t)=\Div v_t(\Phi_t)$, and $J_0=1$. By Proposition~\ref{prop:5-density}, $\log\rho_t(\Phi_t(x))=\log\rho_0(x)-\log J_t(x)$; differentiate in $t$.
+\end{proof}
+
+\begin{bridge}{continuous normalizing flows and exact likelihoods}
+Theorem~\ref{thm:9-liouville} is the \emph{instantaneous change of variables} of neural ODEs \citep{chen2018neural}. The log-likelihood of a sample $x_1$ under a continuous flow from a base law $\rho_0$ is computed by solving backwards to $x_0=\Phi_1^{-1}(x_1)$ and integrating the divergence along the way:
+$\log\rho_1(x_1)=\log\rho_0(x_0)-\int_0^1\Div v_t(x_t)\dd t$. FFJORD estimates the divergence by Hutchinson's trick, one Jacobian--vector product per step \citep{grathwohl2019}. The same formula gives exact likelihoods for the probability-flow ODE of a diffusion model \citep{song2021} and for flow-matching models \citep{lipman2023}. The flow-matching velocity is constructed so that its flow transports the noise law to the data law along a prescribed path $\rho_t$, which means that it solves~\eqref{eq:9-continuity} for that path (W29).
+\end{bridge}
+
+\section{Transport of functions and densities at fixed positions}
+\label{sec:9-transport}
+
+Let $\Psi_t=\Phi_t^{-1}$, and assume both maps are differentiable in $t$. Differentiating $\Psi_t(\Phi_t(z))=z$ in $t$ gives $\partial_t\Psi_t(x)=-D\Psi_t(x)v_t(x)$. Consequently:
+\begin{itemize}
+\item a scalar quantity carried by the particles, $u_t(x)=u_0(\Psi_t(x))$, satisfies the \emph{transport equation} $\partial_tu_t+v_t\cdot\nabla u_t=0$;
+\item a density carried by the flow, $\rho_t(x)=\rho_0(\Psi_t(x))\,|\det D\Psi_t(x)|$, satisfies the continuity equation~\eqref{eq:9-continuity}.
+\end{itemize}
+The two differ by the volume factor. For $\Phi_t(z)=e^{ct}z$ in $\R^d$, $\Psi_t(x)=e^{-ct}x$ and the volume factor is $e^{-dct}$. Transported values are constant along trajectories, while the transported density is diluted by the expansion of volume, so that its integral stays equal to one. For divergence-free fields the two notions coincide.
+
+\begin{keypoints}
+\begin{itemize}
+\item Tweedie: $s(y)=(\E[X\mid y]-y)/\sigma^2$; the score Jacobian is $-\sigma^{-2}I+\sigma^{-4}\Cov(X\mid y)$, symmetric and $\succeq-\sigma^{-2}I$.
+\item Multimodal laws produce positive score slopes between modes, of order $a^2/\sigma^4$.
+\item Denoising score matching equals explicit score matching for the noised law, up to a constant.
+\item The continuity equation $\partial_t\rho+\Div(\rho v)=0$ follows from mass conservation; its weak form yields moment equations.
+\item Liouville: $\det D\Phi_t=\exp\int\Div v$, and $\frac{\dd}{\dd t}\log\rho_t(\Phi_t)=-\Div v_t(\Phi_t)$.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet{efron2011} discusses Tweedie's formula and its empirical Bayes uses; \citet{vincent2011} connects denoising and score matching; \citet{song2021} introduce the probability-flow ODE; \citet{lipman2023} introduce flow matching; \citet{chen2018neural} and \citet{grathwohl2019} develop continuous normalizing flows.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:9-1}
+\lvl{A} In the Gaussian channel take $X\sim\Gauss(0,\tau^2I)$. Compute $m(y)$ and $C(y)$, and recover $Ds=-(\tau^2+\sigma^2)^{-1}I$ from Theorem~\ref{thm:9-tweedie}. Check the answer directly, since $Y\sim\Gauss(0,(\tau^2+\sigma^2)I)$.\sol{9-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:9-2}
+\lvl{A} For the flow of $v(x_1,x_2)=(x_1,-x_2)$, compute $\Phi_t$, $\det D\Phi_t$ and the covariance of $\Phi_t{}\push\Gauss(0,I)$. Does preservation of Lebesgue volume imply preservation of this law?\sol{9-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:9-3}
+\lvl{B} In Example~\ref{exa:9-twoatoms}, compute $s(y)$ and $s'(y)$ in closed form, show $s'(y)=-\sigma^{-2}+a^2\sigma^{-4}\cosh^{-2}(ay/\sigma^2)$, and determine the set of $y$ where $s'(y)>0$ when $a>\sigma$.\sol{9-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:9-4}
+\lvl{B} For $v_t(x)=A_tx$, show that if $\rho_0=\Gauss(m_0,\Sigma_0)$, then $\rho_t=\Gauss(m_t,\Sigma_t)$ with $m_t=M_tm_0$ and $\Sigma_t=M_t\Sigma_0M_t^\top$, where $\dot M_t=A_tM_t$, $M_0=I$. Verify that these satisfy the moment equations of Example~\ref{exa:9-linear}.\sol{9-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:9-5}
+\lvl{B} For $v(x)=-x$ in $\R^d$ and $\rho_0=\Gauss(0,I)$, compute $\Phi_t$, $\det D\Phi_t$ by Liouville's formula, and $\rho_t$. Verify $\frac{\dd}{\dd t}\log\rho_t(\Phi_t(x))=d$ directly.\sol{9-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:9-6}
+\lvl{C} (Probability-flow velocity of the heat equation.) Let $p_t$ solve $\partial_tp_t=\frac12\Delta p_t$. Show that $p_t$ also solves the continuity equation with $v_t=-\frac12\nabla\log p_t$. For $p_0=\Gauss(0,s^2I)$ compute $v_t$ explicitly and verify that its flow maps $\Gauss(0,s^2I)$ to $\Gauss(0,(s^2+t)I)$. Explain why this deterministic flow and the stochastic process $X_0+W_t$ have the same marginal laws but different trajectories.\sol{9-6}
+\end{exercise}
+
+\backmatter
+
+\chapter{Worked solutions}
+
+\section*{Chapter \ref{ch:1}: Differentiability in several variables}
+
+\solhead{1-1} $F(x,y)-F(0)-(x,y)=(xy,0)$, and $|xy|\le\frac12(x^2+y^2)$, so the remainder is at most $\frac12\norm{(x,y)}^2=o(\norm{(x,y)})$ and $DF(0)=I$. In general $DF(x,y)=\begin{pmatrix}1+y&x\\0&1\end{pmatrix}$, with determinant $1+y$, invertible exactly off the line $y=-1$. On $\{y>-1\}$ the equations $u=x(1+y)$, $v=y$ have the unique solution $x=u/(1+v)$, $y=v$, so $F^{-1}(u,v)=(u/(1+v),v)$ on $\{v>-1\}$. Since $F(x,-1)=(0,-1)$ for every $x$, the whole line $y=-1$ collapses to a single point, which is where invertibility fails.
+
+\solhead{1-2} (a) $\begin{pmatrix}\cos\theta&-r\sin\theta\\\sin\theta&r\cos\theta\end{pmatrix}$, with determinant $r$. (b) $\partial_j\sigma_i=\sigma_i(\delta_{ij}-\sigma_j)$, i.e.\ $D\sigma=\diag(\sigma)-\sigma\sigma^\top$. Its null space contains $\mathbf 1=(1,\dots,1)$, because adding a constant to all logits does not change the softmax; in fact the null space is exactly $\spn\{\mathbf 1\}$, since $D\sigma$ is the covariance of a categorical law with full support. (c) $D(x/\norm x)=\frac1{\norm x}\bigl(I-\frac{xx^\top}{\norm x^2}\bigr)$. Its null space is $\spn\{x\}$: moving radially does not change the direction. It is $\norm x^{-1}$ times the projector onto the tangent space of the sphere (Chapter~\ref{ch:3}).
+
+\solhead{1-3} At $0$, $g(t,0)=g(0,t)=0$, so both partials vanish there; away from $0$, $g$ is a rational function with nonvanishing denominator and has partials. On the line $y=x$, $g(t,t)=\frac12$ for $t\neq0$, so $g$ is not continuous at $0$. The partial derivatives are not continuous at $0$: for instance $\partial_xg(0,y)=1/y$ for $y\neq0$. Hence Theorem~\ref{thm:1-c1} does not apply.
+
+\solhead{1-4} With singular values $\sigma_1\ge\cdots\ge\sigma_r>0$, $r=\rank A$, we have $\norm A_{\op}=\sigma_1$ and $\norm A_{\mathrm F}^2=\sum_{i\le r}\sigma_i^2$ (PRE-05). Hence $\sigma_1^2\le\sum_i\sigma_i^2\le r\sigma_1^2$. The first is an equality for rank-one matrices, and the second for multiples of an orthogonal projection (all nonzero singular values equal), e.g.\ $A=I_d$, where $\norm I_{\mathrm F}=\sqrt d$ and $\norm I_{\op}=1$.
+
+\solhead{1-5} $Df(x)h=(Qx-b)^\top h=(Qx-b)^\top M^{-1}Mh$, so $\nabla_Mf(x)=M^{-1}(Qx-b)$. With $M=Q$, $x-\nabla_Qf(x)=x-Q^{-1}(Qx-b)=Q^{-1}b$, the minimizer. Newton's method uses the step $-(D^2f)^{-1}\nabla f$, which is the gradient step in the geometry defined by the Hessian; for quadratics it converges in one step.
+
+\solhead{1-6} $DF(x)=\diag\bigl(\tanh'(Wx+b)\bigr)W$ and $0<\tanh'\le1$, so $\norm{DF(x)}_{\op}\le\norm W_{\op}$; Theorem~\ref{thm:1-mvi} on the convex set $\R^d$ gives the Lipschitz bound, and Proposition~\ref{prop:1-norms} gives the product bound for compositions. The bound ignores cancellations: with $W_1=\diag(10,0)$ and $W_2=\diag(0,10)$, each factor has norm $10$ but $W_2W_1=0$, so the composition (with $b=0$) is constant. Likewise, saturated units ($\tanh'\approx0$) reduce the true constant.
+
+\solhead{1-7} Let the cost of one layer be $c$. (a) Reverse mode: one forward pass storing intermediates and one backward pass, cost about $2Lc$, independent of $d$. (b) The full Jacobian needs $d$ JVPs (forward mode, one per basis vector) or $d$ VJPs; cost about $dLc$ either way. (c) The exact trace also needs $d$ products, since $\tr DF=\sum_ie_i^\top DF\,e_i$. The Hutchinson estimate needs one JVP per random vector $v$, and its variance does not depend on $d$ explicitly but on $\norm{DF}_{\mathrm F}^2$ (Exercise~\ref{ex:8-6}). For a continuous normalizing flow in dimension $d$ the exact divergence would cost a factor $d$ more than a function evaluation at every time step, which is prohibitive for images; the stochastic estimate is unbiased and costs one JVP.
+
+\section*{Chapter \ref{ch:2}: Higher derivatives, Taylor's theorem, and curvature}
+
+\solhead{2-1} For $y\neq0$, $\partial_xf(0,y)=\lim_{h\to0}f(h,y)/h=\lim_hy(h^2-y^2)/(h^2+y^2)=-y$, and $\partial_xf(0,0)=0$; hence $\partial_y\partial_xf(0)=-1$. Similarly $\partial_yf(x,0)=\lim_kf(x,k)/k=x$, so $\partial_x\partial_yf(0)=1$. The second partials exist but are not continuous at $0$, so Theorem~\ref{thm:2-schwarz} does not apply.
+
+\solhead{2-2} By Example~\ref{exa:1-lse}, $\nabla f=\sigma$, and differentiating $\sigma_i=e^{z_i}/\sum_je^{z_j}$ gives $D^2f=\diag(\sigma)-\sigma\sigma^\top$. For $v\in\R^n$, $v^\top D^2fv=\sum_i\sigma_iv_i^2-\bigl(\sum_i\sigma_iv_i\bigr)^2$, the variance of $v_I$ for an index $I$ with law $\sigma$. It is nonnegative, and zero only if $v$ is constant because all $\sigma_i>0$. Hence $f$ is convex (Theorem~\ref{thm:2-convex}), and along the direction $\mathbf1$ it is affine, $f(z+c\mathbf1)=f(z)+c$, so it is not strictly convex.
+
+\solhead{2-3} Theorem~\ref{thm:2-taylor} with $D^2f\succeq mI$ gives $f(y)\ge f(x)+\ip{\nabla f(x)}{y-x}+\frac m2\norm{y-x}^2$. With $x=0$ this shows $f(y)\to\infty$ as $\norm y\to\infty$, so $f$ attains its minimum on a large closed ball (extreme value theorem), and strict convexity gives uniqueness. At $x=x^*$ the gradient vanishes, which gives the lower bound. For the upper bound, minimize the right side over $y$: it is at least $f(x)-\frac1{2m}\norm{\nabla f(x)}^2$, attained at $y=x-\nabla f(x)/m$. Taking $y=x^*$ on the left gives $f^*\ge f(x)-\frac1{2m}\norm{\nabla f(x)}^2$. This is the Polyak--\L{}ojasiewicz inequality.
+
+\solhead{2-4} $DF(x)=\begin{pmatrix}1&0\\-20x_1&10\end{pmatrix}$, so at $(0,1)$ the Gauss--Newton matrix is $DF^\top DF=\diag(1,100)$. Here $F(0,1)=(-1,10)$, $D^2F_1=0$ and $D^2F_2=\begin{pmatrix}-20&0\\0&0\end{pmatrix}$. The exact Hessian is $\diag(1,100)+10\,D^2F_2=\diag(-199,100)$, which is indefinite. The term $F_2D^2F_2$, a large residual multiplied by the curvature of that residual, is responsible. It is dropped by Gauss--Newton, which is why Gauss--Newton steps can be poor far from a zero-residual solution and good near one.
+
+\solhead{2-5} Since $\phi''(z)=(z^2-1)\phi(z)$ and $p'(0)=0$ by symmetry, $(\log p)''(0)=p''(0)/p(0)=\frac{(a^2-1)\phi(a)}{\phi(a)}=a^2-1$. For $a>1$ this is positive, so $\log p$ is not concave. The midpoint between the modes is a local minimum of the density, and the score is increasing there; compare Chapter~\ref{ch:9}.
+
+\solhead{2-6} Lemma~\ref{lem:2-descent} with $y=x^+$ gives $f(x^+)\le f(x)-\frac1L\norm{\nabla f}^2+\frac L2\frac1{L^2}\norm{\nabla f}^2=f(x)-\frac1{2L}\norm{\nabla f(x)}^2$. By Exercise~\ref{ex:2-3}, $\norm{\nabla f(x)}^2\ge2m(f(x)-f^*)$, so $f(x^+)-f^*\le(1-\frac mL)(f(x)-f^*)$, and induction gives the linear rate. The rate depends only on the condition number $L/m$.
+
+\solhead{2-7} The nonzero derivatives at $0$ up to order three are $\partial_yf=1$, $\partial_x\partial_yf=1$, $\partial_x^2\partial_yf=1$ and $\partial_y^3f=-1$, so
+\[
+T_3(x,y)=y+xy+\tfrac12x^2y-\tfrac16y^3 .
+\]
+Every fourth derivative of $e^x\sin y$ is $\pm e^x\sin y$ or $\pm e^x\cos y$, bounded by $e^{0.1}$ on the segment, and $(k+1)\int_0^1(1-t)^k\dd t=1$. The remainder formula gives $|R_3|\le e^{0.1}\sum_{|\alpha|=4}\frac{|h^\alpha|}{\alpha!}=e^{0.1}\frac{(|h_1|+|h_2|)^4}{4!}\approx3.7\times10^{-4}$ at $h=(0.1,0.2)$. The actual values are $f=0.219564$ and $T_3=0.219667$, an error of $1.0\times10^{-4}$, within the bound.
+
+\section*{Chapter \ref{ch:3}: Inverse and implicit function theorems}
+
+\solhead{3-1} The Jacobian determinant is $r$ (Exercise~\ref{ex:1-2}), so the map is locally invertible exactly where $r\neq0$. It is not injective on $(0,\infty)\times\R$, because $\theta$ and $\theta+2\pi$ have the same image. On $(0,\infty)\times(-\pi,\pi)$ it is injective and maps onto $\R^2\setminus\{(x,0):x\le0\}$. Its inverse is $r=\norm{(x,y)}$, $\theta=2\arctan\bigl(y/(r+x)\bigr)$, which is $C^1$ there, so the map is a diffeomorphism. Local invertibility everywhere still requires the choice of a branch of the angle.
+
+\solhead{3-2} $Dg(x)=2(Bx)^\top$, so Proposition~\ref{prop:3-tangent} gives $P_x=I-\frac{Bx\,x^\top B}{\norm{Bx}^2}$. The denominator is positive because $x\neq0$ on the ellipsoid and $B$ is invertible. The normal direction is $Bx$, not $x$, unless $B$ is a multiple of the identity.
+
+\solhead{3-3} With $G(x,y)=x^3+xy+y^3-3$, $G(1,1)=0$ and $\partial_yG(1,1)=x+3y^2=4\neq0$, so Theorem~\ref{thm:3-implicit} applies. Differentiating $G(x,\varphi(x))=0$ gives $3x^2+y+(x+3y^2)y'=0$, so $\varphi'(1)=-4/4=-1$. Differentiating again, $6x+y'+(1+6yy')y'+(x+3y^2)y''=0$; at $(1,1)$ with $y'=-1$ this reads $5+5+4y''=0$, so $\varphi''(1)=-\frac52$.
+
+\solhead{3-4} The minimizer solves $(A^\top A+\lambda I)x^*=A^\top b$. Differentiating in $\lambda$ gives $(A^\top A+\lambda I)\frac{\dd x^*}{\dd\lambda}+x^*=0$, so $\frac{\dd x^*}{\dd\lambda}=-(A^\top A+\lambda I)^{-1}x^*=-(A^\top A+\lambda I)^{-2}A^\top b$. The closed form gives the same result, since $\frac{\dd}{\dd\lambda}(M+\lambda I)^{-1}=-(M+\lambda I)^{-2}$. Theorem~\ref{thm:3-argmin} gives it as well, with $H=2(A^\top A+\lambda I)$ and $\nabla^2_{x\lambda}L=2x$. In the eigenbasis of $A^\top A$, each coefficient is shrunk at rate $(\eta_j+\lambda)^{-2}$, fastest in directions of small eigenvalue $\eta_j$.
+
+\solhead{3-5} Write $E=A\bigl(I-A^{-1}(A-E)\bigr)$. By Lemma~\ref{lem:3-neumann}, $\norm{E^{-1}}\le\norm{A^{-1}}/(1-\norm{A^{-1}}\norm{A-E})$. Since $A^{-1}-E^{-1}=A^{-1}(E-A)E^{-1}$, the bound follows. Dividing by $\norm{A^{-1}}$, the relative change of the inverse is at most about $\kappa(A)\frac{\norm{A-E}}{\norm A}$ with $\kappa(A)=\norm A\norm{A^{-1}}$: the condition number amplifies relative perturbations (PRE-05, PRE-10).
+
+\solhead{3-6} $DE=e^x\begin{pmatrix}\cos y&-\sin y\\\sin y&\cos y\end{pmatrix}$, so $\det DE=e^{2x}>0$. Every nonzero point is $e^x(\cos y,\sin y)$ with $x=\log$ of its norm, and $0$ is never attained, so the image is $\R^2\setminus\{0\}$. $E(x,y+2\pi)=E(x,y)$, so $E$ is not injective. On $\R\times(-\pi,\pi)$ it is a diffeomorphism onto $\R^2$ minus the closed negative real half-line; this is the complex exponential restricted to a strip.
+
+\solhead{3-7} Since $\tanh$ is $1$-Lipschitz componentwise, $T_x(z)=\tanh(Wz+Ux)$ satisfies $\norm{T_x(z)-T_x(z')}\le\norm W_{\op}\norm{z-z'}$, a contraction on $\R^d$; Theorem~\ref{thm:3-contraction} gives a unique fixed point $z^*(x)$. Let $G(x,z)=z-\tanh(Wz+Ux)$. Then $D_zG=I-DW$, where $D$ is diagonal with entries in $(0,1]$, so $\norm{DW}_{\op}<1$ and $D_zG$ is invertible by Lemma~\ref{lem:3-neumann}. Theorem~\ref{thm:3-implicit} gives $z^*\in C^1$ and $Dz^*=-(D_zG)^{-1}D_xG=(I-DW)^{-1}DU$. For a scalar loss, reverse mode needs only $w^\top(I-DW)^{-1}$, which can be computed by iterating $u\mapsto w+W^\top Du$ (another contraction). The memory cost is that of one fixed point. Backpropagation through $K$ iterations stores $K$ states and differentiates the $K$-th iterate rather than $z^*$, with an error of order $\norm W^K$.
+
+\section*{Chapter \ref{ch:4}: Constrained optimization and Lagrange multipliers}
+
+\solhead{4-1} Stationarity gives $2x=\lambda$ and $4y=\lambda$, and feasibility $x+y=r$ gives $x=2r/3$, $y=r/3$, $\lambda=4r/3$. The optimal value is $V(r)=\frac{4r^2}9+\frac{2r^2}9=\frac{2r^2}3$, and $V'(r)=\frac{4r}3=\lambda$, as Proposition~\ref{prop:4-sensitivity} predicts. The constraint is affine, so the Lagrangian Hessian is $\diag(2,4)$. On the tangent line $\{(h,-h)\}$ it gives $6h^2>0$, so the point is a strict (indeed global, by convexity) minimum.
+
+\solhead{4-2} Minimize $\frac12\norm{x-y}^2$ subject to $Ax=b$. Stationarity gives $x-y=A^\top\lambda$, and $Ax=b$ gives $\lambda=(AA^\top)^{-1}(b-Ay)$. Hence $x^*=y-A^\top(AA^\top)^{-1}(Ay-b)$, and the distance is
+$\norm{x^*-y}=\bigl((Ay-b)^\top(AA^\top)^{-1}(Ay-b)\bigr)^{1/2}$. The map $y\mapsto x^*$ subtracts the component of $y$ in $\Ran A^\top=(\Ker A)^\perp$ that violates the constraint; it is the orthogonal projection onto the affine subspace, with $A^\top(AA^\top)^{-1}A$ the projector onto $\Ran A^\top$ (PRE-05).
+
+\solhead{4-3} With $\cL=x^\top Qx-\lambda(\norm x^2-1)$, stationarity at $v_j$ gives $\lambda=\lambda_j$ and $D_x^2\cL=2(Q-\lambda_jI)$. The tangent space at $v_j$ is $v_j^\perp$. For a local maximum, Theorem~\ref{thm:4-second}(i) applied to $-f$ requires $u^\top(Q-\lambda_jI)u\le0$ for $u\perp v_j$. If $\lambda_1>\lambda_j$, the choice $u=v_1$ violates this. Hence only eigenvectors of the top eigenvalue are local maxima. The others are saddle points of the Rayleigh quotient on the sphere, which is why power iteration and gradient ascent find the top eigenvector from almost every starting point.
+
+\solhead{4-4} $-\log\phi(x)=\frac12\log((2\pi)^d\det\Sigma)+\frac12(x-m)^\top\Sigma^{-1}(x-m)$, and the expectation of the quadratic form is $\frac12\tr(\Sigma^{-1}\Sigma)=\frac d2$, giving $H(\phi)=\frac12\log((2\pi e)^d\det\Sigma)$. For the exponential density $e_\mu(x)=\mu^{-1}e^{-x/\mu}$, $-\log e_\mu(x)=\log\mu+x/\mu$ is affine. For every density $q$ on $[0,\infty)$ with mean $\mu$, $-\int q\log e_\mu=\log\mu+1=H(e_\mu)$. As in Theorem~\ref{thm:4-gaussmaxent}, $H(q)=H(e_\mu)-\KL(q\Vert e_\mu)\le H(e_\mu)$, with equality only for $q=e_\mu$.
+
+\solhead{4-5} Differentiating $A'(\theta(\mu))=\mu$ gives $A''(\theta)\theta'(\mu)=1$, and $A''(\theta)=\Var_{p(\theta)}(T)$. The maximal entropy is $H^*(\mu)=-\sum_ip_i(\theta T(i)-A(\theta))=A(\theta)-\theta\mu$, so $\frac{\dd H^*}{\dd\mu}=A'(\theta)\theta'-\theta-\mu\theta'=-\theta$. The natural parameter is minus the multiplier of the moment constraint, as in Proposition~\ref{prop:4-sensitivity}. The map $\mu\mapsto\theta$ is the inverse of the gradient of the convex function $A$, and $-H^*$ is its convex conjugate (PRE-07). Where the variance of $T$ is small, near $\mu=\min T$ or $\max T$, the natural parameter is very sensitive to the moment.
+
+\solhead{4-6} Stationarity gives $\Sigma^{-1}(x-m)=B^\top\lambda$, so $x=m+\Sigma B^\top\lambda$. The constraint gives $Bm+B\Sigma B^\top\lambda=y$, and $B\Sigma B^\top$ is invertible because $B$ has full row rank. This yields the stated $x^*$. For $X\sim\Gauss(m,\Sigma)$ and $Y=BX$, $\Cov(X,Y)=\Sigma B^\top$ and $\Var(Y)=B\Sigma B^\top$, so the Gaussian conditioning formula (PRE-05, Schur complements) gives $\E[X\mid Y=y]=m+\Sigma B^\top(B\Sigma B^\top)^{-1}(y-Bm)$. The two agree because, on the affine set $\{Bx=y\}$, the conditional law is Gaussian with log-density $-\frac12(x-m)^\top\Sigma^{-1}(x-m)$ up to a constant. A Gaussian's mean coincides with its mode, which is the constrained minimizer of the quadratic. This identity underlies MAP and posterior-mean computations in linear inverse problems (W55).
+
+\section*{Chapter \ref{ch:5}: Multiple integrals and the change of variables}
+
+\solhead{5-1} $DF=\begin{pmatrix}1&0\\e^xy&e^x\end{pmatrix}$, so $\det DF=e^x>0$. Solving $u=x$, $v=e^xy$ gives $F^{-1}(u,v)=(u,e^{-u}v)$, and $F$ is a diffeomorphism of $\R^2$. By Proposition~\ref{prop:5-density}, $p_Y(u,v)=p_X(u,e^{-u}v)\,e^{-u}$. This is a triangular map: the second coordinate is rescaled by a factor depending on the first.
+
+\solhead{5-2} $\det A=2$ and $A^{-1}=\frac12\begin{pmatrix}1&0\\-1&2\end{pmatrix}$, so $p_Y(y)=\frac1{2}\phi(A^{-1}y)$, where $\phi$ is the standard density on $\R^2$, and $s_Y(y)=-A^{-\top}A^{-1}y$. Directly, $AA^\top=\begin{pmatrix}4&2\\2&2\end{pmatrix}$, with $\det=4$ and inverse $\frac14\begin{pmatrix}2&-2\\-2&4\end{pmatrix}$. The density of $\Gauss(0,AA^\top)$ is $\frac1{2\pi\cdot2}e^{-y^\top(AA^\top)^{-1}y/2}$ and its score is $-(AA^\top)^{-1}y$. Since $(AA^\top)^{-1}=A^{-\top}A^{-1}$ and $\phi(A^{-1}y)=\frac1{2\pi}e^{-\norm{A^{-1}y}^2/2}$, the two computations agree.
+
+\solhead{5-3} Let $T(x)=(1+e^{-x})^{-1}$. Then $T'(x)=T(1-T)=p(x)$, so by Proposition~\ref{prop:5-density}, $p_Y(T(x))=p(x)/T'(x)=1$: $Y$ is uniform on $(0,1)$ and its score vanishes on the interior. Directly, $\Prob(Y\le y)=\Prob(X\le T^{-1}(y))=T(T^{-1}(y))=y$. With the score formula, $s_X=(\log p)'=1-2T$ and $\nabla\log|\det DT|=(\log T')'=(\log p)'=1-2T$, so $s_Y\circ T=(s_X-(1-2T))/T'=0$. Propagating only $s_X$ gives $(1-2y)/(y(1-y))$, which is exactly the log-determinant contribution that cancels it. The uniform law has no smooth positive extension across $0$ and $1$, so integration by parts against it produces boundary terms (Chapter~\ref{ch:7}).
+
+\solhead{5-4} $QX$ has density $\phi(Q^\top y)/|\det Q|=\phi(y)$, because $\norm{Q^\top y}=\norm y$ and $|\det Q|=1$. For the Cholesky factor, $(Lx)_i=\sum_{j\le i}L_{ij}x_j$ depends only on $x_{1:i}$ and is increasing in $x_i$ because $L_{ii}>0$. By Example~\ref{exa:5-affine}, $LX\sim\Gauss(0,LL^\top)=\Gauss(0,\Sigma)$. Its log-determinant is $\sum_i\log L_{ii}=\frac12\log\det\Sigma$, and computing it from the triangular factor costs $O(d)$ once $L$ is known.
+
+\solhead{5-5} If $u\neq0$, the matrix $I+uv^\top$ acts as the identity on $v^\perp$, which has dimension $d-1$ if $v\neq0$, and maps $u$ to $(1+v^\top u)u$. Unless $u\in v^\perp$, its eigenvalues are therefore $1$ (multiplicity $d-1$) and $1+v^\top u$. If $u\in v^\perp$, it is unipotent with determinant $1=1+v^\top u$. In all cases, and by continuity also for degenerate $u,v$, $\det(I+uv^\top)=1+v^\top u$. For the planar flow, $DT=I+h'(w^\top x+b)\,uw^\top$ with $h=\tanh$, so $\det DT=1+h'(w^\top x+b)\,w^\top u$. Since $0<h'\le1$, if $w^\top u>-1$ then $1+h'w^\top u\ge\min(1,1+w^\top u)>0$.
+
+\solhead{5-6} In polar coordinates, $\Prob(\norm X\le\rho)=\int_{-\pi}^{\pi}\int_0^\rho\frac1{2\pi}e^{-r^2/2}r\dd r\dd\theta$, so $p_Y(r)=re^{-r^2/2}$ for $r>0$ (the Rayleigh density). Alternatively, $S=X_1^2+X_2^2$ has density $\int_0^s\frac{e^{-u/2}}{\sqrt{2\pi u}}\frac{e^{-(s-u)/2}}{\sqrt{2\pi(s-u)}}\dd u=\frac{e^{-s/2}}{2\pi}\int_0^s\frac{\dd u}{\sqrt{u(s-u)}}=\frac12e^{-s/2}$, since the last integral equals $\pi$. The map $s\mapsto\sqrt s$ then gives $p_Y(y)=\frac12e^{-y^2/2}\cdot2y=ye^{-y^2/2}$.
+
+\solhead{5-7} For $|\eps|\norm{Dv}_\infty<1$, $T_\eps$ is injective: $T_\eps(x)=T_\eps(y)$ implies $\norm{x-y}=|\eps|\norm{v(y)-v(x)}\le|\eps|\norm{Dv}_\infty\norm{x-y}$. It is surjective, since $x\mapsto y-\eps v(x)$ is a contraction, and $DT_\eps=I+\eps Dv$ is invertible. Hence $T_\eps$ is a diffeomorphism of $\R^d$. Along the path $A(\eps)=I+\eps Dv(x)$, Lemma~\ref{lem:5-jacobi} gives $\frac{\dd}{\dd\eps}\log\det A=\tr(A^{-1}Dv)=\tr Dv+O(\eps)$, so $\log\det DT_\eps(x)=\eps\Div v(x)+O(\eps^2)$ uniformly in $x$. Proposition~\ref{prop:5-density} then gives $\log p_{T_\eps(X)}(T_\eps(x))=\log p_X(x)-\eps\Div v(x)+O(\eps^2)$: to first order, a flow changes log-densities along trajectories by minus the divergence of its velocity.
+
+\section*{Chapter \ref{ch:6}: Curves, surfaces, and integration over level sets}
+
+\solhead{6-1} $\Div v=\partial_1(-x_2)+\partial_2x_1=0$. Along solutions, $\frac{\dd}{\dd t}\norm x^2=2\ip x{v(x)}=0$, so trajectories are circles. On $\gamma(t)=(\cos t,\sin t)$, $v(\gamma(t))=\gamma'(t)$, so the work is $\int_0^{2\pi}1\dd t=2\pi\neq0$, and $v$ is not a gradient (Proposition~\ref{prop:6-gradient}); its Jacobian $\begin{pmatrix}0&-1\\1&0\end{pmatrix}$ is antisymmetric. A transport velocity may rotate mass without changing the density (here the standard Gaussian is invariant), so velocities are not determined by the path of densities they produce.
+
+\solhead{6-2} $\norm{r'(t)}=\sqrt{1+c^2}$, so the length is $2\pi\sqrt{1+c^2}$. With $r(\theta,\varphi)=R(\sin\varphi\cos\theta,\sin\varphi\sin\theta,\cos\varphi)$, $\norm{r_\theta\times r_\varphi}=R^2\sin\varphi$, and the area is $\int_0^{2\pi}\!\int_0^\pi R^2\sin\varphi\dd\varphi\dd\theta=4\pi R^2$, consistent with Proposition~\ref{prop:6-sphere} for $d=3$: $|S^2|=2\pi^{3/2}/\Gamma(3/2)=4\pi$.
+
+\solhead{6-3} $M^\top M=R^\top Q^\top QR=R^\top R$, so $\det M^\top M=(\det R)^2$. The map $Q:\R^k\to\spn\{v_j\}$ is an isometry, and it carries the parallelepiped spanned by the columns of $R$ onto the one spanned by the $v_j$. The former has volume $|\det R|$ by Theorem~\ref{thm:5-cov} in $\R^k$. Hence the $k$-volume is $\sqrt{\det M^\top M}$, which is the Gram determinant formula.
+
+\solhead{6-4} By Proposition~\ref{prop:6-sphere}, $|B(0,1)|=\pi^{d/2}/\Gamma(d/2+1)$. Since $\Gamma$ is increasing on $[2,\infty)$, $\Gamma(d/2+1)\ge\lfloor d/2\rfloor!$ for $d\ge2$, so $|B(0,1)|\le\pi^{d/2}/\lfloor d/2\rfloor!\to0$. The ball of radius $1-\eps$ has volume $(1-\eps)^d|B(0,1)|$, so the shell carries the fraction $1-(1-\eps)^d\to1$. In high dimension almost all the volume of a ball lies near its boundary, the geometric fact behind Proposition~\ref{prop:6-chi}.
+
+\solhead{6-5} With the density of Proposition~\ref{prop:6-chi} and $\int_0^\infty r^de^{-r^2/2}\dd r=2^{(d-1)/2}\Gamma(\frac{d+1}2)$,
+\[
+\E\norm X=\frac{2^{1-d/2}}{\Gamma(d/2)}2^{(d-1)/2}\Gamma\Bigl(\frac{d+1}2\Bigr)=\sqrt2\,\frac{\Gamma((d+1)/2)}{\Gamma(d/2)} .
+\]
+By Jensen, $(\E\norm X)^2\le\E\norm X^2=d$. Since $x\mapsto\norm x$ is $1$-Lipschitz, the Gaussian Poincar\'e inequality gives $\Var\norm X\le1$ (PRE-07), so $(\E\norm X)^2=d-\Var\norm X\ge d-1$.
+
+\solhead{6-6} $u(x,y)=\int_0^1\bigl(xF_1(tx,ty)+yF_2(tx,ty)\bigr)\dd t$. For $F=(2xy+1,x^2)$ the integrand is $x(2t^2xy+1)+y\,t^2x^2=3t^2x^2y+x$, so $u=x^2y+x$, and indeed $\nabla u=(2xy+1,x^2)$. The punctured plane is not star-shaped with respect to any of its points: for $c\neq0$ the segment from $c$ to $-c$ passes through $0$. Theorem~\ref{thm:6-poincare} therefore does not apply there. On the slit plane $\R^2\setminus\{(x,0):x\le0\}$, which is star-shaped with respect to $(1,0)$, the angle field is the gradient of $\theta(x,y)=2\arctan\bigl(y/(\sqrt{x^2+y^2}+x)\bigr)\in(-\pi,\pi)$. The jump of $\theta$ by $2\pi$ across the slit accounts for the circulation $2\pi$ around the origin.
+
+\section*{Chapter \ref{ch:7}: The divergence theorem and integration by parts}
+
+\solhead{7-1} The pullback is $\gamma^*(x\dd y-y\dd x)=(\cos t\cos t-\sin t(-\sin t))\dd t=\dd t$, with integral $2\pi$ over one counterclockwise turn. By Green's theorem with $P=-y$ and $Q=x$, $\partial_xQ-\partial_yP=2$, and $\int_{\text{disk}}2=2\pi$. In general, $\frac12\oint x\dd y-y\dd x$ is the enclosed area.
+
+\solhead{7-2} $\Div x=d$, so $\int_{B(0,1)}\Div F=d|B(0,1)|=|S^{d-1}|$ by Proposition~\ref{prop:6-sphere}. On the unit sphere $n=x$ and $F\cdot n=\norm x^2=1$, so the flux is $|S^{d-1}|$.
+
+\solhead{7-3} Let $w=u_1-u_2$, so $\Delta w=0$ in $\Omega$ and $w=0$ on $\partial\Omega$. Green's first identity with $f=g=w$ gives $0=\int_\Omega w\Delta w=-\int_\Omega\norm{\nabla w}^2+\int_{\partial\Omega}w\,\partial_nw=-\int_\Omega\norm{\nabla w}^2$. Hence $\nabla w=0$, so $w$ is constant on each connected component of the bounded set $\Omega$, and the boundary values force $w=0$. This energy argument is the prototype of uniqueness proofs for elliptic and parabolic equations (PRE-06).
+
+\solhead{7-4} With $\nabla\norm x^{-d}=-d\norm x^{-d-2}x$, $\Div(x\norm x^{-d})=d\norm x^{-d}+x\cdot(-d\norm x^{-d-2}x)=0$. If $0\in\Omega$, remove a small ball $\bar B(0,\eps)\subset\Omega$ and apply Theorem~\ref{thm:7-divergence} on $\Omega\setminus\bar B(0,\eps)$. The flux through $\partial\Omega$ equals the flux outward through $\norm x=\eps$, which is $\eps^{1-d}\cdot\eps^{d-1}|S^{d-1}|=|S^{d-1}|$. If $0\notin\bar\Omega$, the field is $C^1$ on $\bar\Omega$ and the flux is $\int_\Omega0=0$.
+
+\solhead{7-5} With $r=\norm x$, $\nabla f=f'(r)\,x/r$ and $\Div(x/r)=d/r-\norm x^2/r^3=(d-1)/r$, so $\Delta f=f''(r)+\frac{d-1}rf'(r)$. Radial harmonic functions solve $(r^{d-1}f')'=0$, i.e.\ $f'=cr^{1-d}$. Hence $f=a+br^{2-d}$ for $d\ge3$ and $f=a+b\log r$ for $d=2$. These are, up to constants, the fundamental solutions of the Laplacian; Proposition~\ref{prop:7-log} is the case $d=2$.
+
+\solhead{7-6} Take $f=p$ in Proposition~\ref{prop:7-ibpRd}. Since $\nabla p=-xp$, the three functions $pv$, $\nabla p\cdot v=-(x\cdot v)p$ and $p\Div v$ are bounded by polynomials times $p$, because $|\Div v|\le d\norm{Dv}_{\op}$, and are therefore integrable. The proposition gives $\int p\Div v=-\int\nabla p\cdot v=\int(x\cdot v)p$, which is the claim. This is the multivariate Gaussian integration by parts (Stein's identity) of Chapter~\ref{ch:8}.
+
+\solhead{7-7} For $F\in C^2$, $\Div(\nabla\times F)=\sum$ of mixed second partials that cancel in pairs by Theorem~\ref{thm:2-schwarz}, and similarly $\nabla\times\nabla f=0$. In the language of forms, the gradient, curl and divergence are $\dd$ acting on $0$-, $1$- and $2$-forms in $\R^3$, and both identities are $\dd\circ\dd=0$. For $v(x)=Ax$ with $A^\top=-A$, $\Div v=\tr A=0$. For $p=h(\norm x)$, $\nabla p=h'(r)x/r$ and $\nabla p\cdot v=\frac{h'(r)}rx^\top Ax=0$. Hence $\Div(pv)=0$, and the continuity equation $\partial_tp=-\Div(pv)$ (Chapter~\ref{ch:9}) leaves $p$ unchanged. More generally, adding to a velocity field any $w$ with $\Div(p_tw)=0$ does not change the path of densities $p_t$. A path of laws therefore determines a velocity only up to such fields, and flow matching selects one particular velocity through its conditional construction (W29).
+
+\section*{Chapter \ref{ch:8}: Differentiating integrals and score matching}
+
+\solhead{8-1} $\Div s=-\tr B$ and $\E_p\norm{BX}^2=\tr(B^\top B)=\norm B_{\mathrm F}^2$, so $J(s)=\frac12\norm B_{\mathrm F}^2-\tr B=\frac12\norm{B-I}_{\mathrm F}^2-\frac d2$. It is uniquely minimized at $B=I$, the true score $-x$, with minimum $-d/2=-\frac12\E_p\norm{\nabla\log p}^2$, as Proposition~\ref{prop:8-sm} predicts.
+
+\solhead{8-2} Bernoulli: $\pi^x(1-\pi)^{1-x}=\exp\bigl(x\theta-\log(1+e^\theta)\bigr)$ on $\{0,1\}$ with counting measure and $\theta=\log\frac\pi{1-\pi}$. Thus $A(\theta)=\log(1+e^\theta)$, $A'=\frac{e^\theta}{1+e^\theta}=\pi$ and $A''=\pi(1-\pi)$. Poisson: $\frac{\lambda^xe^{-\lambda}}{x!}=\exp(x\theta-e^\theta)\frac1{x!}$ with $\theta=\log\lambda$ and reference measure $\nu(\{x\})=1/x!$. Thus $A(\theta)=e^\theta$ and $A'=A''=\lambda$, mean and variance of the Poisson law.
+
+\solhead{8-3} On $[0,R]$, $\int_0^Ru'e^{-x}\dd x=[ue^{-x}]_0^R+\int_0^Rue^{-x}\dd x$; letting $R\to\infty$ gives $\int_0^\infty u'p=-u(0)+\int_0^\infty up$. The score of $p$ on $(0,\infty)$ is $(\log p)'=-1$. On $\R$ one would expect $\E_p[u(\log p)']=-\E_p[u']$. Here the left side is $-\int up$ and the right side is $-\int up+u(0)$, so they differ by the boundary term $u(0)$. For $u\equiv1$ the cross term equals $-1$ while $-\E_pu'=0$: the whole value comes from the boundary. With the weight $a(x)=x$, $\int_0^\infty(au)'p=[aup]_0^\infty+\int_0^\infty au\,p$ has no boundary term because $a(0)=0$. Weighted score matching with weights vanishing on the boundary is therefore consistent on half-lines and on bounded domains.
+
+\solhead{8-4} $\partial_t\phi_t=\phi_t\bigl(-\frac d{2t}+\frac{\norm x^2}{2t^2}\bigr)$ and $\nabla\phi_t=-\frac xt\phi_t$. Then $\Delta\phi_t=\Div\bigl(-\frac xt\phi_t\bigr)=-\frac dt\phi_t+\frac{\norm x^2}{t^2}\phi_t$, so $\frac12\Delta\phi_t=\partial_t\phi_t$.
+
+\solhead{8-5} Gaussian tails justify differentiation under the expectation, so $\nabla M(t)=\E[(X-m)e^{t^\top(X-m)}]$. Proposition~\ref{prop:8-stein} with $f(x)=e^{t^\top(x-m)}$, $\nabla f=tf$, gives $\nabla M(t)=Ct\,M(t)$. Along the ray $g(r)=M(rt)$, $g'(r)=t^\top\nabla M(rt)=r\,t^\top Ct\,g(r)$ and $g(0)=1$, so $g(r)=e^{r^2t^\top Ct/2}$ and $M(t)=g(1)=e^{t^\top Ct/2}$. The moment generating function, and hence the law, of a Gaussian is determined by integration by parts alone.
+
+\solhead{8-6} $\E v^\top Mv=\sum_{i,j}M_{ij}\E v_iv_j=\sum_iM_{ii}$. Also $v^\top Mv-\tr M=2\sum_{i<j}M_{ij}v_iv_j$, because $v_i^2=1$. The products $v_iv_j$ ($i<j$) have mean zero, variance one and are pairwise uncorrelated, so the variance is $4\sum_{i<j}M_{ij}^2=2\bigl(\norm M_{\mathrm F}^2-\sum_iM_{ii}^2\bigr)$. The Gaussian estimator has variance $2\norm M_{\mathrm F}^2$, larger by $2\sum_iM_{ii}^2$. For diagonal $M$ the Rademacher estimator is exact, so it is preferable when $M$ is nearly diagonal.
+
+\solhead{8-7} For $p=\Gauss(0,I_d)$, $s_p(x)=-x$ and $\mathcal A_pf(x)=\Div x+s_p(x)\cdot x=d-\norm x^2$. Under $q=\Gauss(0,\sigma^2I_d)$, $\E_q[\mathcal A_pf]=d(1-\sigma^2)$. This is zero only for $\sigma=1$, negative if $q$ is too wide and positive if it is too narrow. Under $q=\Gauss(0,\Sigma)$ the expectation is $d-\tr\Sigma$, which vanishes whenever $\tr\Sigma=d$, for instance $\Sigma=\diag(1.5,0.5)$ in $d=2$. A single test field checks a single moment condition. Stein discrepancies take a supremum over a rich class of test fields, such as the unit ball of a vector-valued RKHS, to detect all discrepancies.
+
+\section*{Chapter \ref{ch:9}: Gaussian channels and the continuity equation}
+
+\solhead{9-1} $(X,Y)$ is jointly Gaussian with $\Cov(X,Y)=\tau^2I$ and $\Var Y=(\tau^2+\sigma^2)I$, so $m(y)=\frac{\tau^2}{\tau^2+\sigma^2}y$ and $C(y)=\tau^2I-\frac{\tau^4}{\tau^2+\sigma^2}I=\frac{\tau^2\sigma^2}{\tau^2+\sigma^2}I$. Theorem~\ref{thm:9-tweedie} gives $Ds=-\frac1{\sigma^2}I+\frac{\tau^2}{\sigma^2(\tau^2+\sigma^2)}I=-\frac1{\tau^2+\sigma^2}I$, which is the Hessian of the log-density of $\Gauss(0,(\tau^2+\sigma^2)I)$.
+
+\solhead{9-2} $\Phi_t(x)=(e^tx_1,e^{-t}x_2)$ and $\det D\Phi_t=1$ (also $\Div v=0$, consistent with Liouville's formula). The pushforward of $\Gauss(0,I)$ is $\Gauss(0,\diag(e^{2t},e^{-2t}))$. Lebesgue volume is preserved, but the law changes for $t\neq0$: preserving volume keeps densities constant along trajectories, $\rho_t(\Phi_t(x))=\rho_0(x)$, but moves them to new locations. A law is invariant only if, in addition, it is constant along the flow lines, i.e.\ $\Div(\rho v)=v\cdot\nabla\rho=0$ here.
+
+\solhead{9-3} $q(y)\propto e^{-(y-a)^2/2\sigma^2}+e^{-(y+a)^2/2\sigma^2}=2e^{-(y^2+a^2)/2\sigma^2}\cosh(ay/\sigma^2)$, so
+$s(y)=-\frac y{\sigma^2}+\frac a{\sigma^2}\tanh\bigl(\frac{ay}{\sigma^2}\bigr)$, consistent with $m(y)=a\tanh(ay/\sigma^2)$ in Tweedie's formula. Differentiating, $s'(y)=-\frac1{\sigma^2}+\frac{a^2}{\sigma^4}\cosh^{-2}\bigl(\frac{ay}{\sigma^2}\bigr)$, which agrees with Theorem~\ref{thm:9-tweedie} since $C(y)=a^2\cosh^{-2}(ay/\sigma^2)$ is the variance of $\pm a$ under the posterior. For $a>\sigma$, $s'(y)>0$ exactly when $\cosh(ay/\sigma^2)<a/\sigma$, that is $|y|<\frac{\sigma^2}a\operatorname{arcosh}(a/\sigma)$. As $\sigma\downarrow0$ this region shrinks like $\sigma^2|\log\sigma|/a$, while the maximal slope grows like $a^2/\sigma^4$.
+
+\solhead{9-4} $\Phi_t(x)=M_tx$, a linear map, so $\Phi_t{}\push\Gauss(m_0,\Sigma_0)=\Gauss(M_tm_0,M_t\Sigma_0M_t^\top)$ (Example~\ref{exa:5-affine}; if $\Sigma_0$ is singular, use characteristic functions). Differentiating, $\dot m_t=\dot M_tm_0=A_tm_t$ and $\dot\Sigma_t=\dot M_t\Sigma_0M_t^\top+M_t\Sigma_0\dot M_t^\top=A_t\Sigma_t+\Sigma_tA_t^\top$, the moment equations of Example~\ref{exa:9-linear} with $b_t=0$.
+
+\solhead{9-5} $\Phi_t(x)=e^{-t}x$ and $\Div v=-d$, so Liouville gives $\det D\Phi_t=e^{-dt}$, in agreement with direct computation. The pushforward is $\rho_t=\Gauss(0,e^{-2t}I)$ and
+$\log\rho_t(e^{-t}x)=-\frac d2\log(2\pi e^{-2t})-\frac{\norm{e^{-t}x}^2}{2e^{-2t}}=-\frac d2\log(2\pi)+dt-\frac{\norm x^2}2$, whose time derivative is $d=-\Div v$. Contraction concentrates mass, and the density along each trajectory grows at rate $d$.
+
+\solhead{9-6} $\frac12\Delta p_t=\frac12\Div(\nabla p_t)=\frac12\Div(p_t\nabla\log p_t)=-\Div\bigl(p_t\cdot(-\frac12\nabla\log p_t)\bigr)$, so $p_t$ solves~\eqref{eq:9-continuity} with $v_t=-\frac12\nabla\log p_t$. For $p_t=\Gauss(0,(s^2+t)I)$, $v_t(x)=\frac{x}{2(s^2+t)}$. The ODE $\dot x=x/(2(s^2+t))$ gives $x_t=x_0\sqrt{(s^2+t)/s^2}$, which maps $\Gauss(0,s^2I)$ to $\Gauss(0,(s^2+t)I)$. The Brownian motion $X_0+W_t$ has the same marginals but random, rough trajectories, whereas the probability flow moves each point deterministically and smoothly. Only marginal laws are matched. The two constructions give the same distributional answers and different pathwise answers, which is the basis of the probability-flow ODE of \citet{song2021}.
+
+\chapter{Reading guide}
+
+\section*{Textbooks}
+\begin{itemize}
+\item \citet{hubbard2015}: the main companion text. Chapters~1--3 for derivatives, Taylor expansions and the inverse and implicit function theorems; Chapter~4 for integration and change of variables; Chapters~5--6 for surfaces, forms and Stokes' theorem.
+\item \citet{spivak1965}: a short rigorous treatment of the same material, useful for the proofs sketched here.
+\item \citet{petersen2012}: matrix-calculus identities (derivatives of traces, determinants and inverses).
+\item \citet[Appendix~C]{evans2010}: the divergence theorem and Green's identities as used in PDE theory (PRE-06).
+\item \citet{folland1999}, Chapter~2: Lebesgue integration on $\R^d$, Fubini--Tonelli and the change-of-variables theorem.
+\end{itemize}
+
+\section*{Papers connected to this course}
+\begin{itemize}
+\item \citet{hyvarinen2005}: derive the multivariate objective by summing the one-dimensional integrations by parts and compare with Proposition~\ref{prop:8-sm}; identify the boundary assumption.
+\item \citet{vincent2011} and \citet{efron2011}: denoising score matching and Tweedie's formula (Proposition~\ref{prop:9-dsm}, Theorem~\ref{thm:9-tweedie}).
+\item \citet{song2020sliced}: sliced score matching and its relation to Hutchinson's estimator (Section~\ref{sec:8-hutchinson}).
+\item \citet{song2021}: locate the probability-flow velocity and recover the sign of its likelihood formula from Theorem~\ref{thm:9-liouville}.
+\item \citet{lipman2023}: check that the marginal velocity solves the continuity equation of the prescribed path, using Proposition~\ref{prop:9-weak}.
+\item \citet{chen2018neural}, \citet{grathwohl2019} and \citet{papamakarios2021}: discrete and continuous normalizing flows (Sections~\ref{sec:5-flows} and~\ref{sec:9-liouville}).
+\end{itemize}
+
+\section*{Scope and further study}
+All calculations here use Euclidean domains and smooth parametrizations. Models on curved state spaces (spheres, rotation groups, manifolds of data) need tangent bundles, Riemannian gradients and the Laplace--Beltrami operator. The prerequisites for that extension are the tangent projector of Proposition~\ref{prop:3-tangent}, the surface measure of Section~\ref{sec:6-surfaces}, and the distinction between densities and oriented forms. Weak derivatives and Sobolev spaces, which make integration by parts available for nonsmooth functions, continue in PRE-03. The continuity and heat equations continue in PRE-06.
+
+\chapter{Self-assessment}
+
+Closed-book, about three hours; aligned with gate G2 and the score-matching weeks.
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item Let $f(x)=\log\bigl(1+e^{w^\top x}\bigr)$. Compute $\nabla f$ and $D^2f$, show that $f$ is convex, and find $\sup_x\norm{D^2f(x)}_{\op}$.
+\item Prove that $F(x)=x+\frac12\sin(x)$ (componentwise) is a diffeomorphism of $\R^d$, and compute $D(F^{-1})$ at $F(0)$.
+\item Find the maximum of $x_1x_2\cdots x_d$ on the simplex $\{x_i>0,\ \sum_ix_i=1\}$, and deduce the arithmetic--geometric mean inequality.
+\item Let $X\sim\Gauss(0,1)$ and $Y=e^X$. Compute the density and the score of $Y$, and check the result with Proposition~\ref{prop:5-density}.
+\item Compute $\int_{\R^3}\norm x^2e^{-\norm x^2/2}\dd x$ in spherical coordinates.
+\item State precisely the hypotheses under which $\int_{\R^d}p\Div s=-\int_{\R^d}s\cdot\nabla p$ for a density $p$ and a vector field $s$. Explain what happens for the uniform density on $(0,1)$ and $s(x)=x$.
+\item For $X\sim\frac12\Gauss(-2,1)+\frac12\Gauss(2,1)$ and noise $\sigma=1$, compute the slope of the score of $Y=X+\sigma Z$ at $0$.
+\item For $v(x)=Ax$ with $\tr A=0$, show that the flow preserves Lebesgue volume, and give a condition on $A$ under which it also preserves $\Gauss(0,I)$.
+\end{enumerate}
+
+\paragraph{Answers.}
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item $\nabla f=\sigma(w^\top x)w$ and $D^2f=\sigma(1-\sigma)ww^\top\succeq0$, with $\sigma$ the logistic function; the supremum is $\norm w^2/4$, at $w^\top x=0$.
+\item $DF=I+\frac12\diag(\cos x)$ has eigenvalues in $[\frac12,\frac32]$. Hence $\ip{F(x)-F(y)}{x-y}\ge\frac12\norm{x-y}^2$ (strong monotonicity), which gives injectivity. Surjectivity follows because $x\mapsto y-\frac12\sin x$ is a contraction. Finally $D(F^{-1})(0)=(\frac32I)^{-1}=\frac23I$.
+\item Lagrange gives $\prod_{j\neq i}x_j=\lambda$ for all $i$, so all $x_i$ are equal and the maximum is $d^{-d}$; hence $(\prod x_i)^{1/d}\le\frac1d\sum x_i$.
+\item $p_Y(y)=\frac1{y\sqrt{2\pi}}e^{-(\log y)^2/2}$ on $(0,\infty)$, and $s_Y(y)=-\frac{1+\log y}{y}$. In Proposition~\ref{prop:5-density}, $DT=e^x$ and $\nabla\log|\det DT|=1$, so $s_Y(e^x)=e^{-x}(-x-1)$.
+\item $4\pi\int_0^\infty r^4e^{-r^2/2}\dd r=4\pi\cdot3\sqrt{\pi/2}=3(2\pi)^{3/2}$, i.e.\ $(2\pi)^{3/2}\E\norm X^2$ with $\E\norm X^2=3$.
+\item Proposition~\ref{prop:7-ibpRd} with $f=p\in C^1(\R^d)$, $v=s\in C^1$: $ps$, $\nabla p\cdot s$ and $p\Div s$ integrable. The uniform density is not $C^1$ on $\R$; on $(0,1)$ one finds $\int ps'=1$ but $-\int sp'=0$, and the difference is the boundary term $[sp]_0^1=1$ (Example~\ref{exa:7-uniform}). In the sense of distributions $p'=\delta_0-\delta_1$, and $-\langle p',s\rangle=s(1)-s(0)=1$ restores the identity.
+\item $Y\sim\frac12\Gauss(-2,2)+\frac12\Gauss(2,2)$, so $s(y)=-\frac y2+\tanh y$ and $s'(0)=-\frac12+1=\frac12>0$. Equivalently, by Theorem~\ref{thm:9-tweedie} with $\sigma=1$: given $Y=0$ the posterior of $X$ is $\frac12\Gauss(-1,\frac12)+\frac12\Gauss(1,\frac12)$, so $C(0)=\frac32$ and $s'(0)=-1+\frac32=\frac12$.
+\item Liouville gives $\det D\Phi_t=e^{t\tr A}=1$. The law $\Gauss(0,I)$ is preserved if $A$ is antisymmetric (Exercise~\ref{ex:7-7}); in general one needs $A+A^\top=0$, by Example~\ref{exa:9-linear} with $\Sigma=I$.
+\end{enumerate}
+
+\cleardoublepage\phantomsection\addcontentsline{toc}{chapter}{Bibliography}
+\begin{thebibliography}{99}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+
+\bibitem[Absil et~al.(2008)Absil, Mahony, and Sepulchre]{absil2008}
+P.-A. Absil, Robert Mahony, and Rodolphe Sepulchre.
+\newblock \emph{Optimization Algorithms on Matrix Manifolds}.
+\newblock Princeton University Press, 2008.
+
+\bibitem[Chen et~al.(2018)Chen, Rubanova, Bettencourt, and Duvenaud]{chen2018neural}
+Ricky T.~Q. Chen, Yulia Rubanova, Jesse Bettencourt, and David Duvenaud.
+\newblock Neural ordinary differential equations.
+\newblock In \emph{Advances in Neural Information Processing Systems}, volume~31, 2018.
+
+\bibitem[Efron(2011)]{efron2011}
+Bradley Efron.
+\newblock Tweedie's formula and selection bias.
+\newblock \emph{Journal of the American Statistical Association}, 106\penalty0 (496):\penalty0 1602--1614, 2011.
+\newblock \doi{10.1198/jasa.2011.tm11181}.
+
+\bibitem[Evans(2010)]{evans2010}
+Lawrence~C. Evans.
+\newblock \emph{Partial Differential Equations}.
+\newblock American Mathematical Society, second edition, 2010.
+\newblock \doi{10.1090/gsm/019}.
+
+\bibitem[Folland(1999)]{folland1999}
+Gerald~B. Folland.
+\newblock \emph{Real Analysis: Modern Techniques and Their Applications}.
+\newblock Wiley, second edition, 1999.
+
+\bibitem[Grathwohl et~al.(2019)Grathwohl, Chen, Bettencourt, Sutskever, and Duvenaud]{grathwohl2019}
+Will Grathwohl, Ricky T.~Q. Chen, Jesse Bettencourt, Ilya Sutskever, and David Duvenaud.
+\newblock {FFJORD}: Free-form continuous dynamics for scalable reversible generative models.
+\newblock In \emph{International Conference on Learning Representations}, 2019.
+
+\bibitem[Hubbard and Hubbard(2015)]{hubbard2015}
+John~H. Hubbard and Barbara~Burke Hubbard.
+\newblock \emph{Vector Calculus, Linear Algebra, and Differential Forms: A Unified Approach}.
+\newblock Matrix Editions, fifth edition, 2015.
+
+\bibitem[Hyv{\"a}rinen(2005)]{hyvarinen2005}
+Aapo Hyv{\"a}rinen.
+\newblock Estimation of non-normalized statistical models by score matching.
+\newblock \emph{Journal of Machine Learning Research}, 6\penalty0 (24):\penalty0 695--709, 2005.
+\newblock URL \url{https://www.jmlr.org/papers/v6/hyvarinen05a.html}.
+
+\bibitem[Lipman et~al.(2023)Lipman, Chen, Ben-Hamu, Nickel, and Le]{lipman2023}
+Yaron Lipman, Ricky T.~Q. Chen, Heli Ben-Hamu, Maximilian Nickel, and Matt Le.
+\newblock Flow matching for generative modeling.
+\newblock In \emph{International Conference on Learning Representations}, 2023.
+
+\bibitem[Liu et~al.(2016)Liu, Lee, and Jordan]{liu2016ksd}
+Qiang Liu, Jason~D. Lee, and Michael~I. Jordan.
+\newblock A kernelized {S}tein discrepancy for goodness-of-fit tests.
+\newblock In \emph{Proceedings of the 33rd International Conference on Machine Learning}, volume~48 of \emph{Proceedings of Machine Learning Research}, pages 276--284, 2016.
+
+\bibitem[Papamakarios et~al.(2021)Papamakarios, Nalisnick, Rezende, Mohamed, and Lakshminarayanan]{papamakarios2021}
+George Papamakarios, Eric Nalisnick, Danilo~Jimenez Rezende, Shakir Mohamed, and Balaji Lakshminarayanan.
+\newblock Normalizing flows for probabilistic modeling and inference.
+\newblock \emph{Journal of Machine Learning Research}, 22\penalty0 (57):\penalty0 1--64, 2021.
+
+\bibitem[Petersen and Pedersen(2012)]{petersen2012}
+Kaare~Brandt Petersen and Michael~Syskind Pedersen.
+\newblock The matrix cookbook, 2012.
+\newblock URL \url{https://www2.imm.dtu.dk/pubdb/pubs/3274-full.html}.
+\newblock Version of November 15, 2012.
+
+\bibitem[Song et~al.(2020)Song, Garg, Shi, and Ermon]{song2020sliced}
+Yang Song, Sahaj Garg, Jiaxin Shi, and Stefano Ermon.
+\newblock Sliced score matching: A scalable approach to density and score estimation.
+\newblock In \emph{Proceedings of the 35th Conference on Uncertainty in Artificial Intelligence}, volume 115 of \emph{Proceedings of Machine Learning Research}, pages 574--584, 2020.
+
+\bibitem[Song et~al.(2021)Song, Sohl-Dickstein, Kingma, Kumar, Ermon, and Poole]{song2021}
+Yang Song, Jascha Sohl-Dickstein, Diederik~P. Kingma, Abhishek Kumar, Stefano Ermon, and Ben Poole.
+\newblock Score-based generative modeling through stochastic differential equations.
+\newblock In \emph{International Conference on Learning Representations}, 2021.
+\newblock URL \url{https://openreview.net/forum?id=PxTIG12RRHS}.
+
+\bibitem[Spivak(1965)]{spivak1965}
+Michael Spivak.
+\newblock \emph{Calculus on Manifolds}.
+\newblock W.~A. Benjamin, New York, 1965.
+
+\bibitem[Sriperumbudur et~al.(2017)Sriperumbudur, Fukumizu, Gretton, Hyv{\"a}rinen, and Kumar]{sriperumbudur2017}
+Bharath Sriperumbudur, Kenji Fukumizu, Arthur Gretton, Aapo Hyv{\"a}rinen, and Revant Kumar.
+\newblock Density estimation in infinite dimensional exponential families.
+\newblock \emph{Journal of Machine Learning Research}, 18\penalty0 (57):\penalty0 1--59, 2017.
+\newblock URL \url{https://www.jmlr.org/papers/v18/16-011.html}.
+
+\bibitem[Vincent(2011)]{vincent2011}
+Pascal Vincent.
+\newblock A connection between score matching and denoising autoencoders.
+\newblock \emph{Neural Computation}, 23\penalty0 (7):\penalty0 1661--1674, 2011.
+\newblock \doi{10.1162/NECO_a_00142}.
+
+\end{thebibliography}
+
+\end{document}

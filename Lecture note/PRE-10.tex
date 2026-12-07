@@ -1,0 +1,2229 @@
+% !TeX program = pdflatex
+% PRE-10. Numerical Methods and Automatic Differentiation
+% Graduate preparatory lecture notes for the roadmap
+% "Mathematical Foundations for Continuous-Time Generative Modeling".
+% Compile with pdflatex at least twice (contents, cross-references, citations).
+% The file is self-contained: packages, environments, notation and the
+% bibliography are all defined in it.
+\documentclass[11pt,a4paper,oneside,openany]{book}
+% ---------------------------------------------------------------------
+%  Packages
+% ---------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,hmargin=27mm,top=26mm,bottom=27mm,headheight=14pt,headsep=7mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage[shortlabels]{enumitem}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{pict2e}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage[round,authoryear]{natbib}
+\usepackage[pdfencoding=auto,bookmarksnumbered,colorlinks=true,
+  linkcolor=blue!45!black,citecolor=green!35!black,urlcolor=blue!55!black]{hyperref}
+
+% ---------------------------------------------------------------------
+%  Layout
+% ---------------------------------------------------------------------
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{2}
+\setlength{\emergencystretch}{2.5em}
+\allowdisplaybreaks[1]
+\linespread{1.05}
+\raggedbottom
+\setlist{itemsep=1.5pt,topsep=3pt}
+\definecolor{coursecolor}{rgb}{0.12,0.22,0.45}
+\titleformat{\chapter}[display]{\normalfont\bfseries\raggedright}
+  {\large\color{coursecolor}\chaptertitlename\ \thechapter}{.4em}{\huge}
+\titlespacing*{\chapter}{0pt}{0pt}{1.3em}
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{.8em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{.7em}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\nouppercase{\leftmark}}
+\fancyhead[R]{\small\coursecode}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\makeatletter
+\renewcommand{\chaptermark}[1]{\markboth{\if@mainmatter\@chapapp\ \thechapter.\ \fi #1}{}}
+\makeatother
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}%
+  \renewcommand{\headrulewidth}{0pt}}
+
+% ---------------------------------------------------------------------
+%  Theorem-like environments (one counter per chapter)
+% ---------------------------------------------------------------------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{exercise}{Exercise}[chapter]
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newenvironment{solution}{\begin{proof}[Solution]}{\end{proof}}
+
+% ---------------------------------------------------------------------
+%  Teaching boxes
+% ---------------------------------------------------------------------
+\tcbset{notesbox/.style={enhanced,breakable,boxrule=0.5pt,arc=1.2mm,
+  left=2.5mm,right=2.5mm,top=1.2mm,bottom=1.2mm,fonttitle=\small\bfseries,
+  before skip=8pt,after skip=10pt}}
+\newtcolorbox{objectives}{notesbox,colback=blue!3!white,colframe=coursecolor,
+  title={Learning objectives}}
+\newtcolorbox{keypoints}{notesbox,colback=green!3!white,colframe=green!35!black,
+  title={Key points of the chapter}}
+\newtcolorbox{bridge}[1]{notesbox,colback=orange!4!white,colframe=orange!65!black,
+  title={Research bridge: #1}}
+\newtcolorbox{caution}{notesbox,colback=red!3!white,colframe=red!55!black,
+  title={Common pitfall}}
+% Exercise level tag: [A] routine, [B] proof, [C] extended or computational
+\newcommand{\lvl}[1]{\textsf{\footnotesize[#1]}\ }
+% Link from an exercise to its solution, and solution headings
+\newcommand{\sol}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfill{\normalfont\small\hyperref[ans:#1]{Solution}}}
+\newcommand{\solhead}[1]{\par\medskip\noindent\phantomsection\label{ans:#1}%
+  \textbf{\hyperref[ex:#1]{Exercise~\ref*{ex:#1}}.}\quad}
+
+% ---------------------------------------------------------------------
+%  Notation
+% ---------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\ip}[2]{\left\langle #1,#2\right\rangle}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\push}{_{\#}}
+\newcommand{\Gauss}{\mathcal{N}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\Id}{\mathrm{I}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\DeclareMathOperator{\KL}{KL}
+\DeclareMathOperator{\Div}{div}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\spn}{span}
+\DeclareMathOperator{\Ran}{ran}
+\DeclareMathOperator{\Ker}{ker}
+\DeclareMathOperator{\Law}{Law}
+\DeclareMathOperator{\dom}{dom}
+\DeclareMathOperator{\prox}{prox}
+\DeclareMathOperator{\osc}{osc}
+\DeclareMathOperator{\Lip}{Lip}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\esssup}{ess\,sup}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+% Title page (uses \coursecode, \coursetitle, \courseweeks)
+\newcommand{\coursetitlepage}{%
+\begin{titlepage}
+\centering
+\vspace*{28mm}
+{\large\scshape Mathematical Foundations for\\[2pt] Continuous-Time Generative Modeling\par}
+\vspace{7mm}
+{\color{coursecolor}\rule{\linewidth}{0.9pt}\par}
+\vspace{9mm}
+{\Huge\bfseries \coursetitle\par}
+\vspace{7mm}
+{\Large \coursecode\quad\textperiodcentered\quad Graduate Preparatory Lecture Notes\par}
+\vspace{9mm}
+{\color{coursecolor}\rule{\linewidth}{0.9pt}\par}
+\vfill
+{\large Prerequisite course of the 64-week PhD research roadmap\par}
+\vspace{2mm}
+{Roadmap placement: \courseweeks\par}
+\vspace{18mm}
+{\small Version of December 2026\par}
+\end{titlepage}}
+\lstset{language=Python,basicstyle=\small\ttfamily,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,breaklines=true,frame=lines,
+  numbers=left,numberstyle=\tiny\color{gray},xleftmargin=1.5em}
+
+\newcommand{\coursecode}{PRE-10}
+\newcommand{\coursetitle}{Numerical Methods and Automatic Differentiation}
+\newcommand{\courseweeks}{W11, W15, W20 and W30 (Common Core: computation, solvers and experiments)}
+\hypersetup{pdftitle={PRE-10. Numerical Methods and Automatic Differentiation},
+  pdfsubject={Graduate preparatory lecture notes}}
+
+\begin{document}
+
+\frontmatter
+\coursetitlepage
+
+\chapter{Course information}
+
+\section*{Course description}
+Every result about a continuous-time generative model is eventually checked on a computer, and every sampler is a numerical method. This course develops the numerical analysis needed to build and trust such computations: floating-point arithmetic and conditioning, nonlinear and linear solvers, interpolation, quadrature and finite differences, one-step methods for ordinary differential equations with their order and stability theory, stiff problems and simple PDE grids, automatic differentiation in forward and reverse mode with implicit differentiation and adjoints, stochastic integrators with strong and weak error, multilevel Monte Carlo, and the design of numerical experiments in which discretization, model and Monte Carlo errors are separated against analytic oracles. Each chapter combines proofs of the basic error bounds with small reproducible laboratories in Python, JAX and PyTorch whose assertions encode the theory.
+
+\section*{Aims}
+\begin{enumerate}[(i)]
+\item To give a rigorous understanding of the error, stability and cost of the numerical methods used in diffusion and flow models.
+\item To make automatic differentiation a precise tool: which derivative a program computes, at what cost, and how to test it.
+\item To train the design of numerical experiments that attribute errors to their sources and report uncertainty correctly.
+\end{enumerate}
+
+\section*{Intended learning outcomes}
+On completing the course the student should be able to:
+\begin{enumerate}[label=\textbf{LO\arabic*}, leftmargin=3.2em]
+\item analyze rounding, cancellation and conditioning, and implement numerically stable log-domain computations;
+\item prove convergence of bisection, Newton and fixed-point iterations, and choose stopping rules consistent with a discretization;
+\item derive error bounds for polynomial interpolation, quadrature rules and finite differences, including the roundoff trade-off;
+\item derive order conditions for Runge--Kutta methods, prove global convergence from local defects, and control step sizes adaptively;
+\item analyze absolute stability, stiffness and the stability of explicit grids for diffusion and transport equations;
+\item implement and test forward- and reverse-mode derivatives, implicit derivatives and adjoints in JAX and PyTorch, and distinguish discrete from continuous gradients;
+\item analyze Euler--Maruyama and Milstein schemes, strong versus weak error, invariant-law bias, coupled refinements and multilevel Monte Carlo;
+\item design end-to-end experiments on generative samplers with analytic oracles, observed orders, extrapolation and error budgets.
+\end{enumerate}
+
+\section*{Prerequisites}
+PRE-01 and PRE-02 (calculus, Taylor's theorem, the chain rule in several variables), PRE-05 (matrix factorizations and conditioning), PRE-06 (existence, stability and flows of ODEs) and PRE-08 (Brownian motion and It\^o calculus for Chapter~\ref{ch:8}). Basic Python programming.
+
+\section*{Place in the roadmap}
+Chapters~\ref{ch:1}--\ref{ch:4} accompany week W11 (numerical ODEs next to optimization and PDE theory, gate G2), Chapters~\ref{ch:6}--\ref{ch:8} week W15 (automatic differentiation, adjoints and stochastic integrators next to stochastic calculus, gate G3), and Chapter~\ref{ch:9} weeks W20 and W30 (readiness gate G4 and the first full experimental study). Companion online resources: MIT 18.330 (Introduction to Numerical Analysis) and the JAX autodiff cookbook \citep{jaxdocs}, as listed in the roadmap.
+
+\section*{Course plan}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}c X c@{}}
+\toprule
+Ch. & Topics & Hours (lecture + lab)\\
+\midrule
+\ref{ch:1} & Floating point, conditioning, backward error, stable log-domain computation & 2 + 1\\
+\ref{ch:2} & Bisection, Newton and fixed-point iterations, linear solves and stopping rules & 2 + 2\\
+\ref{ch:3} & Interpolation, quadrature, Gauss--Hermite rules, finite differences & 2 + 2\\
+\ref{ch:4} & One-step ODE methods, order conditions, convergence, adaptivity & 3 + 2\\
+\ref{ch:5} & Stiffness, A- and L-stability, implicit steps, heat and transport grids & 2 + 2\\
+\ref{ch:6} & Forward and reverse automatic differentiation, implicit differentiation, JAX and PyTorch & 3 + 2\\
+\ref{ch:7} & Sensitivities and adjoints, discrete versus continuous gradients, trace estimation & 2 + 2\\
+\ref{ch:8} & Euler--Maruyama, Milstein, coupling, multilevel Monte Carlo, error budgets & 3 + 2\\
+\ref{ch:9} & End-to-end experiments with analytic oracles and a posterior benchmark & 2 + 3\\
+\midrule
+ & Total (W11, W15, W20, W30) & 21 + 18\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section*{How to use these notes}
+Each chapter opens with learning objectives and closes with key points, further reading and graded exercises: \lvl{A} routine, \lvl{B} proofs, \lvl{C} extended problems connected to research. Every exercise links to a worked solution. \emph{Research bridge} boxes connect results to the roadmap; \emph{Common pitfall} boxes record frequent errors. The code listings are complete programs: run them, read their assertions as theorems in executable form, and modify one input at a time. They were tested with Python~3, NumPy, JAX and PyTorch on a CPU.
+
+\section*{Assessment and self-check}
+The chapter \emph{Self-assessment} contains a closed-book problem set aligned with gates G2--G4. Aim to solve it in three hours.
+
+\section*{Notation and conventions}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+Symbol & Meaning\\
+\midrule
+$u$, $\mathrm{fl}(\cdot)$ & unit roundoff ($2^{-53}$ in double precision), computed value\\
+$\kappa(A)=\norm A\norm{A^{-1}}$ & condition number of a matrix\\
+$h$, $t_n=nh$, $x_n$ & step size, grid times, numerical approximations\\
+$\Psi_h$, $R(z)$ & one-step map, stability function on $x'=\lambda x$, $z=h\lambda$\\
+$\mathrm{JVP}(F,x,v)=DF(x)v$ & Jacobian--vector product (forward mode)\\
+$\mathrm{VJP}(F,x,u)=DF(x)^\top u$ & vector--Jacobian product (reverse mode)\\
+$\Delta W_n$ & Brownian increment over one step\\
+$O(h^p)$ & bounded by a constant times $h^p$ as $h\to0$, constants independent of $h$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\tableofcontents
+
+\mainmatter
+
+\chapter{Floating-point arithmetic, conditioning, and stability}
+\label{ch:1}
+
+How small is the error in a computed answer when its residual is small? Two properties decide this. \emph{Conditioning} is a property of the mathematical problem: how much its exact answer moves when its data move. \emph{Stability} is a property of an algorithm: whether the answer it computes is the exact answer for slightly perturbed data. Rounding enters before any discretization is considered, and in generative modelling it appears in log-likelihoods, importance weights, Gaussian normalizers and mixture responsibilities. This chapter sets up the floating-point model, defines condition numbers, proves the basic residual bound for linear systems, and develops the log-domain techniques used throughout the course.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item state the standard model of floating-point arithmetic and bound rounding errors in sums;
+\item recognize catastrophic cancellation and rewrite formulas to avoid it;
+\item compute condition numbers of scalar functions and linear systems, and relate forward error, backward error and conditioning;
+\item implement stable log-sum-exp, softmax and Gaussian log-densities via Cholesky factors;
+\item decide before an experiment which reference quantity it is measured against.
+\end{itemize}
+\end{objectives}
+
+\section{A numerical experiment begins with a reference quantity}
+\label{sec:1-reference}
+
+Choose a known trajectory, test expectation or distribution before selecting a solver. For reverse-time generative modelling, specify the direction of integration and the starting law. If comparing two stochastic methods, decide whether the comparison concerns individual paths under shared random noise (a strong, coupled comparison) or only the output laws (a weak comparison). This choice affects both the implementation and the meaning of the estimated error. Throughout the course, every error is measured against an explicitly stated reference, preferably an analytic one.
+
+\section{Floating-point arithmetic}
+\label{sec:1-float}
+
+A binary floating-point number has the form $\pm m\cdot2^e$ with a $t$-bit significand $m\in[1,2)$ and an exponent $e$ in a bounded range; IEEE double precision has $t=53$. Rounding to nearest maps a real number $x$ in the normal range to a representable $\mathrm{fl}(x)=x(1+\delta)$ with $|\delta|\le u=2^{-t}$, the \emph{unit roundoff} ($u\approx1.1\times10^{-16}$ in double and $u\approx6.0\times10^{-8}$ in single precision).
+
+\paragraph{Standard model.} For representable $a,b$ and $\circ\in\{+,-,\times,/\}$, the computed result satisfies $\mathrm{fl}(a\circ b)=(a\circ b)(1+\delta)$ with $|\delta|\le u$, excluding underflow and overflow. Elementary functions in good libraries satisfy the same model with a small multiple of $u$ \citep{higham2002}.
+
+\begin{proposition}[Rounding error of a sum]\label{prop:1-sum}
+Summing $x_1,\dots,x_n$ from left to right in floating-point arithmetic gives $\hat s$ with
+\[
+|\hat s-\textstyle\sum_ix_i|\le\gamma_{n-1}\sum_i|x_i|,\qquad\gamma_k=\frac{ku}{1-ku}\quad(ku<1).
+\]
+\end{proposition}
+
+\begin{proof}
+The partial sums satisfy $\hat s_k=(\hat s_{k-1}+x_k)(1+\delta_k)$ with $|\delta_k|\le u$, so $\hat s=\sum_ix_i\prod_{k\ge\max(i,2)}(1+\delta_k)$, each $x_i$ being multiplied by at most $n-1$ factors. If $|\delta_k|\le u$ for $k\le m$ and $mu<1$, then $|\prod_{k\le m}(1+\delta_k)-1|\le\gamma_m$, by induction on $m$. Subtract $\sum_ix_i$.
+\end{proof}
+
+The bound is relative to $\sum|x_i|$, not to $|\sum x_i|$: when terms cancel, the relative error of the sum can be large. More generally, if $a,b$ carry relative errors at most $\eps$, then $a-b$ carries relative error at most $\eps(|a|+|b|)/|a-b|$, which is large when $a\approx b$. This is \emph{catastrophic cancellation}: the subtraction itself is exact or nearly so, but it exposes earlier errors. For instance computing $\sqrt{1+h}-1$ by subtraction loses all relative accuracy for $h$ below about $u$, while the algebraically equivalent $h/(\sqrt{1+h}+1)$ is accurate. Library functions $\mathrm{expm1}(x)=e^x-1$ and $\mathrm{log1p}(x)=\log(1+x)$ exist for the same reason; for example, the conditional variance $1-e^{-2\gamma h}$ of an Ornstein--Uhlenbeck step should be computed as $-\mathrm{expm1}(-2\gamma h)$ for small $h$.
+
+\section{Conditioning and backward error}
+\label{sec:1-conditioning}
+
+\begin{definition}[Condition number]\label{def:1-cond}
+The relative condition number of a differentiable scalar function $f$ at $x$ with $x,f(x)\ne0$ is $\kappa_f(x)=|xf'(x)/f(x)|$: to first order, a relative perturbation $\eps$ of $x$ produces a relative change $\kappa_f(x)\eps$ of $f(x)$.
+\end{definition}
+
+For $f(x)=x-1$, $\kappa_f(x)=|x/(x-1)|$, large near $x=1$; for $f=\log$, $\kappa=1/|\log x|$, large near $x=1$; for $f=\exp$, $\kappa=|x|$. Conditioning belongs to the problem: no algorithm can compute $\log x$ near $x=1$ to high relative accuracy from an $x$ that is itself only known to relative accuracy $u$.
+
+\begin{theorem}[Residuals and condition numbers for linear systems]\label{thm:1-residual}
+Let $A$ be invertible, $Ax=b\ne0$, and $\hat x$ any approximation with residual $r=b-A\hat x$. In any vector norm and its induced matrix norm,
+\[
+\norm{x-\hat x}\le\norm{A^{-1}}\norm r,\qquad\frac{\norm{x-\hat x}}{\norm x}\le\kappa(A)\frac{\norm r}{\norm b},\qquad\kappa(A)=\norm A\norm{A^{-1}}.
+\]
+If $\hat x$ solves $(A+E)\hat x=b$ exactly with $\norm{A^{-1}}\norm E<1$, then $\frac{\norm{x-\hat x}}{\norm{\hat x}}\le\kappa(A)\frac{\norm E}{\norm A}$.
+\end{theorem}
+
+\begin{proof}
+$x-\hat x=A^{-1}r$ gives the first bound; divide by $\norm x\ge\norm b/\norm A$. For the second, $A(x-\hat x)=E\hat x$, so $\norm{x-\hat x}\le\norm{A^{-1}}\norm E\norm{\hat x}$.
+\end{proof}
+
+The second statement is the backward-error viewpoint: an algorithm is \emph{backward stable} if its computed answer is the exact answer for data perturbed by a small multiple of $u$ in relative terms. Then
+\[
+\text{forward error}\lesssim\text{condition number}\times\text{backward error}.
+\]
+Gaussian elimination with partial pivoting and the Cholesky factorization are backward stable in practice, so solving with them gives relative errors of order $\kappa(A)u$ \citep{golub2013,higham2002}. This is a diagnostic for Gram and covariance solves: a small residual can coexist with an inaccurate solution along a nearly singular direction. In a Gaussian posterior, use a factorization to apply the inverse covariance to vectors rather than forming the inverse, and compute the log normalizer as a sum of logarithms of positive pivots (Exercise~\ref{ex:1-5}).
+
+\section{Stable log-domain computation}
+\label{sec:1-logdomain}
+
+Likelihoods and importance weights are products of many factors and underflow or overflow if formed directly. They are kept in the log domain, and normalized with a shift.
+
+\begin{proposition}[Stable log-sum-exp and softmax]\label{prop:1-lse}
+For $a\in\R^n$ with $m=\max_ia_i$,
+\[
+\log\sum_ie^{a_i}=m+\log\sum_ie^{a_i-m},\qquad w_i=\frac{e^{a_i}}{\sum_je^{a_j}}=\frac{e^{a_i-m}}{\sum_je^{a_j-m}} .
+\]
+In the shifted forms every exponential lies in $(0,1]$ and the sum lies in $[1,n]$, so neither overflow nor a zero denominator can occur. The map $a\mapsto\log\sum_ie^{a_i}$ is $1$-Lipschitz in the maximum norm.
+\end{proposition}
+
+\begin{proof}
+The identities follow from $e^{a_i}=e^me^{a_i-m}$. The term with $a_i=m$ equals one and the others lie in $(0,1]$. The gradient of log-sum-exp is the softmax vector $w$, whose entries are nonnegative and sum to one, so $|\mathrm{lse}(a)-\mathrm{lse}(b)|\le\sup\norm w_1\norm{a-b}_\infty=\norm{a-b}_\infty$ by the mean value inequality.
+\end{proof}
+
+For $a=(1000,1001)$ this gives the weights $(1/(1+e),e/(1+e))$, while direct exponentiation overflows. A vector of log weights that are all $-\infty$ indicates zero total computed mass and should be diagnosed before normalization. The same centering computes the responsibilities in a Gaussian-mixture score (Chapter~\ref{ch:9}). The Lipschitz property says that log-sum-exp is well conditioned in absolute terms: errors in the log weights pass to the log normalizer without amplification.
+
+\paragraph{Gaussian log-densities.} For $\Gauss(m,\Sigma)$ with Cholesky factor $\Sigma=LL^\top$ (PRE-05, Theorem~7.1), $\log\det\Sigma=2\sum_i\log L_{ii}$ and $(x-m)^\top\Sigma^{-1}(x-m)=|L^{-1}(x-m)|^2$, computed by one triangular solve. Forming $\det\Sigma$ directly overflows or underflows in moderate dimension, and forming $\Sigma^{-1}$ squares the condition number of the problem of applying it.
+
+\subsection*{Lab: cancellation and log-domain normalization}
+\begin{lstlisting}
+import numpy as np
+
+def logsumexp(a):
+    m = np.max(a)
+    if not np.isfinite(m):
+        raise ValueError("all log weights are -inf (or input contains +inf/nan)")
+    return m + np.log(np.sum(np.exp(a - m)))
+
+def softmax(a):
+    return np.exp(a - logsumexp(a))
+
+a = np.array([1000.0, 1001.0])
+w = softmax(a)
+assert np.allclose(w, [1 / (1 + np.e), np.e / (1 + np.e)])
+
+# cancellation: sqrt(1+h)-1 versus the rewritten form
+h = 1e-12
+naive = np.sqrt(1 + h) - 1
+stable = h / (np.sqrt(1 + h) + 1)
+assert abs(stable - h / 2) / (h / 2) < 1e-10
+assert abs(naive - h / 2) / (h / 2) > 1e-6     # visible loss of accuracy
+
+# Gaussian log-density through a Cholesky factor
+rng = np.random.default_rng(0)
+B = rng.standard_normal((5, 5))
+Sigma = B @ B.T + 5 * np.eye(5)
+x, m = rng.standard_normal(5), np.zeros(5)
+L = np.linalg.cholesky(Sigma)
+z = np.linalg.solve(L, x - m)            # a triangular solve in practice
+logpdf = -0.5 * z @ z - np.log(np.diag(L)).sum() - 2.5 * np.log(2 * np.pi)
+ref = -0.5 * (x - m) @ np.linalg.solve(Sigma, x - m) \
+      - 0.5 * np.linalg.slogdet(Sigma)[1] - 2.5 * np.log(2 * np.pi)
+assert abs(logpdf - ref) < 1e-12
+\end{lstlisting}
+
+\begin{bridge}{numerics of likelihoods and weights}
+Continuous normalizing flows, importance-weighted estimators and sequential Monte Carlo guidance all manipulate log-densities and log-weights; the log-domain identities of Proposition~\ref{prop:1-lse} are part of their correct implementation, not an optimization. In low precision (single or half), which is standard for training, $u$ is $10^{8}$ to $10^{12}$ times larger than in double precision, so cancellation and conditioning effects that are invisible in double precision become first-order errors.
+\end{bridge}
+
+\begin{caution}
+A small residual does not mean a small error: the conversion factor is the condition number. And an algebraically correct formula can be numerically useless; rewrite differences of nearly equal quantities, and never form inverses or determinants of covariance matrices explicitly.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item Floating-point operations are exact up to a relative error $u$; sums have errors relative to $\sum|x_i|$, so cancellation amplifies earlier errors.
+\item Conditioning is a property of the problem, stability of the algorithm; forward error $\lesssim$ condition number $\times$ backward error.
+\item For linear systems, relative error $\le\kappa(A)\times$ relative residual.
+\item Normalize weights and compute log-normalizers with the max shift; compute Gaussian log-densities with Cholesky factors.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Chapters~1--4]{higham2002} develops floating-point error analysis and the standard model; \citet[Chapters~2--4]{golub2013} treats conditioning and the stability of factorizations.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:1-1}
+\lvl{A} For $a=(-1000,-1001,-1002)$ compute normalized weights without forming a tiny denominator, and the log-sum-exp of $a$.\sol{1-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:1-2}
+\lvl{A} Compute the relative condition numbers of $f(x)=\sqrt x$, $e^x$, $\log x$ and $1-\cos x$, and identify where each is ill conditioned. Rewrite $1-\cos x$ to avoid cancellation near $0$.\sol{1-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:1-3}
+\lvl{A} The variance of data $x_i=10^8+\{0,1,2\}$ is computed in double precision by the one-pass formula $\frac1n\sum x_i^2-(\frac1n\sum x_i)^2$ and by the two-pass formula $\frac1n\sum(x_i-\bar x)^2$. Explain which one fails and why, and estimate the error of the first.\sol{1-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:1-4}
+\lvl{B} Prove the bound $|\prod_{k=1}^m(1+\delta_k)-1|\le\gamma_m$ for $|\delta_k|\le u$, $mu<1$, used in Proposition~\ref{prop:1-sum}. Show that pairwise (tree) summation improves $\gamma_{n-1}$ to $\gamma_{\lceil\log_2n\rceil}$.\sol{1-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:1-5}
+\lvl{B} Let $\Sigma=LL^\top$ with $L$ lower triangular with positive diagonal. Show $\log\det\Sigma=2\sum_i\log L_{ii}$ and $(x-m)^\top\Sigma^{-1}(x-m)=|L^{-1}(x-m)|^2$. Show that $\kappa_2(L)=\kappa_2(\Sigma)^{1/2}$, and explain why working with $L$ is preferable to forming $\Sigma^{-1}$.\sol{1-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:1-6}
+\lvl{C} For a two-component Gaussian mixture with log weights $a_k(x)=\log\pi_k+\log\Gauss(x;\mu_k,\sigma^2)$, write the score $\nabla\log p(x)$ as a responsibility-weighted average of component scores, implement it with the shift of Proposition~\ref{prop:1-lse}, and show that the naive implementation returns NaN for $|x|$ large in double precision, while the stable one returns the correct limit.\sol{1-6}
+\end{exercise}
+
+\chapter{Nonlinear equations, fixed points, and linear solves}
+\label{ch:2}
+
+Implicit time steps, inversion of distribution functions, maximum-likelihood equations and the inner loops of implicit samplers all solve equations $F(x)=0$. A reliable solver begins by identifying the quantity for which an error bound is available: an interval that brackets a root, a contraction constant, or a lower bound on a derivative. This chapter proves convergence of bisection, Newton's method and fixed-point iteration, gives computable stopping rules, and explains why the algebraic error inside a time step only needs to match the discretization error.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item prove the error bound of bisection and use it for robust inversion of distribution functions;
+\item prove local quadratic convergence of Newton's method in one and several dimensions, and recognize when it degrades;
+\item use contraction to analyze fixed-point iterations and to derive a posteriori stopping rules;
+\item convert residuals into error bounds through derivative or monotonicity constants;
+\item choose the accuracy of inner solves in implicit time stepping.
+\end{itemize}
+\end{objectives}
+
+\section{Bisection}
+\label{sec:2-bisection}
+
+\begin{proposition}[Bisection]\label{prop:2-bisection}
+Let $F$ be continuous on $[a,b]$ with $F(a)F(b)<0$. Bisection keeps at each step the half-interval at whose endpoints $F$ changes sign. After $k$ steps the interval has width $(b-a)2^{-k}$ and contains a root $r$, and its midpoint $m_k$ satisfies $|m_k-r|\le(b-a)2^{-k-1}$.
+\end{proposition}
+
+\begin{proof}
+By induction each retained interval has endpoints of opposite sign, hence contains a root by the intermediate value theorem, and its width halves at each step. The midpoint lies within half a width of any point of the interval.
+\end{proof}
+
+The bound requires no derivative and holds for every continuous function, so bisection supplies a robust method for inverting a one-dimensional distribution function $F_X(x)=p$ (to sample by the quantile transform or to compute quantiles of generated samples). If the distribution function is flat or noisy near the solution, a small probability residual $|F_X(x)-p|$ need not give a small location error; the interval width is the meaningful error.
+
+\section{Newton's method}
+\label{sec:2-newton}
+
+\begin{theorem}[Local quadratic convergence]\label{thm:2-newton}
+Let $F\in C^2$ on an interval $I$ containing a root $r$, with $|F'|\ge m>0$ and $|F''|\le M$ on $I$. For $x\in I$ the Newton iterate $x^+=x-F(x)/F'(x)$ satisfies
+\[
+|x^+-r|\le\frac M{2m}|x-r|^2 .
+\]
+Consequently, if $[r-\rho,r+\rho]\subseteq I$ with $\rho<2m/M$, the iteration started in this interval stays there and converges quadratically.
+\end{theorem}
+
+\begin{proof}
+Taylor's theorem at $x$ gives $0=F(r)=F(x)+F'(x)(r-x)+\frac12F''(\xi)(r-x)^2$. Dividing by $F'(x)$ and rearranging, $x^+-r=x-r-\frac{F(x)}{F'(x)}=\frac{F''(\xi)}{2F'(x)}(x-r)^2$. If $|x-r|\le\rho$ then $|x^+-r|\le\frac{M\rho}{2m}|x-r|<|x-r|$, so the interval is invariant.
+\end{proof}
+
+For $F(x)=x^2-a$, $a>0$, the update is $x^+=\frac12(x+a/x)$, and its exact error is $x^+-\sqrt a=\frac{(x-\sqrt a)^2}{2x}$: the number of correct digits roughly doubles per step once close. A multiple root changes the rate: for $F(x)=(x-r)^q$, $q>1$, the error is multiplied by $1-1/q$ at each step (Exercise~\ref{ex:2-3}). Far from the root Newton can diverge or cycle; a \emph{safeguarded} method keeps a bracket, accepts the Newton proposal only if it falls inside, and bisects otherwise. An error estimate based on the residual uses $|x-r|\le|F(x)|/m$, again requiring a lower bound on the derivative between $x$ and $r$.
+
+\begin{theorem}[Newton in several variables]\label{thm:2-newtonvec}
+Let $F:\R^d\to\R^d$ be $C^1$ near a root $r$ with $\norm{DF(x)-DF(y)}\le L\norm{x-y}$ and $\norm{DF(x)^{-1}}\le\beta$ on a ball $B$ around $r$. The Newton step solves $DF(x)s=-F(x)$ and sets $x^+=x+s$. For $x\in B$,
+\[
+\norm{x^+-r}\le\frac{\beta L}2\norm{x-r}^2 .
+\]
+\end{theorem}
+
+\begin{proof}
+$F(x)=F(x)-F(r)=\int_0^1DF(r+t(x-r))(x-r)\dd t$, so $DF(x)(x^+-r)=DF(x)(x-r)-F(x)=\int_0^1[DF(x)-DF(r+t(x-r))](x-r)\dd t$, whose norm is at most $\int_0^1L(1-t)\dd t\,\norm{x-r}^2=\frac L2\norm{x-r}^2$. Apply $DF(x)^{-1}$.
+\end{proof}
+
+If the equation is \emph{strongly monotone}, $\ip{F(x)-F(y)}{x-y}\ge m\norm{x-y}^2$, then setting $y=r$ and using Cauchy--Schwarz gives the residual bound $\norm{x-r}\le\norm{F(x)}/m$, valid globally. The implicit Euler equation for a gradient field of a convex potential is of this type (Chapter~\ref{ch:5}).
+
+\section{Fixed-point iteration}
+\label{sec:2-fixedpoint}
+
+Many equations are naturally written as $x=G(x)$. If $G$ is a contraction, $\norm{G(x)-G(y)}\le q\norm{x-y}$ with $q<1$, on a closed set it maps into itself, Banach's theorem (PRE-03, Theorem~1.3) gives a unique fixed point $x_*$ and linear convergence of $x_{k+1}=G(x_k)$.
+
+\begin{proposition}[A posteriori stopping rule]\label{prop:2-aposteriori}
+For a $q$-contraction, $\norm{x_k-x_*}\le\frac q{1-q}\norm{x_k-x_{k-1}}$ and $\norm{x_k-x_*}\le\frac{q^k}{1-q}\norm{x_1-x_0}$.
+\end{proposition}
+
+\begin{proof}
+$\norm{x_k-x_*}\le\norm{x_{k+1}-x_k}+\norm{x_{k+1}-x_*}\le q\norm{x_k-x_{k-1}}+q\norm{x_k-x_*}$; rearrange. The second bound follows from $\norm{x_k-x_{k-1}}\le q^{k-1}\norm{x_1-x_0}$.
+\end{proof}
+
+A small step $\norm{x_k-x_{k-1}}$ is evidence of convergence only together with a contraction constant: if $q$ is close to one, the error can be much larger than the last step. For the implicit Euler step $z=x_n+hf(z)$ with $f$ $L$-Lipschitz, the map $G(z)=x_n+hf(z)$ is a contraction if $hL<1$; for stiff problems, where $L$ is large, fixed-point iteration forces tiny steps and Newton's method is used instead.
+
+\section{Linear solves inside a computation}
+\label{sec:2-linear}
+
+Newton steps and implicit time steps require linear solves with matrices such as $I-hDf$. Direct solvers factorize once (Cholesky for symmetric positive definite matrices at about $d^3/3$ operations, LU with partial pivoting at about $2d^3/3$) and reuse the factor; iterative solvers such as conjugate gradients (PRE-05, Theorem~7.5) need only matrix--vector products, and their error decreases at a rate governed by $\sqrt{\kappa}$. In either case the computed solution has a residual, and its error is controlled by Theorem~\ref{thm:1-residual}.
+
+How accurately should these inner problems be solved? The answer comes from the global error analysis of Chapter~\ref{ch:4}.
+
+\begin{proposition}[Inexact inner solves]\label{prop:2-inexact}
+Let a one-step method with map $\Psi_h$ satisfy $\norm{\Psi_h(x)-\Psi_h(y)}\le(1+Lh)\norm{x-y}$ and have global error $Ch^p$ on $[0,T]$. If each step is computed with an additional error at most $\eta$, then the global error is at most $Ch^p+\eta\frac{e^{LT}-1}{Lh}$. In particular inner errors $\eta=O(h^{p+1})$ preserve the global order $p$.
+\end{proposition}
+
+\begin{proof}
+Let $x_n$ be the exact-arithmetic numerical solution and $\tilde x_n$ the inexact one, with $\tilde x_{n+1}=\Psi_h(\tilde x_n)+\eta_n$, $\norm{\eta_n}\le\eta$. Then $\norm{\tilde x_{n+1}-x_{n+1}}\le(1+Lh)\norm{\tilde x_n-x_n}+\eta$, and summing the geometric series gives $\norm{\tilde x_n-x_n}\le\eta\frac{(1+Lh)^n-1}{Lh}\le\eta\frac{e^{LT}-1}{Lh}$. Add the discretization error.
+\end{proof}
+
+Solving every large linear system to machine precision may therefore add cost without changing the accuracy \citep{golub2013,hairer1993}. Conversely, a tolerance that is fixed in absolute terms and not tied to $h$ produces an error floor that grid refinement cannot remove.
+
+\subsection*{Lab: safeguarded Newton for a quantile}
+\begin{lstlisting}
+from math import erf, exp, pi, sqrt
+
+def Phi(x):
+    return 0.5 * (1 + erf(x / sqrt(2)))
+
+def phi(x):
+    return exp(-x * x / 2) / sqrt(2 * pi)
+
+def quantile(p, lo=-40.0, hi=40.0, tol=1e-15, maxit=200):
+    """Safeguarded Newton: keep a bracket, bisect when Newton leaves it."""
+    x, errs = 0.0, []
+    for _ in range(maxit):
+        f = Phi(x) - p
+        if f == 0.0:
+            break
+        if f > 0:
+            hi = x
+        else:
+            lo = x
+        step = f / phi(x) if phi(x) > 0 else float("inf")
+        x_new = x - step
+        if not (lo <= x_new <= hi):          # Newton left the bracket: bisect
+            x_new = 0.5 * (lo + hi)
+        errs.append(abs(x_new - x))
+        x = x_new
+        if errs[-1] < tol:
+            break
+    return x, errs
+
+x, errs = quantile(0.975)
+assert abs(x - 1.959963984540054) < 1e-13
+assert abs(Phi(x) - 0.975) < 1e-15
+# quadratic convergence: successive step sizes square (up to a constant)
+ratios = [errs[k + 1] / errs[k] ** 2 for k in range(len(errs) - 1) if errs[k] > 1e-7]
+assert max(ratios[1:]) < 2.0
+\end{lstlisting}
+
+\begin{bridge}{implicit samplers and inverse problems}
+Implicit and semi-implicit integrators for stiff reverse-time dynamics, proximal steps in Wasserstein gradient flows, and fixed-point formulations of guidance all contain inner solvers. Their tolerances should be tied to the outer step size (Proposition~\ref{prop:2-inexact}), and the derivatives of their outputs are computed by implicit differentiation rather than by differentiating the iterations (Chapter~\ref{ch:6}).
+\end{bridge}
+
+\begin{caution}
+A small residual or a small last step is not a small error. The conversion needs a derivative lower bound, a monotonicity constant or a contraction constant; when these are unknown or close to degenerate, report the bracket or the residual, not a claimed error.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item Bisection halves a bracketing interval: robust, derivative-free, linear rate.
+\item Newton converges quadratically near a simple root, linearly at multiple roots; safeguard it with a bracket.
+\item Contractions give linear convergence with a computable a posteriori bound $\frac q{1-q}\norm{x_k-x_{k-1}}$.
+\item Residual-to-error conversion requires derivative, monotonicity or conditioning constants.
+\item Inner solves need accuracy $O(h^{p+1})$ to preserve a global order $p$.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Chapter~11]{golub2013} and \citet[Chapter~25]{higham2002} discuss iterative refinement and the stability of solvers; \citet[Section~II.7]{hairer1993} and \citet[Section~IV.8]{hairer1996} discuss the solution of the nonlinear equations in implicit Runge--Kutta methods.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:2-1}
+\lvl{A} Verify the exact error formula $x^+-\sqrt a=(x-\sqrt a)^2/(2x)$ for Newton's square root. Starting from $x_0=a=2$, how many iterations give $10^{-15}$ accuracy?\sol{2-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:2-2}
+\lvl{A} How many bisection steps on $[-40,40]$ guarantee an error below $10^{-12}$ for a normal quantile? Compare with the Newton iterations of the lab.\sol{2-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:2-3}
+\lvl{B} For $F(x)=(x-r)^qg(x)$ with $g(r)\ne0$ and $q\ge2$ an integer, show that Newton's method converges linearly with ratio $1-1/q$, and that the modified iteration $x^+=x-qF(x)/F'(x)$ converges quadratically.\sol{2-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:2-4}
+\lvl{B} For the implicit Euler step $z=x+hf(z)$ with $f$ $L$-Lipschitz, show that fixed-point iteration converges for $hL<1$, and that Newton's method converges quadratically for any $h$ if started close enough and $I-hDf(z)$ is invertible at the solution. Which method is preferable for $\dot x=-1000x$ with $h=0.01$?\sol{2-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:2-5}
+\lvl{B} The iteration $x_{k+1}=\cos x_k$ converges to the root of $x=\cos x$. Find a contraction constant on $[0.5,1]$, and use Proposition~\ref{prop:2-aposteriori} to bound the error after the step $x_{k-1}=0.7390851$, $x_k=0.7390851332$.\sol{2-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:2-6}
+\lvl{C} \emph{Newton--Schulz iteration.} For invertible $A$, Newton's method applied to $F(X)=X^{-1}-A$ gives $X_{k+1}=X_k(2I-AX_k)$. Show that the residual $E_k=I-AX_k$ satisfies $E_{k+1}=E_k^2$, so the iteration converges quadratically whenever $\norm{E_0}<1$, and that $X_0=A^\top/(\norm A_1\norm A_\infty)$ satisfies this condition. Why is this iteration attractive on accelerators?\sol{2-6}
+\end{exercise}
+
+\chapter{Interpolation, quadrature, and finite differences}
+\label{ch:3}
+
+Most numerical methods replace a function by a polynomial that matches it at a few points, and then do exactly with the polynomial what cannot be done with the function: evaluate between nodes, integrate, differentiate. The error of the method is the error of this local polynomial model. This chapter derives the interpolation error formula, the error of the trapezoid, Simpson and Gaussian quadrature rules (including Gauss--Hermite rules for Gaussian expectations), and the error of finite-difference derivatives, where truncation error and rounding error pull the step size in opposite directions.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item construct Lagrange interpolants, prove their error formula, and explain the role of the Lebesgue constant and of node placement;
+\item derive local and composite errors of the trapezoid and Simpson rules, and use Richardson extrapolation;
+\item explain why Gaussian quadrature is exact to degree $2m-1$ and use Gauss--Hermite rules for Gaussian expectations;
+\item derive truncation errors of finite differences and choose the step size that balances rounding error;
+\item design gradient checks that are informative.
+\end{itemize}
+\end{objectives}
+
+\section{Polynomial interpolation}
+\label{sec:3-interp}
+
+Given distinct nodes $x_0,\dots,x_m$, the Lagrange basis $\ell_j(x)=\prod_{i\ne j}\frac{x-x_i}{x_j-x_i}$ satisfies $\ell_j(x_i)=\delta_{ij}$, so $P(x)=\sum_jf(x_j)\ell_j(x)$ interpolates the data. It is the unique interpolant of degree at most $m$: the difference of two such polynomials has $m+1$ distinct roots and degree at most $m$, hence vanishes.
+
+\begin{theorem}[Interpolation error]\label{thm:3-interp}
+If $f\in C^{m+1}$ on an interval $I$ containing the nodes and $x$, then
+\[
+f(x)-P(x)=\frac{f^{(m+1)}(\xi_x)}{(m+1)!}\prod_{i=0}^m(x-x_i)\qquad\text{for some }\xi_x\in I .
+\]
+\end{theorem}
+
+\begin{proof}
+At a node both sides vanish. For $x$ distinct from the nodes, let $\omega(t)=\prod_i(t-x_i)$ and choose $c$ so that $g(t)=f(t)-P(t)-c\,\omega(t)$ vanishes at $t=x$. Then $g$ has $m+2$ distinct zeros in $I$; by Rolle's theorem applied $m+1$ times, $g^{(m+1)}$ has a zero $\xi_x$. Since $P^{(m+1)}=0$ and $\omega^{(m+1)}=(m+1)!$, $c=f^{(m+1)}(\xi_x)/(m+1)!$.
+\end{proof}
+
+High degree on a poorly chosen grid need not approximate well. Perturbations $\eps_j$ of the data change the interpolant by $\sum_j\eps_j\ell_j(x)$, so data errors are amplified by at most the \emph{Lebesgue constant} $\Lambda_m=\sup_x\sum_j|\ell_j(x)|$. For equispaced nodes $\Lambda_m$ grows exponentially in $m$, and the interpolants of the smooth function $1/(1+25x^2)$ on $[-1,1]$ diverge near the endpoints (Runge's phenomenon); for Chebyshev nodes $\cos(\frac{(2j+1)\pi}{2m+2})$, $\Lambda_m$ grows only like $\frac2\pi\log m$ \citep{trefethen2019}. Piecewise low-degree interpolation on a fine grid is often easier to control, and it is what one-step ODE methods do implicitly.
+
+\section{Quadrature}
+\label{sec:3-quadrature}
+
+Integrating the interpolant gives a quadrature rule. Integrating the linear interpolant on $[a,a+h]$ gives the \emph{trapezoid rule} $\frac h2(f(a)+f(a+h))$.
+
+\begin{proposition}[Trapezoid rule]\label{prop:3-trap}
+For $f\in C^2$, the local error of the trapezoid rule on $[a,a+h]$ is at most $\norm{f''}_\infty h^3/12$. On a uniform grid of $[a,b]$ with step $h$, the composite rule $T_h$ has error at most $(b-a)\norm{f''}_\infty h^2/12$.
+\end{proposition}
+
+\begin{proof}
+By Theorem~\ref{thm:3-interp} with two nodes, $f(x)-P(x)=\frac12f''(\xi_x)(x-a)(x-a-h)$, and $\int_a^{a+h}|(x-a)(x-a-h)|\dd x=h^3/6$. Summing $(b-a)/h$ local errors gives the composite bound.
+\end{proof}
+
+Integrating the quadratic interpolant at $a,a+h,a+2h$ gives Simpson's rule $\frac h3(f(a)+4f(a+h)+f(a+2h))$, with local error $-\frac{h^5}{90}f^{(4)}(\xi)$ and composite error $O(h^4)$; it is exact for cubics by symmetry, one degree more than its construction suggests. For smooth $f$ the composite trapezoid error has an asymptotic expansion in even powers, $T_h-\int f=c_2h^2+c_4h^4+\dots$ with $c_2=\frac1{12}(f'(b)-f'(a))$ (the Euler--Maclaurin formula), so the Richardson combination $\frac{4T_{h/2}-T_h}3$ cancels the $h^2$ term; this recovers Simpson's rule. For periodic smooth integrands over a full period, all $c_{2k}$ vanish and the trapezoid rule converges faster than any power of $h$.
+
+\paragraph{Gaussian quadrature.} Choosing the nodes as well as the weights doubles the attainable degree. For a weight $w>0$ on an interval, let $p_m$ be the degree-$m$ orthogonal polynomial with respect to $w$.
+
+\begin{theorem}[Gaussian quadrature]\label{thm:3-gauss}
+Let $x_1,\dots,x_m$ be the zeros of $p_m$ (real, simple, inside the interval) and $w_j=\int\ell_jw$. Then $\sum_jw_jg(x_j)=\int gw$ for every polynomial $g$ of degree at most $2m-1$, and all weights are positive. For $f\in C^{2m}$ the error is $\frac{f^{(2m)}(\xi)}{(2m)!}\int\pi_m^2w$, with $\pi_m$ the monic multiple of $p_m$.
+\end{theorem}
+
+\begin{proof}
+Divide $g$ by $p_m$: $g=qp_m+s$ with $\deg q,\deg s\le m-1$. Then $\int gw=\int sw$ by orthogonality of $p_m$ to $q$, and $\sum_jw_jg(x_j)=\sum_jw_js(x_j)=\int sw$ because the rule integrates the degree-$(m-1)$ interpolant of $s$, which is $s$ itself. Positivity follows by applying exactness to $\ell_j^2$, of degree $2m-2$: $w_j=\sum_iw_i\ell_j(x_i)^2=\int\ell_j^2w>0$. For the error formula see \citet[Chapter~19]{trefethen2019}.
+\end{proof}
+
+For the standard Gaussian weight $\varphi$, the orthogonal polynomials are the Hermite polynomials $He_m$ of PRE-06, Proposition~4.10, with $\int He_m^2\varphi=m!$. The \emph{Gauss--Hermite} rule computes $\E f(Z)$, $Z\sim\Gauss(0,1)$, exactly for polynomials of degree $2m-1$, with error $\frac{m!}{(2m)!}f^{(2m)}(\xi)$; for $\E f(\mu+\sigma Z)$ map the nodes affinely. A five-point rule computes $\E\cos Z=e^{-1/2}$ with relative error about $4\times10^{-5}$, and ten points reach about $10^{-12}$, an accuracy for which Monte Carlo would need of the order of $10^{23}$ samples. In $d$ dimensions tensor rules need $m^d$ points, which is why Monte Carlo remains the method of choice for high-dimensional Gaussian expectations.
+
+For a probability-flow likelihood computation, the time integral of the divergence incurs quadrature error in addition to trajectory error. The two vanish at different orders if the divergence is integrated by a lower-order rule than the state.
+
+\section{Finite differences and rounding}
+\label{sec:3-fd}
+
+Subtracting the Taylor expansions at $x\pm h$ gives the central difference and its truncation error:
+\[
+\frac{f(x+h)-f(x-h)}{2h}=f'(x)+\frac{h^2}6f'''(\xi),\]\[\frac{f(x+h)-2f(x)+f(x-h)}{h^2}=f''(x)+\frac{h^2}{12}f^{(4)}(\xi'),
+\]
+the second by adding the expansions to fourth order. The forward difference $(f(x+h)-f(x))/h$ has error $\frac h2f''(\xi)$, one order lower.
+
+\begin{proposition}[Truncation--rounding trade-off]\label{prop:3-tradeoff}
+Suppose computed values satisfy $|\hat f(y)-f(y)|\le uM$ near $x$ and $|f'''|\le M_3$. Then the computed central difference satisfies
+\[
+\Bigl|\frac{\hat f(x+h)-\hat f(x-h)}{2h}-f'(x)\Bigr|\le\frac{M_3h^2}6+\frac{uM}h,
+\]
+which is minimized at $h_*=(3uM/M_3)^{1/3}$ with minimal value of order $(uM)^{2/3}M_3^{1/3}$. For the second difference the rounding term is $4uM/h^2$ and the balanced step is of order $u^{1/4}$.
+\end{proposition}
+
+\begin{proof}
+Split the error into the truncation error above and the rounding error $\frac{|e(x+h)-e(x-h)|}{2h}\le\frac{2uM}{2h}$, where $e=\hat f-f$. Minimize $ah^2+b/h$ at $h=(b/(2a))^{1/3}$.
+\end{proof}
+
+In double precision with function values of order one, the best central-difference step is about $10^{-5}$ and the best attainable accuracy about $10^{-11}$; decreasing $h$ further makes the estimate worse. A gradient check at a single extremely small perturbation can consequently be less informative than a modest logarithmic sweep of perturbation sizes, which should show the error decreasing like $h^2$ and then increasing like $u/h$ (the ``V'' shape in a log--log plot). The complex-step derivative $\mathrm{Im}\,f(x+ih)/h=f'(x)+O(h^2)$ avoids subtraction altogether for real-analytic $f$ implemented with complex arithmetic, and can use $h=10^{-20}$.
+
+\subsection*{Lab: orders and the V-shaped gradient check}
+\begin{lstlisting}
+import numpy as np
+from numpy.polynomial.hermite_e import hermegauss
+
+# composite trapezoid: observed order 2 on a non-periodic integrand
+def trap(f, a, b, n):
+    x = np.linspace(a, b, n + 1)
+    y = f(x)
+    return (b - a) / n * (y.sum() - 0.5 * (y[0] + y[-1]))
+
+exact = np.e - 1
+errs = [abs(trap(np.exp, 0.0, 1.0, n) - exact) for n in (16, 32, 64)]
+orders = [np.log2(errs[k] / errs[k + 1]) for k in range(2)]
+assert all(abs(p - 2) < 0.02 for p in orders)
+rich = (4 * trap(np.exp, 0, 1, 64) - trap(np.exp, 0, 1, 32)) / 3
+assert abs(rich - exact) < 1e-8          # Richardson removes the h^2 term
+
+# Gauss-Hermite (probabilists'): E cos Z = exp(-1/2)
+for m, tol in ((5, 1e-4), (10, 1e-11)):
+    x, w = hermegauss(m)
+    approx = (w * np.cos(x)).sum() / np.sqrt(2 * np.pi)
+    assert abs(approx - np.exp(-0.5)) < tol
+
+# central differences: the error first falls like h^2, then rises like u/h
+f, df, x0 = np.sin, np.cos, 1.0
+hs = 10.0 ** -np.arange(1, 13)
+err = np.array([abs((f(x0 + h) - f(x0 - h)) / (2 * h) - df(x0)) for h in hs])
+best = hs[np.argmin(err)]
+assert 1e-7 <= best <= 1e-4               # near (3u)^(1/3) ~ 7e-6
+assert err[-1] > 100 * err.min()          # tiny steps are worse
+\end{lstlisting}
+
+\begin{bridge}{quadrature in time and in expectation}
+Samplers for diffusion and flow models integrate in time (Chapter~\ref{ch:4}) and in expectation over noise; the time grid of a sampler is itself a quadrature rule, and nonuniform schedules concentrate nodes where the integrand varies fastest. Gauss--Hermite rules provide exact references for Gaussian expectations in low-dimensional tests, and finite differences are the independent check for automatic differentiation (Chapter~\ref{ch:6}).
+\end{bridge}
+
+\begin{caution}
+Smaller finite-difference steps are not more accurate beyond $h_*$; and high polynomial degree on equispaced nodes is not more accurate either. In both cases the amplification of small errors (rounding, or data noise through the Lebesgue constant) eventually dominates.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item Interpolation error $=\frac{f^{(m+1)}(\xi)}{(m+1)!}\prod(x-x_i)$; data errors are amplified by the Lebesgue constant; prefer Chebyshev nodes or piecewise low degree.
+\item Trapezoid: $O(h^2)$ composite error with an even expansion; Simpson $O(h^4)$; Gauss rules exact to degree $2m-1$ with positive weights.
+\item Gauss--Hermite rules compute low-dimensional Gaussian expectations to near machine precision.
+\item Central differences have $O(h^2)$ truncation error and $O(u/h)$ rounding error; the best step is of order $u^{1/3}$.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet{trefethen2019} treats polynomial interpolation, Chebyshev points and Gaussian quadrature with a modern computational perspective; \citet[Section~II.1]{hairer1993} relates quadrature to Runge--Kutta methods; \citet[Chapter~1]{higham2002} discusses rounding in finite differences.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:3-1}
+\lvl{A} Bound the error of the quadratic interpolant of $e^x$ at the nodes $0,\frac12,1$ on $[0,1]$, and compare with the actual error at $x=\frac14$.\sol{3-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:3-2}
+\lvl{A} Use the leading Euler--Maclaurin term to predict the composite trapezoid error for $\int_0^1e^x\dd x$ with $h=0.1$, and compare with the bound of Proposition~\ref{prop:3-trap}.\sol{3-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:3-3}
+\lvl{A} Find the two-point Gauss--Hermite rule for $\E f(Z)$, $Z\sim\Gauss(0,1)$, check that it is exact for cubics, and compute its error for $f(z)=z^4$. Compare with the error formula of Theorem~\ref{thm:3-gauss}.\sol{3-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:3-4}
+\lvl{B} Show that the trapezoid rule on $[-h,h]$ has error $h(f(-h)+f(h))-\int_{-h}^hf=\frac{2h^3}3f''(0)+O(h^5)$ for smooth $f$, and deduce that the combination of trapezoid rules with steps $h$ and $h/2$ given in the text is Simpson's rule.\sol{3-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:3-5}
+\lvl{B} For the forward difference $(f(x+h)-f(x))/h$ with rounding as in Proposition~\ref{prop:3-tradeoff}, find the optimal step and the attainable accuracy in double precision. Why are central differences preferable for gradient checks?\sol{3-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:3-6}
+\lvl{C} Let $\mu,\sigma$ be given and $f$ smooth. Use the $m$-point Gauss--Hermite rule to approximate $\E f(\mu+\sigma Z)$ and show that its error is $\sigma^{2m}\frac{m!}{(2m)!}f^{(2m)}(\xi)$. For $f(x)=e^{x}$, compare this error with the root-mean-square error of a Monte Carlo average of $N$ samples, and find the $N$ matching $m=5$ at $\mu=0$, $\sigma=1$.\sol{3-6}
+\end{exercise}
+
+\chapter{One-step methods for ordinary differential equations}
+\label{ch:4}
+
+A deterministic sampler for a flow or a probability-flow ODE is a one-step method applied to $\dot x=f(t,x)$. Its accuracy has two ingredients: the \emph{local defect}, how well one step reproduces the exact flow from an exact starting point, and \emph{stability}, how errors committed at earlier steps propagate. Taylor expansion gives order conditions for the first; a discrete Gr\"onwall argument converts local defects into a global error bound. This chapter develops explicit Runge--Kutta methods, derives their order conditions, proves global convergence, explains adaptive step-size control, and introduces exponential integrators, which treat a linear part of the field exactly and underlie several fast diffusion samplers.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item write explicit Runge--Kutta methods in Butcher form and implement Euler, midpoint, Heun and classical RK4;
+\item derive order conditions by Taylor expansion and verify them for a given tableau;
+\item prove global convergence of order $p$ from local defects $O(h^{p+1})$ and a stability bound;
+\item estimate local errors by step doubling or embedded pairs and implement a step-size controller;
+\item derive the exponential Euler method for semilinear equations and explain its advantage.
+\end{itemize}
+\end{objectives}
+
+\section{Explicit Runge--Kutta methods}
+\label{sec:4-rk}
+
+For $\dot x=f(t,x)$ on a grid $t_n=nh$, \emph{explicit Euler} is $x_{n+1}=x_n+hf(t_n,x_n)$. \emph{Explicit midpoint} evaluates at a predicted midpoint:
+\[
+k_1=f(t_n,x_n),\quad k_2=f(t_n+\tfrac h2,x_n+\tfrac h2k_1),\qquad x_{n+1}=x_n+hk_2 .
+\]
+The classical four-stage Runge--Kutta method (RK4) uses
+\begin{align*}
+k_1&=f(t_n,x_n),&k_2&=f(t_n+h/2,x_n+hk_1/2),\\
+k_3&=f(t_n+h/2,x_n+hk_2/2),&k_4&=f(t_n+h,x_n+hk_3),\\
+x_{n+1}&=x_n+\tfrac h6(k_1+2k_2+2k_3+k_4).
+\end{align*}
+In general an $s$-stage explicit method is given by a \emph{Butcher tableau} $(A,b,c)$ with strictly lower triangular $A$: $k_i=f(t_n+c_ih,x_n+h\sum_{j<i}a_{ij}k_j)$ and $x_{n+1}=x_n+h\sum_ib_ik_i$, usually with $c_i=\sum_ja_{ij}$.
+
+\begin{definition}[Local defect and order]\label{def:4-defect}
+A one-step method $x_{n+1}=\Psi_h(t_n,x_n)$ has \emph{local defect} $O(h^{p+1})$ if, for the exact solution, $\norm{\Psi_h(t,x(t))-x(t+h)}\le Ch^{p+1}$; it is then said to have \emph{order} $p$.
+\end{definition}
+
+Some texts call the defect divided by $h$ the local truncation error; here \emph{local defect} means the unscaled difference.
+
+\section{Order conditions}
+\label{sec:4-order}
+
+Consider an autonomous equation $\dot x=f(x)$ with $f$ smooth (a nonautonomous field is made autonomous by adjoining $\dot t=1$). Differentiating along the solution, $\ddot x=Df\,f$ and $\dddot x=D^2f(f,f)+Df\,Df\,f$, so
+\[
+x(t+h)=x+hf+\tfrac{h^2}2Df\,f+\tfrac{h^3}6\bigl(D^2f(f,f)+Df\,Df\,f\bigr)+O(h^4),
+\]
+with everything evaluated at $x=x(t)$. Euler matches the first two terms, so its local defect is $O(h^2)$ when $\ddot x$ is bounded.
+
+\begin{proposition}[Two-stage methods]\label{prop:4-twostage}
+The method $k_1=f(x)$, $k_2=f(x+ahk_1)$, $x^+=x+h(b_1k_1+b_2k_2)$ has order two if and only if
+\[
+b_1+b_2=1,\qquad ab_2=\tfrac12 .
+\]
+No choice of the parameters gives order three for all $f$.
+\end{proposition}
+
+\begin{proof}
+Taylor expansion gives $k_2=f+ahDf\,f+\frac{a^2h^2}2D^2f(f,f)+O(h^3)$, so $x^+=x+h(b_1+b_2)f+h^2ab_2Df\,f+\frac{h^3}2a^2b_2D^2f(f,f)+O(h^4)$. Matching the $h$ and $h^2$ terms gives the conditions. At order $h^3$ the exact expansion contains $\frac16Df\,Df\,f$, which never appears in $x^+$; for $f(x)=x$ the method gives $1+h+\frac{h^2}2$ times $x$, missing the $\frac{h^3}6$ term.
+\end{proof}
+
+Midpoint takes $a=\frac12$, $b=(0,1)$; the explicit trapezoid (Heun's) method takes $a=1$, $b=(\frac12,\frac12)$. Both are globally second order on a fixed horizon under the corresponding regularity and stability bounds, but their leading error constants on nonlinear fields can differ. For $\dot x=x^2$, $x(0)=1$, the exact one-step value is $(1-h)^{-1}=1+h+h^2+h^3+\dots$ before blow-up; midpoint gives $1+h+h^2+\frac{h^3}4$ and explicit trapezoid $1+h+h^2+\frac{h^3}2$. Their cubic coefficients differ from the exact coefficient one, and from each other. Agreement on the scalar linear test equation alone would not distinguish these nonlinear truncation errors \citep{hairer1993}.
+
+For higher orders the number of conditions grows quickly; they are indexed by rooted trees (Butcher's theory). For RK4, with $c=(0,\frac12,\frac12,1)^\top$, $b=\frac16(1,2,2,1)^\top$ and $A$ strictly lower triangular with first subdiagonal $(\frac12,\frac12,1)$, the eight conditions for order four are
+\begin{align*}
+b^\top\mathbf1&=1,&b^\top c&=\tfrac12,&b^\top c^2&=\tfrac13,&b^\top Ac&=\tfrac16,\\
+b^\top c^3&=\tfrac14,&b^\top\diag(c)Ac&=\tfrac18,&b^\top Ac^2&=\tfrac1{12},&b^\top A^2c&=\tfrac1{24},
+\end{align*}
+where $c^k$ is entrywise; they are obtained by matching the Taylor terms for an autonomous field after augmenting the state by time \citep[Section~II.2]{hairer1993}, and RK4 has local defect $O(h^5)$ for sufficiently smooth fields.
+
+\section{Global convergence}
+\label{sec:4-convergence}
+
+\begin{theorem}[Accumulation of local defects]\label{thm:4-global}
+Suppose exact-input defects are bounded by $Ch^{p+1}$ and, on a region containing the exact and numerical states, the one-step map satisfies
+\[
+\norm{\Psi_h(t,x)-\Psi_h(t,y)}\le(1+Lh)\norm{x-y}.
+\]
+For exact initial data and $nh\le T$, the global error satisfies $\norm{x_n-x(t_n)}\le Ch^p\frac{e^{LT}-1}L$ for $L>0$, and $\le CTh^p$ for $L=0$.
+\end{theorem}
+
+\begin{proof}
+Write $e_n=\norm{x_n-x(t_n)}$ and insert $\Psi_h(t_n,x(t_n))$:
+\[
+e_{n+1}\le\norm{\Psi_h(t_n,x_n)-\Psi_h(t_n,x(t_n))}+\norm{\Psi_h(t_n,x(t_n))-x(t_{n+1})}\le(1+Lh)e_n+Ch^{p+1}.
+\]
+With $e_0=0$, iterating gives $e_n\le Ch^{p+1}\sum_{k<n}(1+Lh)^k=Ch^p\frac{(1+Lh)^n-1}L$, and $(1+Lh)^n\le e^{LT}$.
+\end{proof}
+
+Each local defect is propagated to the final time by the stable map, and the sum of $O(1/h)$ defects of size $h^{p+1}$ is of size $h^p$. For Euler the map bound follows directly from Lipschitz continuity of $f$ (PRE-06, Theorem~2.15). For an explicit Runge--Kutta method with a Lipschitz field and steps in a bounded range, stage-by-stage Lipschitz bounds give the same form with a larger constant, e.g.\ $1+hL+\frac12h^2L^2\le1+L'h$ for midpoint (Exercise~\ref{ex:4-4}). When the Lipschitz constant $L$ is large compared with $1/T$, the factor $e^{LT}$ makes the bound useless although the actual error may be small; this is the stiff case of Chapter~\ref{ch:5}.
+
+\section{Adaptive step-size control}
+\label{sec:4-adaptive}
+
+For a method of order $p$ with a smooth local error expansion, one full step from an exact state has error $C(t,x)h^{p+1}+O(h^{p+2})$, and two half steps have leading error $2\cdot C(t,x)(h/2)^{p+1}=2^{-p}C(t,x)h^{p+1}$. Their difference $\delta$ estimates the error of the more accurate result as $\delta/(2^p-1)$. A controller then proposes
+\[
+h_{\mathrm{new}}=s\,h\Bigl(\frac{\mathrm{tol}}e\Bigr)^{1/(p+1)}
+\]
+for a measured positive local error $e$ and a safety factor $s<1$, because the local error scales like $h^{p+1}$. Embedded pairs, such as the Dormand--Prince 5(4) pair used by most general-purpose solvers, obtain the error estimate from two methods of different orders sharing their stages, at no extra cost. Actual implementations cap the growth of $h$, use componentwise mixed absolute and relative tolerances, and retry a rejected step. The justification uses a smooth local error expansion. Local acceptance does not provide a direct global or distributional guarantee, and a nearly exact local answer can give a zero estimate that must be handled separately \citep[Section~II.4]{hairer1993}.
+
+\section{Exponential integrators}
+\label{sec:4-exponential}
+
+Many fields in generative modelling are \emph{semilinear}: $\dot x=\lambda(t)x+N(t,x)$, with an explicitly known linear part. The probability-flow ODE of the variance-preserving SDE has $\lambda(t)=-\frac12\beta(t)$ and a nonlinear part proportional to the score. Variation of constants gives, with $\Lambda(t)=\int_{t_n}^t\lambda$,
+\[
+x(t_{n+1})=e^{\Lambda(t_{n+1})}x(t_n)+\int_{t_n}^{t_{n+1}}e^{\Lambda(t_{n+1})-\Lambda(s)}N(s,x(s))\dd s .
+\]
+Freezing $N$ at the left endpoint gives the \emph{exponential Euler} method; for constant $\lambda$,
+\[
+x_{n+1}=e^{h\lambda}x_n+h\varphi_1(h\lambda)N(t_n,x_n),\qquad\varphi_1(z)=\frac{e^z-1}z .
+\]
+It is exact when $N$ is constant, so it has no step-size restriction coming from the linear part, and its error depends only on the variation of $N$. Higher-order versions approximate $N$ by polynomials in time inside the integral. Fast diffusion samplers such as DDIM and DPM-Solver are exponential integrators of this kind written in suitable time and noise variables \citep{lu2022dpm}.
+
+\subsection*{Lab: order conditions in practice}
+\begin{lstlisting}
+import numpy as np
+
+def midpoint_step(f, x, h):
+    return x + h * f(x + 0.5 * h * f(x))
+
+def heun_step(f, x, h):
+    k1 = f(x)
+    return x + 0.5 * h * (k1 + f(x + h * k1))
+
+def rk4_step(f, x, h):
+    k1 = f(x); k2 = f(x + h * k1 / 2); k3 = f(x + h * k2 / 2); k4 = f(x + h * k3)
+    return x + h * (k1 + 2 * k2 + 2 * k3 + k4) / 6
+
+f = lambda x: x * x                      # exact one-step value 1/(1-h)
+for h in (0.1, 0.05):
+    exact = 1 / (1 - h)
+    assert abs(midpoint_step(f, 1.0, h) - (1 + h + h**2 + h**3 / 4)) < 1e-15
+    assert abs(heun_step(f, 1.0, h) - (1 + h + h**2 + h**3 / 2)) < 1e-15
+# local defects scale like h^(p+1)
+for step, p in ((midpoint_step, 2), (rk4_step, 4)):
+    d = [abs(step(f, 1.0, h) - 1 / (1 - h)) for h in (0.02, 0.01)]
+    assert abs(np.log2(d[0] / d[1]) - (p + 1)) < 0.2
+
+# RK4 order conditions from its Butcher tableau
+A = np.diag([0.5, 0.5, 1.0], k=-1); b = np.array([1, 2, 2, 1]) / 6; c = A.sum(1)
+conds = [b.sum(), b @ c, b @ c**2, b @ A @ c, b @ c**3,
+         b @ (c * (A @ c)), b @ A @ c**2, b @ A @ A @ c]
+assert np.allclose(conds, [1, 1/2, 1/3, 1/6, 1/4, 1/8, 1/12, 1/24])
+
+# step doubling estimates the local error of the two half steps
+x0, h = 1.0, 0.05
+full, half = rk4_step(f, x0, h), rk4_step(f, rk4_step(f, x0, h / 2), h / 2)
+est, true = abs(full - half) / (2**4 - 1), abs(half - 1 / (1 - h))
+assert 0.5 < est / true < 2.0
+\end{lstlisting}
+
+\begin{bridge}{deterministic samplers}
+Probability-flow and flow-matching samplers integrate a learned velocity with Euler, Heun (as in the EDM sampler of \citealp{karras2022}), RK4 or adaptive Dormand--Prince, or with exponential integrators in the noise variable. The number of function evaluations is the cost measure; order conditions explain why second-order methods dominate at small budgets, and Theorem~\ref{thm:4-global} explains why a learned field must be Lipschitz with moderate constant for any of these error bounds to be meaningful.
+\end{bridge}
+
+\begin{caution}
+The order of a method is an asymptotic statement for smooth fields and small $h$. At the step sizes used in practice (a few dozen evaluations), constants, stiffness and the non-smoothness of learned fields can dominate, and a higher-order method is not automatically more accurate. Measure the observed order against a reference before relying on it.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item A method has order $p$ if its local defect from exact data is $O(h^{p+1})$; Taylor expansion gives the order conditions.
+\item Two-stage explicit methods reach order two at most; RK4 satisfies eight conditions and has order four.
+\item Local defects $O(h^{p+1})$ plus a $(1+Lh)$ stability bound give global error $O(h^p)$ with constant $(e^{LT}-1)/L$.
+\item Step doubling and embedded pairs estimate local errors; controllers scale $h$ by $(\mathrm{tol}/e)^{1/(p+1)}$.
+\item Exponential integrators treat a known linear part exactly; DDIM and DPM-Solver are of this type.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Chapter~II]{hairer1993} is the standard reference for Runge--Kutta methods, order conditions and step-size control; \citet[Chapter~5]{leveque2007} gives a gentler introduction; \citet{lu2022dpm} derives DPM-Solver as an exponential integrator for diffusion models.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:4-1}
+\lvl{A} Apply midpoint and explicit trapezoid to $x'=x^2$, $x(0)=1$, at $h=0.1$. Which is closer in this step, and does that establish a different convergence order?\sol{4-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:4-2}
+\lvl{A} For Euler applied to $\dot x=x$, $x(0)=1$, on $[0,1]$, show that $x_N=(1+h)^{1/h}$ and that $e-x_N=\frac{e}2h+O(h^2)$.\sol{4-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:4-3}
+\lvl{B} Show that the third-order method of Heun with $c=(0,\frac13,\frac23)$, $a_{21}=\frac13$, $a_{32}=\frac23$, $b=(\frac14,0,\frac34)$ satisfies the four conditions $b^\top\mathbf1=1$, $b^\top c=\frac12$, $b^\top c^2=\frac13$, $b^\top Ac=\frac16$, and verify order three on $\dot x=x$.\sol{4-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:4-4}
+\lvl{B} If $f$ is $L$-Lipschitz in $x$, show that the explicit midpoint map satisfies $\norm{\Psi_h(x)-\Psi_h(y)}\le(1+hL+\frac12h^2L^2)\norm{x-y}$, and deduce a global error bound of the form of Theorem~\ref{thm:4-global}.\sol{4-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:4-5}
+\lvl{B} Derive the step-doubling estimate $\delta/(2^p-1)$ from the local error expansion, and justify the exponent $1/(p+1)$ in the step-size controller. What exponent would be appropriate if the controller targeted the error per unit time $e/h$ instead of the error per step?\sol{4-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:4-6}
+\lvl{C} For $\dot x=\lambda x+N(x)$ with constant $\lambda<0$ and $N$ smooth and $L$-Lipschitz, show that the exponential Euler method has local defect at most $\frac12Lh^2\sup|\dot x|$, a bound that involves $\lambda$ only through the size of $\dot x$ along the exact solution, and that its error recursion has amplification $e^{h\lambda}+h|\varphi_1(h\lambda)|L\le1+hL$. Compare with explicit Euler, whose stability requires $h|\lambda|\le2$.\sol{4-6}
+\end{exercise}
+
+\chapter{Stiffness, implicit methods, and grids for evolution equations}
+\label{ch:5}
+
+The global error bound of Chapter~\ref{ch:4} contains the factor $e^{LT}$, which is enormous when the field has a large Lipschitz constant, even if the solution itself is smooth and slowly varying. Such problems are \emph{stiff}: fast modes that decay almost instantly force explicit methods to take tiny steps for stability, not for accuracy. Diffusion models are stiff near the data end, where the score of a nearly singular distribution has a huge Jacobian, and space discretizations of diffusion equations are stiff by construction. This chapter analyzes absolute stability, A- and L-stability, implicit steps and their nonlinear solves, and the stability of explicit grids for heat and transport equations.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item compute stability functions and stability regions of one-step methods, and the resulting step-size restrictions;
+\item recognize stiffness and explain why it limits explicit methods;
+\item prove A-stability of backward Euler and the trapezoid rule, and distinguish their damping of fast modes (L-stability);
+\item implement implicit steps with Newton's method and prove contractivity of backward Euler for dissipative fields;
+\item analyze explicit schemes for the heat and transport equations by the maximum principle and von Neumann analysis.
+\end{itemize}
+\end{objectives}
+
+\section{Absolute stability}
+\label{sec:5-stability}
+
+Apply a one-step method to the scalar test equation $\dot x=\lambda x$, $\lambda\in\mathbb C$. A Runge--Kutta step multiplies $x_n$ by a \emph{stability function} $R(z)$, $z=h\lambda$:
+\[
+R_{\mathrm{Euler}}(z)=1+z,\qquad R_{\mathrm{mid}}(z)=1+z+\tfrac{z^2}2,\qquad R_{\mathrm{RK4}}(z)=\sum_{j=0}^4\frac{z^j}{j!}.
+\]
+A method of order $p$ has $R(z)=e^z+O(z^{p+1})$. The \emph{stability region} is $\mathcal S=\{z:|R(z)|\le1\}$. For a decaying exact solution ($\Re\lambda<0$) the numerical solution is non-increasing if and only if $h\lambda\in\mathcal S$. Euler on a negative real eigenvalue needs $h|\lambda|\le2$ for non-growth, with strict decay for $0<h|\lambda|<2$; RK4 needs $h|\lambda|\le2.785$ approximately. For a linear system $\dot x=Ax$ with diagonalizable $A=V\Lambda V^{-1}$, the numerical solution is $VR(h\Lambda)^nV^{-1}x_0$, and boundedness requires $h\lambda_i\in\mathcal S$ for every eigenvalue, up to the factor $\kappa(V)$; for strongly non-normal $A$ that factor can produce large transient growth (PRE-05, Example~9.2).
+
+\section{Stiffness}
+\label{sec:5-stiff}
+
+\begin{example}[A stiff scalar problem]\label{exa:5-stiff}
+For $\dot x=-1000(x-\cos t)$, every solution approaches within a time of order $10^{-3}$ the slow solution $x\approx\cos t+10^{-3}\sin t$, which varies on a scale of order one. Accuracy for the slow solution would allow $h\approx0.1$ with a second-order method, but explicit Euler is unstable unless $h\le0.002$, and RK4 unless $h\le0.0028$. The step size is dictated by a mode that has already decayed.
+\end{example}
+
+There is no universally accepted definition of stiffness; operationally, a problem is stiff on an interval if stability rather than accuracy limits the step of explicit methods. Symptoms are Jacobian eigenvalues with large negative real parts compared with $1/T$, and step-size controllers that take small steps even where the solution is smooth (PRE-06, Example~2.16). No explicit Runge--Kutta method can help, because their stability functions are polynomials, which are unbounded on the negative real axis, so their stability regions are bounded.
+
+\section{A-stability and L-stability}
+\label{sec:5-astability}
+
+\begin{definition}[A- and L-stability]\label{def:5-astable}
+A method is \emph{A-stable} if $|R(z)|\le1$ for all $z$ with $\Re z\le0$. It is \emph{L-stable} if in addition $R(z)\to0$ as $z\to-\infty$.
+\end{definition}
+
+\begin{proposition}[Backward Euler and the trapezoid rule]\label{prop:5-be}
+Backward Euler $x_{n+1}=x_n+hf(t_{n+1},x_{n+1})$ has $R(z)=\frac1{1-z}$ and is L-stable. The implicit trapezoid rule $x_{n+1}=x_n+\frac h2(f(t_n,x_n)+f(t_{n+1},x_{n+1}))$ has $R(z)=\frac{1+z/2}{1-z/2}$, is A-stable, but not L-stable: $R(z)\to-1$ as $z\to-\infty$.
+\end{proposition}
+
+\begin{proof}
+On the test equation the updates are $x_{n+1}(1-z)=x_n$ and $x_{n+1}(1-z/2)=x_n(1+z/2)$. For $\Re z\le0$, $|1-z|\ge1$, which gives A-stability of backward Euler, and $\frac1{1-z}\to0$. For the trapezoid rule, $|1+z/2|^2-|1-z/2|^2=2\Re z\le0$; and $\frac{1+z/2}{1-z/2}\to-1$.
+\end{proof}
+
+The exact solution damps a mode with $z=-100$ by the factor $e^{-100}$ in one step. Backward Euler leaves $1/101$ of the amplitude, whereas the trapezoid rule gives $-49/51$: an alternating, almost undamped transient that persists for many steps. Stability of magnitudes therefore does not guarantee correct damping of an unresolved fast component in a diffusion discretization. A-stable methods of order higher than two cannot be linear multistep methods (Dahlquist's barrier), but implicit Runge--Kutta methods (Radau, Gauss) and Rosenbrock methods provide A- and L-stable methods of high order \citep{hairer1996}.
+
+\section{Implicit steps}
+\label{sec:5-implicit}
+
+For $\dot x=-\lambda x$ with $\lambda>0$, backward Euler has amplification $(1+h\lambda)^{-1}$; it is stable for every positive step, although a very large step still yields poor time accuracy. For nonlinear fields one must solve, at each step,
+\[
+F(z)=z-x_n-hf(t_{n+1},z)=0 .
+\]
+Newton's method solves $(I-hD_xf(t_{n+1},z))\delta=-F(z)$ and sets $z\leftarrow z+\delta$; the Jacobian is often frozen over several iterations or steps (simplified Newton). Its local convergence requires smoothness, an invertible Jacobian and adequate initialization, typically the explicit predictor $x_n+hf(t_n,x_n)$. Terminating with an excessive residual introduces another error at each step (Proposition~\ref{prop:2-inexact}).
+
+\begin{proposition}[Contractivity of backward Euler]\label{prop:5-contract}
+If $f$ is one-sided Lipschitz with constant $\nu$, $\ip{f(t,x)-f(t,y)}{x-y}\le\nu\norm{x-y}^2$, and $h\nu<1$, then the backward Euler equation has at most one solution and two backward Euler sequences satisfy $\norm{x_{n+1}-y_{n+1}}\le(1-h\nu)^{-1}\norm{x_n-y_n}$. In particular, for $\nu\le0$ backward Euler is contractive for every step size.
+\end{proposition}
+
+\begin{proof}
+Subtract the two step equations, $x_{n+1}-y_{n+1}=x_n-y_n+h(f(x_{n+1})-f(y_{n+1}))$, and take the inner product with $x_{n+1}-y_{n+1}$: $\norm{x_{n+1}-y_{n+1}}^2\le\ip{x_n-y_n}{x_{n+1}-y_{n+1}}+h\nu\norm{x_{n+1}-y_{n+1}}^2$. Cauchy--Schwarz gives the bound; with $x_n=y_n$ it gives uniqueness. Existence for $h\nu<1$ follows because $z\mapsto z-hf(z)$ is then strongly monotone and continuous, hence onto.
+\end{proof}
+
+For a gradient field $f=-\nabla V$ with convex $V$, $\nu=0$, and the backward Euler step is the proximal step $x_{n+1}=\argmin_z\{V(z)+\frac1{2h}\norm{z-x_n}^2\}$ of PRE-07, Chapter~6: implicit time stepping and proximal optimization are the same operation. This is the finite-dimensional template of the JKO scheme for Fokker--Planck equations.
+
+\section{Explicit grids for diffusion and transport}
+\label{sec:5-pde}
+
+Space discretization can itself introduce stiffness. For the periodic heat equation $u_t=\kappa u_{xx}$ on a uniform grid of spacing $\Delta x$, forward Euler in time gives
+\[
+U_j^{n+1}=(1-2r)U_j^n+r(U_{j-1}^n+U_{j+1}^n),\qquad r=\frac{\kappa h}{(\Delta x)^2}.
+\]
+
+\begin{proposition}[Stability of the explicit heat scheme]\label{prop:5-heat}
+If $0\le r\le\frac12$, the update is a convex combination: the maximum norm cannot increase, positivity is preserved, and $\sum_jU_j^n$ is conserved. On the Fourier mode $U_j=e^{ij\xi}$ the amplification factor is $1-4r\sin^2(\xi/2)$; on a grid with an even number of points the alternating mode $\xi=\pi$ grows in magnitude when $r>\frac12$.
+\end{proposition}
+
+\begin{proof}
+For $r\le\frac12$ the coefficients $1-2r,r,r$ are nonnegative and sum to one. Conservation follows by summing over the periodic grid. Substituting the mode gives $(1-2r)+2r\cos\xi=1-4r\sin^2(\xi/2)$, which equals $1-4r<-1$ at $\xi=\pi$ when $r>\frac12$.
+\end{proof}
+
+Refining the grid by a factor of two therefore forces the explicit time step down by a factor of four for this stability criterion: the heat equation is stiff, its discrete Laplacian having eigenvalues of size $4\kappa/(\Delta x)^2$. Taylor expansion gives truncation error $O(h+\Delta x^2)$ per unit time for a smooth solution, and the maximum principle turns it into a global bound of that order on a fixed horizon under the stability restriction. Implicit schemes (backward Euler or Crank--Nicolson in time) remove the restriction, with the damping caveat of Section~\ref{sec:5-astability} for Crank--Nicolson.
+
+For $u_t+cu_x=0$ with $c>0$, the upwind update is $U_j^{n+1}=(1-\nu)U_j^n+\nu U_{j-1}^n$ with Courant number $\nu=ch/\Delta x$. Again $0\le\nu\le1$ (the Courant--Friedrichs--Lewy condition) gives a convex combination. For $\nu=1$ the grid profile shifts exactly one cell per step. For $\nu<1$ it smooths a front: expanding in space and time once more and replacing $u_{tt}$ by $c^2u_{xx}$ shows that upwind solves, to second order, the \emph{modified equation} $u_t+cu_x=\frac{c\Delta x}2(1-\nu)u_{xx}$, with artificial diffusion $c\Delta x(1-\nu)/2$ (Exercise~\ref{ex:5-6}). Conservation of total mass and faithful transport of a sharp mode are separate numerical properties \citep{leveque2007}.
+
+\subsection*{Lab: an instability that conserves mass}
+\begin{lstlisting}
+import numpy as np
+
+def heat_step(U, r):
+    return (1 - 2 * r) * U + r * (np.roll(U, 1) + np.roll(U, -1))
+
+J = 16                                    # even periodic grid
+U0 = 1 + 0.1 * (-1.0) ** np.arange(J)
+for r, should_fail in ((0.4, False), (0.75, True)):
+    U, first_negative = U0.copy(), None
+    for n in range(1, 11):
+        U = heat_step(U, r)
+        assert abs(U.sum() - U0.sum()) < 1e-9          # mass is conserved
+        if first_negative is None and U.min() < 0:
+            first_negative = n
+    assert (first_negative is not None) == should_fail
+    if should_fail:
+        assert first_negative == 4                      # 1 - 0.1 * 2**n < 0
+
+# damping of a fast mode, z = h * lambda = -100
+z = -100.0
+R_be, R_tr = 1 / (1 - z), (1 + z / 2) / (1 - z / 2)
+assert abs(R_be - 1 / 101) < 1e-15 and abs(R_tr + 49 / 51) < 1e-15
+\end{lstlisting}
+
+\begin{bridge}{stiffness in diffusion samplers}
+Near the data end of a diffusion model, the score of a distribution concentrated near a low-dimensional set has Jacobian eigenvalues of order $1/\sigma^2$, so the reverse-time dynamics become stiff as $\sigma\to0$. Time reparametrizations (in $\log\sigma$), exponential integrators that treat the linear part exactly, and implicit or L-stable steps are the numerical responses; Proposition~\ref{prop:5-contract} explains why implicit steps of dissipative dynamics are robust, and the heat-grid example shows that stability and conservation must be checked separately.
+\end{bridge}
+
+\begin{caution}
+A-stability controls growth, not accuracy or damping. The trapezoid rule and Crank--Nicolson are A-stable but propagate stiff components as slowly decaying oscillations; use L-stable methods or damping steps when fast modes must be removed.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item On $\dot x=\lambda x$ a step multiplies by $R(h\lambda)$; stability requires $h\lambda$ in the stability region; explicit methods have bounded regions.
+\item Stiffness: stability, not accuracy, limits explicit steps.
+\item Backward Euler is L-stable; the trapezoid rule is A-stable with $R(-\infty)=-1$.
+\item Implicit steps need Newton solves; for one-sided Lipschitz fields with $\nu\le0$, backward Euler is contractive and equals a proximal step for gradient flows.
+\item Explicit heat: $r=\kappa h/\Delta x^2\le\frac12$; upwind transport: $0\le\nu\le1$, with artificial diffusion $c\Delta x(1-\nu)/2$.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Chapter~IV]{hairer1996} is the reference for stiff problems, A- and L-stability and implicit Runge--Kutta methods; \citet[Chapters~7--10]{leveque2007} treats absolute stability and finite-difference schemes for parabolic and hyperbolic equations.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:5-1}
+\lvl{A} Why can Euler diverge at $h=0.3$ for $x'=-10x$ despite the exact solution decaying? What is the largest step for which it does not grow?\sol{5-1}
+\end{exercise}
+
+\begin{exercise}[A grid that conserves mass but destabilizes heat flow]\label{ex:5-2}
+\lvl{A} Take an even periodic grid and initialize $U_j^0=1+0.1(-1)^j$. For the explicit heat step derive the solution after $n$ steps and determine the first step producing a negative grid value if $r=0.75$. Does total mass detect the failure?\sol{5-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:5-3}
+\lvl{A} Show that $R_{\mathrm{RK4}}(-x)>0$ for $x>0$, so the left end of the real stability interval of RK4 solves $R_{\mathrm{RK4}}(-x)=1$, and locate it to three digits by bisection. What step size does RK4 need for Example~\ref{exa:5-stiff}?\sol{5-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:5-4}
+\lvl{B} Prove that no explicit Runge--Kutta method is A-stable. Show that the implicit midpoint rule $x_{n+1}=x_n+hf(\frac12(x_n+x_{n+1}))$ has the same stability function as the trapezoid rule.\sol{5-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:5-5}
+\lvl{B} For $f=-\nabla V$ with $V$ convex and differentiable, show that the backward Euler step is the unique minimizer of $V(z)+\frac1{2h}\norm{z-x_n}^2$, and that $V(x_{n+1})\le V(x_n)-\frac1{2h}\norm{x_{n+1}-x_n}^2$ for every $h>0$.\sol{5-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:5-6}
+\lvl{C} \emph{Upwind transport.} (a) Show by von Neumann analysis that the upwind scheme is stable in $\ell^2$ if and only if $0\le\nu\le1$. (b) Derive the modified equation $u_t+cu_x=\frac{c\Delta x}2(1-\nu)u_{xx}+O(\Delta x^2)$. (c) Explain why the scheme is exact for $\nu=1$ and maximally diffusive for $\nu\to0$ at fixed $\Delta x$.\sol{5-6}
+\end{exercise}
+
+\chapter{Automatic differentiation}
+\label{ch:6}
+
+Training a score network, computing a likelihood by a continuous normalizing flow, and optimizing through a sampler all need derivatives of programs. Automatic differentiation (AD) applies the chain rule to the elementary operations a program executes, and computes derivatives that are exact up to rounding for the function the program implements. Forward mode and reverse mode contract the same Jacobian on different sides, with very different costs. Shared intermediate values must be accumulated, implicit equations should be differentiated implicitly rather than through their iterations, and every derivative rule deserves an independent test. This chapter develops these ideas and implements them in JAX and PyTorch.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item define Jacobian--vector and vector--Jacobian products and state the cost of forward and reverse mode;
+\item carry out reverse accumulation on a computational graph by hand, including shared intermediates;
+\item compute Hessian--vector products and per-sample gradients with JAX and PyTorch transformations;
+\item derive reverse rules for linear solves and for solutions of implicit equations, and distinguish them from derivatives of truncated iterations;
+\item test derivative implementations with dot-product tests and finite-difference sweeps, and trade memory for recomputation by checkpointing.
+\end{itemize}
+\end{objectives}
+
+\section{Jacobian products and the cost of differentiation}
+\label{sec:6-modes}
+
+For $F:\R^d\to\R^m$, the forward-mode \emph{Jacobian--vector product} is $\mathrm{JVP}(F,x,v)=DF(x)v$, and the reverse-mode \emph{vector--Jacobian product} sends $u\in\R^m$ to $DF(x)^\top u$. Applying JVPs to coordinate vectors gives columns of the Jacobian; VJPs with output coordinate vectors give rows. A scalar loss $\ell:\R^d\to\R$ uses one reverse-mode pullback with $u=1$ to obtain the whole gradient. A \emph{Hessian--vector product} for scalar $\ell$ is $\mathrm{JVP}(\nabla\ell,x,v)=\nabla^2\ell(x)v$, computed without forming the Hessian. Nonsmooth operations ($|x|$, $\max$, ReLU) and data-dependent branches require knowing the derivative convention used by the program.
+
+\begin{proposition}[Cost of automatic differentiation]\label{prop:6-cost}
+Let $F$ be evaluated by a straight-line program of elementary operations with cost $\mathrm{cost}(F)$. A JVP and a VJP can each be evaluated at a cost bounded by a small constant times $\mathrm{cost}(F)$ (typically at most $3$--$5$). Forward mode needs $d$ JVPs for the full Jacobian, reverse mode $m$ VJPs. Reverse mode must store (or recompute) the intermediate values of the forward evaluation, so its memory grows with the length of the program.
+\end{proposition}
+
+The constant bound is the \emph{cheap gradient principle} \citep[Chapters~3--4]{griewank2008}: the gradient of a scalar function costs a few function evaluations, whatever the dimension $d$, which is what makes training of models with millions of parameters possible. The full Jacobian of a map $\R^d\to\R^d$ costs $d$ products in either mode, so the divergence $\tr DF$ of a $d$-dimensional velocity field costs $d$ JVPs; Chapter~\ref{ch:7} replaces this by a random estimate.
+
+\paragraph{Forward mode as dual arithmetic.} Extend each real number $a$ to a pair $a+\dot a\eps$ with $\eps^2=0$. Then $(a+\dot a\eps)(b+\dot b\eps)=ab+(a\dot b+\dot ab)\eps$, and for smooth $g$, $g(a+\dot a\eps)=g(a)+g'(a)\dot a\eps$. Running a program on dual numbers with input $x+v\eps$ returns $F(x)+DF(x)v\eps$: the tangent is propagated along the program alongside the value (Exercise~\ref{ex:6-5}).
+
+\section{Reverse accumulation on a graph}
+\label{sec:6-reverse}
+
+A program represents a scalar output $L$ as elementary operations on earlier nodes $v_1,\dots,v_N$. For each node define its \emph{adjoint} $\bar v_i=\partial L/\partial v_i$, the sensitivity of the output to that node with all later nodes treated as functions of it. Processing nodes in reverse topological order,
+\[
+\bar v_j=\sum_{i:\ j\to i}\bar v_i\,\frac{\partial v_i}{\partial v_j},
+\]
+where the sum runs over all children $i$ of $j$. Addition is necessary because a shared intermediate influences the loss along several paths; this is the multivariable chain rule. Forward mode instead carries tangents $\dot v_i$ from the inputs in increasing node order. Both apply the same chain rule to different contractions of the Jacobian.
+
+\begin{example}[Shared intermediate]\label{exa:6-graph}
+Take $u=ab$, $v=\sin u$, $w=u^2$, $L=v+w$. Starting with $\bar L=1$ gives $\bar v=\bar w=1$. The two paths yield $\bar u=\cos u+2u$ and $(\bar a,\bar b)=\bar u(b,a)$. Overwriting one contribution instead of accumulating both loses a term.
+\end{example}
+
+\begin{example}[Analytic test field]\label{exa:6-field}
+For $F(x)=(x_1^2+\sin x_2,\ x_1x_2)$,
+\[
+DF(x)=\begin{pmatrix}2x_1&\cos x_2\\x_2&x_1\end{pmatrix}.
+\]
+At $x=(1,0)^\top$ the JVP with $v=(1,-1)^\top$ is $(1,-1)^\top$ and the VJP with $u=(1,2)^\top$ is $(2,3)^\top$. Its divergence is $3x_1$.
+\end{example}
+
+\subsection*{JAX lab}
+The following program checks Example~\ref{exa:6-field}, computes per-sample scores of a Gaussian log kernel with \texttt{vmap}, and a Hessian--vector product by forward-over-reverse differentiation \citep{jaxdocs}.
+\begin{lstlisting}
+import jax
+import jax.numpy as jnp
+
+def field(x):
+    return jnp.array([x[0]**2 + jnp.sin(x[1]), x[0] * x[1]])
+
+def log_kernel(x):
+    return -0.5 * jnp.dot(x, x)
+
+x = jnp.array([1.0, 0.0])
+v = jnp.array([1.0, -1.0])
+u = jnp.array([1.0, 2.0])
+_, jv = jax.jvp(field, (x,), (v,))
+_, pullback = jax.vjp(field, x)
+(jtu,) = pullback(u)
+assert jnp.allclose(jv, jnp.array([1.0, -1.0]))
+assert jnp.allclose(jtu, jnp.array([2.0, 3.0]))
+scores = jax.vmap(jax.grad(log_kernel))(jnp.stack([x, v]))
+assert jnp.allclose(scores, -jnp.stack([x, v]))
+hvp = jax.jvp(jax.grad(log_kernel), (x,), (v,))[1]
+assert jnp.allclose(hvp, -v)
+\end{lstlisting}
+
+\subsection*{PyTorch lab}
+The same checks with the functional API \texttt{torch.func}, compared with the explicit Jacobian \citep{torchdocs}.
+\begin{lstlisting}
+import torch
+from torch.func import grad, jacrev, jvp, vjp, vmap
+
+def field(x):
+    return torch.stack((x[0]**2 + x[1].sin(), x[0] * x[1]))
+
+def log_kernel(x):
+    return -0.5 * x.dot(x)
+
+x = torch.tensor([1.0, 0.0])
+v = torch.tensor([1.0, -1.0])
+u = torch.tensor([1.0, 2.0])
+_, jv = jvp(field, (x,), (v,))
+_, pullback = vjp(field, x)
+(jtu,) = pullback(u)
+J = jacrev(field)(x)
+assert torch.allclose(jv, J @ v)
+assert torch.allclose(jtu, J.T @ u)
+assert torch.allclose(jv, torch.tensor([1.0, -1.0]))
+scores = vmap(grad(log_kernel))(torch.stack((x, v)))
+assert torch.allclose(scores, -torch.stack((x, v)))
+\end{lstlisting}
+
+\section{Implicit differentiation}
+\label{sec:6-implicit}
+
+\paragraph{Linear solves.} For $z=A^{-1}b$, differentiating $Az=b$ gives $\dot z=A^{-1}(\dot b-\dot Az)$. If the loss has reverse vector $u$ at $z$, solve the adjoint system $A^\top q=u$. Then $u^\top\dot z=q^\top\dot b-q^\top\dot Az$, so the reverse contributions are $q$ at $b$ and $-qz^\top$ at $A$ under the Frobenius pairing $\ip XY=\tr(X^\top Y)$. The formulas require a nonsingular matrix and apply equally to a factorization-based solve, reusing the factorization for the transposed system; forming an inverse is unnecessary.
+
+\begin{proposition}[Implicit derivative]\label{prop:6-ift}
+Let $F:\R^d\times\R^k\to\R^d$ be $C^1$, $F(z_*,\theta_*)=0$ and $F_z(z_*,\theta_*)$ invertible. Then near $\theta_*$ the solution $z(\theta)$ is $C^1$ with $Dz=-F_z^{-1}F_\theta$, and for a loss with reverse vector $u$ at $z$, the gradient with respect to $\theta$ is $-F_\theta^\top q$ with $F_z^\top q=u$.
+\end{proposition}
+
+\begin{proof}
+The implicit function theorem (PRE-02, Theorem~3.4) gives a $C^1$ solution; differentiating $F(z(\theta),\theta)=0$ gives $F_zDz+F_\theta=0$. Then $u^\top Dz=-u^\top F_z^{-1}F_\theta=-q^\top F_\theta$.
+\end{proof}
+
+The cost is one adjoint linear solve, independent of how the forward solution was found, and no intermediate iterates need to be stored. Differentiating a fixed number of Newton or fixed-point iterations instead gives the derivative of that truncated algorithm, which need not equal the implicit derivative.
+
+\begin{example}[Truncated iterations]\label{exa:6-truncated}
+For $z=\alpha z+\theta$ with $|\alpha|<1$, the iteration $z_{j+1}=\alpha z_j+\theta$ from $z_0=0$ gives $z_k=\theta(1-\alpha^k)/(1-\alpha)$, with derivative $(1-\alpha^k)/(1-\alpha)$ after $k$ steps, while the implicit derivative is $1/(1-\alpha)$. The relative gradient error $\alpha^k$ decays only slowly when the contraction is close to one, even if a fixed iteration count seems large.
+\end{example}
+
+\paragraph{Checkpointing.} In large differentiable simulations, storing all states enables exact reverse accumulation through the implemented trajectory, at memory cost proportional to the number of steps. \emph{Checkpointing} saves selected states and recomputes the others during the reverse pass, trading arithmetic for memory (Exercise~\ref{ex:6-6}); JAX exposes this as \texttt{jax.checkpoint} and PyTorch as \texttt{torch.utils.checkpoint} \citep{jaxdocs,torchdocs,griewank2008}.
+
+\subsection*{Lab: implicit versus unrolled derivatives}
+\begin{lstlisting}
+import jax
+import jax.numpy as jnp
+jax.config.update("jax_enable_x64", True)
+
+alpha = 0.9
+
+def unrolled(theta, k):
+    z = 0.0
+    for _ in range(k):
+        z = alpha * z + theta
+    return z
+
+for k in (10, 50):
+    g = jax.grad(unrolled)(1.0, k)
+    assert abs(g - (1 - alpha**k) / (1 - alpha)) < 1e-12
+implicit = 1 / (1 - alpha)                        # -F_theta / F_z with F = z - alpha z - theta
+assert abs(jax.grad(unrolled)(1.0, 10) - implicit) / implicit > 0.3
+
+# reverse rule of a linear solve: dL/dA = -q z^T, dL/db = q, with A^T q = u
+key = jax.random.PRNGKey(0)
+A = jax.random.normal(key, (4, 4)) + 4 * jnp.eye(4)
+b = jnp.arange(1.0, 5.0)
+u = jnp.array([1.0, -2.0, 0.5, 3.0])
+loss = lambda A, b: u @ jnp.linalg.solve(A, b)
+gA, gb = jax.grad(loss, argnums=(0, 1))(A, b)
+z = jnp.linalg.solve(A, b)
+q = jnp.linalg.solve(A.T, u)
+assert jnp.allclose(gA, -jnp.outer(q, z)) and jnp.allclose(gb, q)
+\end{lstlisting}
+
+\section{Testing derivatives}
+\label{sec:6-tests}
+
+\paragraph{Dot-product test.} For a map $F$ and any input and output directions $v,u$, the identity $\ip{DF(x)v}u=\ip v{DF(x)^\top u}$ checks consistency of a forward and a reverse rule without forming the Jacobian. For the linear solve with only $A$ varying, $v=\dot A$, and the reverse matrix above, the right side is $-\tr(\dot A^\top qz^\top)=-q^\top\dot Az$, agreeing with the forward rule. This tests consistency between two derivatives: a forward and a reverse rule with the same common scaling error would still pass it.
+
+\paragraph{Finite-difference sweep.} An independent check uses the centered directional difference
+\[
+D_\delta F(x;v)=\frac{F(x+\delta v)-F(x-\delta v)}{2\delta},
+\]
+with bias $O(\delta^2)$ when three derivatives along the line are bounded, and a rounding term of order $u/\delta$ when function values have comparable nonzero magnitude (Proposition~\ref{prop:3-tradeoff}). Sweep several values of $\delta$ before attributing a disagreement to AD; in double precision the minimum of the relative discrepancy, near $\delta\approx10^{-5}$, should be of order $10^{-10}$ or smaller. Run gradient checks in double precision even if the model is trained in single precision.
+
+\begin{bridge}{AD in generative modelling}
+Score networks are trained by reverse mode; per-sample scores and Jacobians of velocity fields are obtained with \texttt{vmap} and JVPs; divergences for continuous normalizing flows use JVPs or VJPs with random probes (Chapter~\ref{ch:7}); implicit layers, optimal-transport solvers and proximal steps are differentiated implicitly. In each case, write down which mathematical derivative the program computes: the derivative of the implemented, truncated, discretized procedure, which may differ from the derivative of the idealized continuous object.
+\end{bridge}
+
+\begin{caution}
+AD returns the exact derivative of the program, not of the mathematics the program approximates. Iterative solvers stopped early, discretized dynamics, and non-differentiable operations all change the derivative; a gradient check against finite differences of the same program cannot detect this, only a comparison with an analytic or refined reference can.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item JVPs give Jacobian columns, VJPs rows; gradients of scalar losses cost a few function evaluations in reverse mode; full Jacobians cost $d$ products.
+\item Reverse accumulation sums adjoint contributions over all paths through shared intermediates.
+\item HVPs are JVPs of gradients; \texttt{vmap} vectorizes per-sample derivatives.
+\item Implicit derivatives need one adjoint solve: $\nabla_\theta=-F_\theta^\top q$ with $F_z^\top q=u$; unrolled iterations give the derivative of the truncated algorithm.
+\item Test with dot-product identities and finite-difference sweeps; trade memory for recomputation by checkpointing.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet{griewank2008} is the standard reference on automatic differentiation, including the cheap gradient principle and checkpointing; the JAX autodiff cookbook \citep{jaxdocs} and the \texttt{torch.func} documentation \citep{torchdocs} describe the transformations used in the labs.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:6-1}
+\lvl{A} Compute the Hessian--vector product of $\ell(x)=-\frac12(x-m)^\top C^{-1}(x-m)$, $C\succ0$.\sol{6-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:6-2}
+\lvl{A} Carry out forward and reverse accumulation by hand for $L(a,b)=\sin(ab)+(ab)^2$ at $(a,b)=(1,2)$, and check that both give the same gradient.\sol{6-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:6-3}
+\lvl{A} Show that the VJP of $\mathrm{lse}(a)=\log\sum_ie^{a_i}$ with output cotangent $\bar y$ is $\bar y\,\mathrm{softmax}(a)$, and the JVP with tangent $v$ is $\ip{\mathrm{softmax}(a)}v$.\sol{6-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:6-4}
+\lvl{B} For $F:\R^d\to\R^d$ with $d=10^4$ and one evaluation costing $C$, compare the cost of computing $\tr DF(x)$ exactly by JVPs, by VJPs, and by forming the Jacobian. When does reverse mode beat forward mode for a full Jacobian?\sol{6-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:6-5}
+\lvl{B} \emph{Dual numbers.} Show by induction over the operations of a straight-line program built from $+,\times$ and smooth unary functions that evaluating it on the input $x+v\eps$, $\eps^2=0$, returns $F(x)+DF(x)v\eps$.\sol{6-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:6-6}
+\lvl{C} \emph{Checkpointing.} A simulation has $N$ steps of equal cost and state size $s$. Storing every state needs memory $Ns$. Show that storing every $k$th state and recomputing each segment of $k$ steps during the reverse pass needs memory about $(N/k+k)s$ and roughly one extra forward pass, and that $k\approx\sqrt N$ minimizes the memory. Explain how recursive checkpointing reduces memory to $O(\log N)$ states at $O(N\log N)$ recomputation.\sol{6-6}
+\end{exercise}
+
+\chapter{Sensitivities, adjoints, and trace estimation}
+\label{ch:7}
+
+Differentiating a finite solver and differentiating an exact flow have different targets. The derivative of an ODE solution with respect to its parameters satisfies a linear \emph{sensitivity equation}; for a scalar loss it is computed more cheaply by integrating an \emph{adjoint} equation backwards in time. A discretized solver has its own exact derivative, the \emph{discrete adjoint}, which converges to the continuous one only as the grid is refined. Log-densities transported by a flow require the divergence of the velocity field, whose exact computation costs one Jacobian product per dimension; random probes give an unbiased estimate at the cost of one. This chapter develops these tools, which are used in neural ODEs and continuous normalizing flows.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item derive the forward sensitivity equation and the continuous adjoint equation, and the gradient formula they give;
+\item derive the discrete adjoint of a one-step method and explain why it differs from a discretization of the continuous adjoint;
+\item compute the gradient produced by differentiating through explicit Euler and compare it with the continuous sensitivity;
+\item derive the instantaneous change-of-variables formula and its cost;
+\item analyze the variance of Hutchinson's trace estimator for general probe distributions.
+\end{itemize}
+\end{objectives}
+
+\section{Sensitivity and adjoint equations}
+\label{sec:7-adjoint}
+
+Consider a parametric flow $\dot x=f(t,x,\theta)$ on $[0,T]$ with $x(0)=x_0(\theta)$ and a terminal scalar loss $L(x(T))$, with continuously differentiable coefficients and bounds ensuring existence of the solution on $[0,T]$. By differentiability with respect to parameters (PRE-06, Theorem~2.12), the \emph{sensitivity matrix} $S=\partial_\theta x\in\R^{d\times k}$ satisfies
+\[
+\dot S=D_xf\,S+D_\theta f,\qquad S(0)=\partial_\theta x_0 .
+\]
+Integrating it costs $k$ additional linear ODEs, prohibitive for many parameters.
+
+\begin{theorem}[Continuous adjoint]\label{thm:7-adjoint}
+Let $a$ solve the adjoint equation backwards in time,
+\[
+-\dot a(t)=D_xf(t,x(t),\theta)^\top a(t),\qquad a(T)=\nabla L(x(T)).
+\]
+Then
+\[
+\nabla_\theta L(x(T))=(\partial_\theta x(0))^\top a(0)+\int_0^TD_\theta f(t,x(t),\theta)^\top a(t)\dd t .
+\]
+\end{theorem}
+
+\begin{proof}
+Along the trajectory, $\frac{\dd}{\dd t}(a^\top S)=\dot a^\top S+a^\top\dot S=-a^\top D_xfS+a^\top(D_xfS+D_\theta f)=a^\top D_\theta f$: the state Jacobian terms cancel. Integrating from $0$ to $T$, $a(T)^\top S(T)=a(0)^\top S(0)+\int_0^Ta^\top D_\theta f\dd t$. The left side is $\nabla L(x(T))^\top\partial_\theta x(T)$, the transpose of the gradient.
+\end{proof}
+
+The adjoint is a single $d$-dimensional linear ODE, plus a $k$-dimensional quadrature, whatever $k$ is: it is the continuous-time reverse mode. It needs the forward trajectory $x(t)$ during the backward pass; neural ODEs \citep{chen2018neural} reconstruct it by integrating the state equation backwards together with the adjoint, which saves memory but is unstable when the forward dynamics are strongly contracting (their reversal is strongly expanding), in which case checkpointing is preferable.
+
+\section{Discrete adjoints: which gradient is computed?}
+\label{sec:7-discrete}
+
+For a particular discrete solver $x_{n+1}=\Psi_h(x_n,\theta)$, $n=0,\dots,N-1$, and loss $L(x_N)$, reverse accumulation through the recursion is
+\[
+a_N=\nabla L(x_N),\qquad a_n=(D_x\Psi_h(x_n,\theta))^\top a_{n+1},\]\[\nabla_\theta L=(\partial_\theta x_0)^\top a_0+\sum_{n<N}(D_\theta\Psi_h(x_n,\theta))^\top a_{n+1}.
+\]
+This is the exact gradient of the implemented recurrence (the \emph{discrete adjoint}), and it is what automatic differentiation of the solver computes, including any explicitly differentiated step-size computations. For explicit Euler, $D_x\Psi_h=I+hD_xf(t_n,x_n)$, so the discrete adjoint is a consistent first-order discretization of the continuous adjoint, but with the Jacobian evaluated at the left endpoint $x_n$ (Exercise~\ref{ex:7-5}). Solving the continuous adjoint numerically with another scheme (\emph{optimize-then-discretize}) can yield a different finite-step derivative than differentiating the discrete solver (\emph{discretize-then-optimize}); the former is not the gradient of any computed loss, the latter is not the gradient of the exact loss. Compare both with centred differences on a small smooth problem before scaling up.
+
+\begin{example}[Differentiating through Euler]\label{exa:7-euler}
+For $\dot x=\theta x$, $x_0=1$, take $K$ Euler steps of length $h=T/K$. The output is $(1+h\theta)^K$, and automatic differentiation through these steps returns $Kh(1+h\theta)^{K-1}$, whereas the exact continuous sensitivity is $Te^{T\theta}$. If $1+h\theta>0$ and $T,\theta$ are fixed, expanding $K\log(1+h\theta)$ gives a discrepancy of order $h$ as $h\downarrow0$. With $K=1$, $T=1$ and $\theta=-1$, the numerical derivative is one while the exact derivative is $e^{-1}$. A finite-difference check on the implemented solver agrees perfectly with automatic differentiation in this case and still leaves a substantial error relative to the continuous sensitivity. Comparing gradients across refinements addresses the latter question.
+\end{example}
+
+\section{Log-densities along flows and trace estimation}
+\label{sec:7-trace}
+
+If $X_0$ has density $p_0$ and $x(t)$ solves $\dot x=f(t,x)$, the density of $X_t$ along the trajectory satisfies the \emph{instantaneous change of variables}
+\[
+\frac{\dd}{\dd t}\log p_t(x(t))=-\Div f(t,x(t)),
+\]
+by Liouville's formula for the Jacobian determinant of the flow (PRE-02, Theorem~9.8; PRE-06, Corollary~2.13). A continuous normalizing flow evaluates $\log p_T(x(T))=\log p_0(x(0))-\int_0^T\Div f\dd t$ by integrating the divergence along with the state. Exactly, $\Div f=\tr D_xf$ costs $d$ JVPs per evaluation.
+
+\begin{proposition}[Hutchinson's estimator]\label{prop:7-hutch}
+Let $J\in\R^{d\times d}$ be fixed, $S=\frac12(J+J^\top)$, and let $z$ have i.i.d.\ entries with mean zero, variance one and fourth moment $\kappa$. Then $\E[z^\top Jz]=\tr J$ and
+\[
+\Var(z^\top Jz)=2\norm S_F^2+(\kappa-3)\sum_iS_{ii}^2 .
+\]
+For Gaussian probes ($\kappa=3$) the variance is $2\norm S_F^2$; for Rademacher probes ($\kappa=1$) it is $4\sum_{i<j}S_{ij}^2$, the smallest possible among such probes. Averaging $K$ independent probes divides the variance by $K$.
+\end{proposition}
+
+\begin{proof}
+$\E[zz^\top]=I$ gives $\E z^\top Jz=\tr J$, and $z^\top Jz=z^\top Sz=\sum_iS_{ii}z_i^2+2\sum_{i<j}S_{ij}z_iz_j$. The terms are uncorrelated: $\Var(z_i^2)=\kappa-1$, $\Var(z_iz_j)=1$ for $i\ne j$, and all cross covariances vanish because each involves an odd power of some coordinate. Hence $\Var=(\kappa-1)\sum_iS_{ii}^2+4\sum_{i<j}S_{ij}^2=2\norm S_F^2+(\kappa-3)\sum_iS_{ii}^2$. Since $\kappa=\E z^4\ge(\E z^2)^2=1$, with equality iff $|z_i|=1$ a.s., Rademacher probes minimize the variance.
+\end{proof}
+
+Each probe costs one JVP or VJP: $z^\top Jz=z^\top(Jz)$ \citep{hutchinson1990}. FFJORD \citep{grathwohl2019} uses a fixed probe along the whole trajectory, which keeps the integrated divergence estimate unbiased; the variance depends on the off-diagonal mass of the Jacobian, so it is small for nearly diagonal Jacobians and large for strongly coupled fields.
+
+\paragraph{Error split for a learned field.} A useful exact-input defect split for Euler with learned field $\widehat f$ is
+\begin{align*}
+x(t+h)-[x(t)+h\widehat f(t,x(t))]&=\{x(t+h)-x(t)-hf(t,x(t))\}\\
+&\quad+h(f-\widehat f)(t,x(t)).
+\end{align*}
+With Lipschitz $\widehat f$, the first term accumulates into an $O(h)$ global error and the second into an integrated model error with a stability factor; taking $h\downarrow0$ leaves the field discrepancy in general \citep{chen2023score,li2024}.
+
+\subsection*{Lab: unbiased divergence estimates}
+\begin{lstlisting}
+import jax
+import jax.numpy as jnp
+jax.config.update("jax_enable_x64", True)
+
+d = 6
+W = jax.random.normal(jax.random.PRNGKey(1), (d, d))
+
+def f(x):                                     # a nonlinear velocity field
+    return jnp.tanh(W @ x) - 0.5 * x
+
+x = jnp.linspace(-1.0, 1.0, d)
+J = jax.jacfwd(f)(x)
+exact = jnp.trace(J)
+
+def probe(z):                                 # one JVP per probe
+    return z @ jax.jvp(f, (x,), (z,))[1]
+
+K = 200_000
+key_r, key_g = jax.random.split(jax.random.PRNGKey(2))
+zr = jax.random.rademacher(key_r, (K, d)).astype(jnp.float64)
+zg = jax.random.normal(key_g, (K, d))
+er, eg = jax.vmap(probe)(zr), jax.vmap(probe)(zg)
+
+S = 0.5 * (J + J.T)
+var_r = 4 * jnp.sum(jnp.triu(S, 1) ** 2)
+var_g = 2 * jnp.sum(S ** 2)
+assert abs(er.mean() - exact) < 5 * jnp.sqrt(var_r / K)
+assert abs(eg.mean() - exact) < 5 * jnp.sqrt(var_g / K)
+assert abs(er.var() / var_r - 1) < 0.05 and abs(eg.var() / var_g - 1) < 0.05
+assert var_r < var_g
+\end{lstlisting}
+
+\begin{bridge}{gradients and likelihoods of continuous-time models}
+Training a neural ODE or a continuous normalizing flow by maximum likelihood needs both tools of this chapter: an adjoint (or discrete reverse mode) for parameter gradients and a divergence integral for the log-density. Flow-matching training avoids both by regressing the velocity directly, but evaluating the likelihood of a trained flow-matching or probability-flow model still requires the divergence integral, usually with Hutchinson probes, and its discretization and probe errors should be reported separately.
+\end{bridge}
+
+\begin{caution}
+Automatic differentiation through a solver returns the gradient of the discretized loss. Agreement with finite differences of the same solver confirms the implementation, not the approximation of the continuous gradient; for the latter, refine the grid and compare.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item Sensitivities solve $\dot S=D_xfS+D_\theta f$; the adjoint $-\dot a=D_xf^\top a$ gives $\nabla_\theta L=S(0)^\top a(0)+\int D_\theta f^\top a$ at the cost of one backward ODE.
+\item The discrete adjoint is the exact gradient of the implemented solver and differs from the continuous gradient by the discretization error.
+\item $\frac{\dd}{\dd t}\log p_t(x(t))=-\Div f$; exact divergences cost $d$ Jacobian products.
+\item Hutchinson: unbiased with variance $2\norm S_F^2+(\kappa-3)\sum S_{ii}^2$; Rademacher probes are optimal.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Chapter~3]{griewank2008} discusses discrete adjoints; \citet{chen2018neural} introduced the adjoint method for neural ODEs and \citet{grathwohl2019} the Hutchinson-based likelihood of continuous normalizing flows; \citet{hutchinson1990} is the original trace estimator.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:7-1}
+\lvl{A} For explicit Euler applied to $\dot x=\theta x$, $x_0=1$, find the derivative of the final state after $N$ steps and compare it to the continuous derivative.\sol{7-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:7-2}
+\lvl{A} For diagonal $J$, compare the variance of one standard Gaussian probe with one Rademacher probe when estimating $\tr J$.\sol{7-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:7-3}
+\lvl{A} For a symmetric $2\times2$ Jacobian with off-diagonal entries $b$, compute the variance of a single Rademacher trace probe and of the mean of $K$ independent probes.\sol{7-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:7-4}
+\lvl{B} For the loss $\int_0^T\ell(x(t))\dd t+L(x(T))$, show that Theorem~\ref{thm:7-adjoint} holds with the adjoint equation $-\dot a=D_xf^\top a+\nabla\ell(x)$.\sol{7-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:7-5}
+\lvl{B} Write the discrete adjoint recursion of explicit Euler and compare it with explicit Euler applied backwards to the continuous adjoint equation. Show that the two differ by $O(h^2)$ per step, hence $O(h)$ globally, for smooth $f$.\sol{7-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:7-6}
+\lvl{C} Let $f(x)=Ax$ with $A$ fixed. Show that $\log p_T(x(T))-\log p_0(x(0))=-T\tr A$, and compute the variance of the Hutchinson estimate of this quantity when a single Rademacher probe is used along the whole trajectory, and when an independent probe is drawn at each of $N$ quadrature nodes. Which is preferable, and does either introduce bias?\sol{7-6}
+\end{exercise}
+
+\chapter{Numerical integration of stochastic differential equations}
+\label{ch:8}
+
+A stochastic sampler discretizes an SDE, and its error has more facets than that of an ODE solver. A path comparison must specify how the noise of the numerical and exact solutions is coupled; a strong-error experiment and a weak-error experiment answer different questions; long-run behaviour is a third question. Monte Carlo averaging adds statistical error, whose cost must be balanced against discretization bias, and multilevel Monte Carlo uses coupled coarse and fine paths to reduce that cost dramatically. This chapter develops the Euler--Maruyama and Milstein schemes, exact diagnostics for the Ornstein--Uhlenbeck process, coupled refinements, multilevel estimators, error--cost budgets, and observed-order and extrapolation techniques.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item implement Euler--Maruyama and state its strong and weak orders and their hypotheses;
+\item compute the invariant-law bias of Euler--Maruyama for the Ornstein--Uhlenbeck process;
+\item couple Brownian increments across refinements and measure strong errors;
+\item derive the Milstein correction from a stochastic Taylor expansion;
+\item derive the optimal sample allocation of multilevel Monte Carlo and the cost of reaching a target accuracy;
+\item estimate observed orders, extrapolate, and recognize errors that refinement cannot detect.
+\end{itemize}
+\end{objectives}
+
+\section{Euler--Maruyama, strong and weak error}
+\label{sec:8-em}
+
+For the It\^o SDE $\dd X=b(t,X)\dd t+\sigma(t,X)\dd W_t$, the explicit Euler--Maruyama step uses $\Delta W_n=\sqrt h\,Z_n$ with independent standard normal vectors:
+\[
+X_{n+1}=X_n+hb(t_n,X_n)+\sigma(t_n,X_n)\Delta W_n .
+\]
+\emph{Strong error} compares exact and numerical paths driven by the same Brownian motion, for instance $(\E\norm{X_T-X_N}^2)^{1/2}$. \emph{Weak error} compares expectations of a specified test function $\varphi$: $|\E\varphi(X_T)-\E\varphi(X_N)|$. Under global Lipschitz and linear-growth assumptions with adequate temporal regularity and initial moments, the strong order is $\frac12$ (PRE-08, Exercise~8.6 proves it for additive noise, where it is in fact one). Under stronger smoothness and moment conditions on coefficients and tests the weak order is one \citep{higham2001,kloeden1992}. These are finite-horizon guarantees; an estimate of the invariant law tests another property.
+
+\begin{example}[An exact long-run diagnostic]\label{exa:8-ou}
+For $\dd X=-\gamma X\dd t+\sqrt{2\gamma}\dd W$ the continuous stationary variance is one. Euler--Maruyama gives $X_{n+1}=(1-\gamma h)X_n+\sqrt{2\gamma h}\,Z_n$. If $0<\gamma h<2$ its stationary variance solves
+\[
+V_h=(1-\gamma h)^2V_h+2\gamma h,\qquad V_h=(1-\gamma h/2)^{-1}.
+\]
+The leading variance bias is $\gamma h/2$. The exact transition from $t$ to $t+h$ instead has mean $e^{-\gamma h}X_t$ and conditional variance $1-e^{-2\gamma h}$, so sampling it exactly removes the bias. This benchmark isolates discretization bias even with an exact drift. Near $h=0$, evaluate the reference conditional variance as $-\mathrm{expm1}(-2\gamma h)$.
+\end{example}
+
+The example shows that a small weak error on $[0,T]$ does not imply a small error in the invariant law, and that for linear parts of the drift exact (exponential) transitions are preferable, as for ODEs (Section~\ref{sec:4-exponential}).
+
+\section{Coupling fine and coarse Brownian paths}
+\label{sec:8-coupling}
+
+For a refinement factor two, generate independent fine increments $\Delta W_{2j},\Delta W_{2j+1}$ of variance $h/2$ and set the coarse increment to their sum. The coarse increment then has variance $h$, and both approximations use consistent noise. Independent coarse and fine paths would differ by sampling variability even in the limit of infinite refinement.
+
+The following experiment uses geometric Brownian motion $\dd X=\mu X\dd t+\sigma X\dd W$, $X_0=1$, with terminal reference $\exp((\mu-\sigma^2/2)T+\sigma W_T)$ (PRE-08, Example~8.3). It estimates the root-mean-squared strong error at the same terminal time and for the same Brownian realization on both grids. The two reported errors are Monte Carlo estimates; their ratio is close to $\sqrt2$, the signature of strong order $\frac12$.
+
+\begin{lstlisting}
+from math import exp, sqrt
+from random import Random
+
+def coupled_gbm(paths=4000, coarse_steps=32, seed=19):
+    rng = Random(seed)
+    mu, sigma, T = 0.15, 0.55, 1.0
+    h = T / coarse_steps
+    coarse_mse, fine_mse = 0.0, 0.0
+    for _ in range(paths):
+        xc = xf = 1.0
+        w = 0.0
+        for _ in range(coarse_steps):
+            a = sqrt(h / 2) * rng.gauss(0.0, 1.0)
+            b = sqrt(h / 2) * rng.gauss(0.0, 1.0)
+            w += a + b
+            xc *= 1 + mu * h + sigma * (a + b)
+            xf *= (1 + mu * h / 2 + sigma * a)
+            xf *= (1 + mu * h / 2 + sigma * b)
+        exact = exp((mu - sigma**2 / 2) * T + sigma * w)
+        coarse_mse += (xc - exact)**2
+        fine_mse += (xf - exact)**2
+    return sqrt(coarse_mse / paths), sqrt(fine_mse / paths)
+
+coarse, fine = coupled_gbm()
+print(coarse, fine)
+assert fine < coarse
+assert 1.25 < coarse / fine < 1.6        # close to sqrt(2): strong order 1/2
+\end{lstlisting}
+
+\section{The Milstein scheme}
+\label{sec:8-milstein}
+
+For a scalar time-homogeneous It\^o SDE with smooth diffusion $\sigma$, freezing the diffusion over a step omits its first variation along the Brownian increment. By It\^o's formula, $\sigma(X_s)\approx\sigma(X_t)+\sigma'(X_t)\sigma(X_t)(W_s-W_t)$ on $[t,t+h]$ up to terms of order $h$, and
+\[
+\int_t^{t+h}(W_s-W_t)\dd W_s=\tfrac12\bigl((\Delta W)^2-h\bigr)
+\]
+(PRE-08, Example~7.11, shifted in time). The resulting \emph{Milstein step} is
+\[
+X^+=X+b(X)h+\sigma(X)\Delta W+\tfrac12\sigma(X)\sigma'(X)\bigl((\Delta W)^2-h\bigr).
+\]
+Under the usual smoothness, global Lipschitz and moment assumptions this raises the finite-horizon strong order from $\frac12$ for Euler--Maruyama to one in the scalar setting. For additive noise the correction vanishes. Multiple noncommuting noise fields require iterated stochastic integrals (L\'evy areas), and the displayed scalar rule cannot simply be applied component by component \citep{higham2001,kloeden1992}. For geometric Brownian motion the exact factor $\exp((\mu-\sigma^2/2)h+\sigma\Delta W)$ has quadratic term $\frac12\sigma^2((\Delta W)^2-h)$ after collecting terms through stochastic order one, which provides a direct check on the sign and centring of the correction (Exercise~\ref{ex:8-4}).
+
+\section{Multilevel Monte Carlo}
+\label{sec:8-mlmc}
+
+For an expectation $Q_L=\E\varphi(X^{(L)})$ computed on a fine grid with step $h_L=2^{-L}h_0$, introduce nested coarser approximations $X^{(\ell)}$ and use the exact telescoping identity
+\[
+Q_L=\E Y_0+\sum_{\ell=1}^L\E Y_\ell,\qquad Y_0=\varphi(X^{(0)}),\quad Y_\ell=\varphi(X^{(\ell)})-\varphi(X^{(\ell-1)}).
+\]
+Couple each difference using consistent Brownian increments as in Section~\ref{sec:8-coupling}. Estimate each term with $N_\ell$ independent pairs and independent randomness across levels.
+
+\begin{proposition}[Optimal allocation]\label{prop:8-mlmc}
+Let $V_\ell=\Var Y_\ell$ and $C_\ell$ the cost of one sample of $Y_\ell$. The estimator $\widehat Q=\sum_\ell\frac1{N_\ell}\sum_{i\le N_\ell}Y_\ell^{(i)}$ is unbiased for $Q_L$ with variance $\sum_\ell V_\ell/N_\ell$ and cost $\sum_\ell N_\ell C_\ell$. For real-valued allocations,
+\[
+\Bigl(\sum_\ell\frac{V_\ell}{N_\ell}\Bigr)\Bigl(\sum_\ell N_\ell C_\ell\Bigr)\ge\Bigl(\sum_\ell\sqrt{V_\ell C_\ell}\Bigr)^2,
+\]
+with equality if and only if $N_\ell\propto\sqrt{V_\ell/C_\ell}$. To reach variance $\eps^2$ the minimal cost is $\eps^{-2}(\sum_\ell\sqrt{V_\ell C_\ell})^2$.
+\end{proposition}
+
+\begin{proof}
+Unbiasedness and the variance follow from linearity and independence across levels. The inequality is Cauchy--Schwarz applied to the vectors $(\sqrt{V_\ell/N_\ell})$ and $(\sqrt{N_\ell C_\ell})$, whose inner product is $\sum_\ell\sqrt{V_\ell C_\ell}$; equality holds iff they are proportional, i.e.\ $N_\ell\propto\sqrt{V_\ell/C_\ell}$. Setting the variance equal to $\eps^2$ gives the cost.
+\end{proof}
+
+If a Lipschitz payoff and a strong coupling make $V_\ell$ small, the expensive fine corrections need few samples. For Euler--Maruyama with strong order $\frac12$, $V_\ell=O(h_\ell)$ while $C_\ell\propto h_\ell^{-1}$, so each term $\sqrt{V_\ell C_\ell}$ is $O(1)$ and the cost is $O(\eps^{-2}L^2)=O(\eps^{-2}(\log\eps)^2)$ when $L$ is chosen so that the weak bias is $O(\eps)$, compared with $O(\eps^{-3})$ for standard Monte Carlo on the finest grid \citep{giles2008}. With Milstein, $V_\ell=O(h_\ell^2)$ and the cost drops to $O(\eps^{-2})$. This estimate concerns variance around the fine-grid mean: the bias $|Q_L-\E\varphi(X_T)|$ still requires weak accuracy or a separate reference calculation.
+
+\section{Balancing numerical, statistical and model errors}
+\label{sec:8-budget}
+
+\begin{proposition}[Error--cost balance]\label{prop:8-budget}
+Suppose a scalar test expectation has weak bias at most $Ch^p$ and i.i.d.\ simulated paths have variance at most $V$. For $N$ paths, the mean squared error is at most $C^2h^{2p}+V/N$. If each path costs order $h^{-1}$ over a fixed horizon, a root-mean-squared error $\eps$ is reached with $h$ of order $\eps^{1/p}$ and $N$ of order $\eps^{-2}$, at cost of order $\eps^{-2-1/p}$.
+\end{proposition}
+
+\begin{proof}
+The mean squared error is squared bias plus variance. Requiring each to be at most $\eps^2/2$ gives $h\asymp\eps^{1/p}$ and $N\asymp\eps^{-2}$; the cost is $N/h$.
+\end{proof}
+
+These are upper-bound scalings under fixed coefficients and constants. In a learned sampler one also needs a field (score) error term, and dependent particles require covariance estimates across particles. Halving $h$ while keeping the same random seeds helps estimate a discretization trend; independent runs are still needed to estimate the uncertainty of that trend, and the uncertainty of a paired difference must be computed from the paired differences themselves rather than by subtracting two unrelated uncertainty bands (Exercise~\ref{ex:8-3}).
+
+\section{Observed orders, extrapolation and the limits of refinement}
+\label{sec:8-extrapolation}
+
+\begin{proposition}[Observed order and Richardson extrapolation]\label{prop:8-richardson}
+Suppose a scalar numerical quantity has the expansion $Q_h=Q+ah^p+bh^{p+1}+O(h^{p+2})$ with $a\ne0$. Then
+\[
+p_{\mathrm{obs}}=\log_2\Bigl|\frac{Q_h-Q_{h/2}}{Q_{h/2}-Q_{h/4}}\Bigr|\longrightarrow p,\qquad Q_{\mathrm{ext}}=Q_{h/2}+\frac{Q_{h/2}-Q_h}{2^p-1}=Q+O(h^{p+1}).
+\]
+\end{proposition}
+
+\begin{proof}
+$Q_h-Q_{h/2}=ah^p(1-2^{-p})+O(h^{p+1})$ and $Q_{h/2}-Q_{h/4}=ah^p2^{-p}(1-2^{-p})+O(h^{p+1})$, whose ratio is $2^p+O(h)$. In $Q_{\mathrm{ext}}=\frac{2^pQ_{h/2}-Q_h}{2^p-1}$ the $h^p$ terms cancel.
+\end{proof}
+
+For the trapezoid rule on smooth functions the expansion has only even powers and the gain is larger (Section~\ref{sec:3-quadrature}). A numerical slope at a single resolution is evidence about that experiment; it does not establish an asymptotic theorem, especially when stochastic noise or model error dominates the differences.
+
+\begin{example}[An error that refinement cannot see]\label{exa:8-field}
+For a deterministic field with additive parameter error $\delta$, consider $\dot x=1+\delta$ on $[0,T]$, $x(0)=0$, relative to the intended field $1$. Euler integrates the implemented constant drift exactly at every $h$. Its endpoint error relative to the intended target is $T|\delta|$, and successive grid differences vanish. Refinement cannot detect a common field error. Conversely, with an exact field and a wrong initial distribution, all grid refinements can consistently approximate the wrong output law. A useful numerical design therefore varies score approximation, time resolution, initialization and Monte Carlo replication separately against tractable targets.
+\end{example}
+
+\begin{bridge}{stochastic samplers}
+Reverse-time SDE samplers are Euler--Maruyama or exponential integrators of the reverse SDE; their analyses bound a KL or Wasserstein error by score error, discretization error and initialization error \citep{chen2023score,li2024}. The OU example shows that even exact drifts produce discretization bias in the stationary law; coupled refinements estimate strong errors; multilevel ideas apply to expensive sampling of expectations; and Example~\ref{exa:8-field} is why a trained sampler cannot be validated by grid refinement alone.
+\end{bridge}
+
+\begin{caution}
+Specify the coupling: independent fine and coarse paths do not measure strong error, and a weak-error experiment needs a test function. Do not combine the standard errors of two runs that share random numbers as if they were independent.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item Euler--Maruyama: strong order $\frac12$, weak order one on finite horizons; for OU its stationary variance is $(1-\gamma h/2)^{-1}$.
+\item Coupled refinements sum fine increments into coarse ones; the strong error ratio $\approx\sqrt2$ signals order $\frac12$.
+\item Milstein adds $\frac12\sigma\sigma'((\Delta W)^2-h)$ and has strong order one in the scalar case.
+\item MLMC: allocate $N_\ell\propto\sqrt{V_\ell/C_\ell}$; cost $\eps^{-2}(\sum_\ell\sqrt{V_\ell C_\ell})^2$, i.e.\ $O(\eps^{-2}\log^2\eps)$ for Euler--Maruyama.
+\item Balance bias and variance: cost $\eps^{-2-1/p}$ for a weak order-$p$ scheme; observed orders and extrapolation need an asymptotic expansion; refinement cannot detect field or initialization errors.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet{higham2001} is an algorithmic introduction with reproducible experiments; \citet[Chapters~9--14]{kloeden1992} develops stochastic Taylor expansions, strong and weak schemes; \citet{giles2008} introduced multilevel Monte Carlo path simulation.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:8-1}
+\lvl{A} For Euler--Maruyama on the OU equation with $\gamma=2$, choose a step yielding stationary variance at most $1.05$ and greater than or equal to one.\sol{8-1}
+\end{exercise}
+
+\begin{exercise}[Allocate a fixed Monte Carlo budget]\label{ex:8-2}
+\lvl{A} Two independent level estimates have per-sample variances $V_0=1$, $V_1=1/16$ and costs $C_0=1$, $C_1=4$. With 120 units of work, derive the optimal real-valued allocation, find an exact integer allocation, and compare its variance with equal sample counts.\sol{8-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:8-3}
+\lvl{A} If $Z$ has variance one and a simulated difference on nested grids satisfies $D_h=hZ+h^2$, compute its mean and standard error over $M$ paired runs assuming $\E Z=0$. Estimate the scaling of $M$ needed to resolve its mean.\sol{8-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:8-4}
+\lvl{B} Write the Milstein step for geometric Brownian motion and show that it agrees with the expansion of the exact factor $\exp((\mu-\sigma^2/2)h+\sigma\Delta W)$ up to terms of order $h^{3/2}$ (counting $\Delta W$ as order $h^{1/2}$), whereas Euler--Maruyama misses a term of order $h$.\sol{8-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:8-5}
+\lvl{B} A sampler gives $Q_h=0.5321$, $Q_{h/2}=0.5130$, $Q_{h/4}=0.5034$ for a test expectation. Compute the observed order and the extrapolated value assuming $p=1$, and state what additional information would make the extrapolation trustworthy.\sol{8-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:8-6}
+\lvl{C} For Euler--Maruyama on $\dd X=-\gamma X\dd t+\sqrt{2\gamma}\dd W$ with $X_0=x$, compute $\E X_n^2$ exactly and compare with $\E X_{t_n}^2$ for the exact process. Show that the weak error for $\varphi(x)=x^2$ at fixed $T=nh$ is $O(h)$ uniformly in $T$, and identify its limit as $T\to\infty$.\sol{8-6}
+\end{exercise}
+
+\chapter{End-to-end experiments with analytic oracles}
+\label{ch:9}
+
+A trained generative sampler combines a learned field, a time discretization, an initialization and Monte Carlo sampling, and its output error mixes all four. Separating them requires problems in which every component is known exactly. Gaussian and Gaussian-mixture targets provide such oracles: their noised marginals, scores, probability-flow maps and posteriors are explicit. This chapter builds these oracles, uses them to measure observed orders of deterministic samplers, lays out an experimental design that varies one error source at a time, and works through a posterior-sampling benchmark whose numerical bias and Monte Carlo uncertainty can be predicted before the sampler is run.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item derive the probability-flow drift and exact endpoint map of a Gaussian heat flow, and use them to measure observed orders;
+\item derive the exact score of a Gaussian mixture under heat smoothing, and its conditional version for a linear Gaussian observation;
+\item design experiments that isolate discretization, score, particle, probe and initialization errors;
+\item compute the exact bias and standard error of a deterministic posterior sampler on a Gaussian benchmark, and allocate steps and particles for a target accuracy.
+\end{itemize}
+\end{objectives}
+
+\section{A Gaussian oracle and observed orders}
+\label{sec:9-gauss}
+
+For $p_0=\Gauss(0,1)$ and additive heat noise, $p_t=\Gauss(0,1+t)$ and the probability-flow velocity is $v_t(x)=-\frac12\nabla\log p_t(x)=\frac x{2(1+t)}$ (PRE-06, Proposition~8.6). Generating backwards from $T=1$, set $u=1-t$. Then the sampler solves $\frac{\dd x}{\dd u}=-v_{1-u}(x)$, i.e.\
+\[
+x'(u)=f(u,x)=-\frac x{2(2-u)},\qquad x(u)=x(0)\sqrt{\frac{2-u}2},
+\]
+so the exact terminal value from $x(0)=\sqrt2$ equals $1$, and a draw from $\Gauss(0,2)$ is mapped exactly to a draw from $\Gauss(0,1)$. The following script checks the Gaussian oracle and measures general orders on the separate test equation $x'=x$, $x(0)=1$. A special field can cancel leading error terms, so an order experiment on a single Gaussian flow can show a higher observed order than the general guarantee.
+
+\begin{lstlisting}
+from math import e, log2, sqrt
+
+def drift(u, x):
+    return -x / (2.0 * (2.0 - u))
+
+def euler(f, t, x, h):
+    return x + h * f(t, x)
+
+def midpoint(f, t, x, h):
+    return x + h * f(t + h / 2, x + (h / 2) * f(t, x))
+
+def rk4(f, t, x, h):
+    k1 = f(t, x)
+    k2 = f(t + h / 2, x + h * k1 / 2)
+    k3 = f(t + h / 2, x + h * k2 / 2)
+    k4 = f(t + h, x + h * k3)
+    return x + h * (k1 + 2 * k2 + 2 * k3 + k4) / 6
+
+def integrate(step, f, x, n):
+    h = 1.0 / n
+    for i in range(n):
+        x = step(f, i * h, x, h)
+    return x
+
+def exp_drift(t, x):
+    return x
+
+for step, order in [(euler, 1), (midpoint, 2), (rk4, 4)]:
+    coarse = abs(integrate(step, exp_drift, 1.0, 32) - e)
+    fine = abs(integrate(step, exp_drift, 1.0, 64) - e)
+    estimate = log2(coarse / fine)
+    print(step.__name__, f"{estimate:.3f}")
+    assert abs(estimate - order) < 0.15
+    assert abs(integrate(step, drift, sqrt(2.0), 64) - 1) < 0.01
+\end{lstlisting}
+
+\section{A multimodal oracle}
+\label{sec:9-mixture}
+
+\begin{proposition}[Score of a smoothed symmetric mixture]\label{prop:9-mixture}
+Let $p_0=\frac12\Gauss(-m,aI)+\frac12\Gauss(m,aI)$ on $\R^d$ with $a>0$, and let $p_t=p_0*\Gauss(0,tI)$. With $q=a+t$,
+\[
+s_t(x)=\nabla\log p_t(x)=\frac{m\tanh(m^\top x/q)-x}q .
+\]
+\end{proposition}
+
+\begin{proof}
+Heat smoothing adds $tI$ to each component covariance, so $p_t=\frac12\Gauss(-m,qI)+\frac12\Gauss(m,qI)$. Pulling out the common factor $\exp(-(|x|^2+|m|^2)/(2q))$ leaves $p_t(x)\propto e^{-|x|^2/(2q)}\cosh(m^\top x/q)$ with an $x$-independent constant. Differentiating the logarithm gives $-x/q+\tanh(m^\top x/q)\,m/q$.
+\end{proof}
+
+The $\tanh$ is the difference of the two posterior component probabilities; it should be evaluated as such (or with the log-sum-exp shift of Proposition~\ref{prop:1-lse}) for components with different weights or covariances. For an observation $Y=HX_0+\eps$ with Gaussian noise, Bayes' rule gives posterior mixture weights proportional to the prior weights times the component-specific Gaussian likelihoods of $y$, and PRE-05 gives both conditional means and covariances of each component. Adding $tI$ to each posterior component covariance gives the conditional heat marginal (Exercise~\ref{ex:9-4}). This supplies separate unconditional and conditional oracles with genuinely nonlinear scores.
+
+\section{An experimental design}
+\label{sec:9-design}
+
+\begin{enumerate}
+\item Fix the oracle score and terminal law, then vary the time step to isolate discretization.
+\item Hold the solver step fixed at a small value and replace the oracle by $\widehat s_t$. Use independently drawn oracle states to quantify the mean squared score error and compare it with generated-moment errors.
+\item Fix the field and solver, vary the number of particles, and report variation across independent runs. For one-dimensional marginals compare quantiles or empirical Wasserstein distances. Use exact conditional draws as a reference when available.
+\end{enumerate}
+Sampling exactly from the known terminal law removes prior mismatch by construction. A real sampler starting from a surrogate law introduces another error term (Exercise~\ref{ex:9-1}). See \citet{song2021,zach2026} for the modelling and benchmark context.
+
+\paragraph{Checks before reporting a solver comparison.} Compare automatic-differentiation products with centred directional differences over a sweep of step sizes, and use the dot-product test between JVPs and VJPs (Section~\ref{sec:6-tests}). Then vary one quantity at a time:
+
+\medskip
+\noindent\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.27\textwidth}X@{}}
+\toprule
+Quantity varied & Comparison with an oracle\\
+\midrule
+Solver tolerance or step & Keep initial draws and the score fixed. Compare states at matching times and count field evaluations.\\
+Score estimator & Keep the grid fixed and test score errors on independent draws from the true marginal at each reported noise scale.\\
+Particle count & Replicate whole runs with independent seeds. Compare diagnostics to exact posterior diagnostics.\\
+Trace probes & Freeze states and compare repeated probe averages against an exact trace in small dimension.\\
+Terminal approximation & With an oracle score and a fine grid, compare a known terminal law with the proposed initialization.\\
+\bottomrule
+\end{tabularx}
+
+\section{A posterior benchmark with an exact error budget}
+\label{sec:9-benchmark}
+
+Here is a scalar inverse problem whose exact score, time change and terminal error can all be checked by hand. Take $X_0\sim\Gauss(0,1)$ and $Y=X_0+\eps$ with independent $\eps\sim\Gauss(0,1)$, and condition on $Y=2$. The posterior at data time is $\Gauss(m,v)$ with $m=1$, $v=\frac12$. Add independent Brownian noise up to time $T=1$. The conditional density at time $t$ is $\Gauss(m,v+t)$, so the forward probability-flow velocity is $(x-m)/(2(v+t))$. In increasing reversed time $u=1-t$, the deterministic sampler solves
+\[
+z'(u)=-\frac{z(u)-m}{2(v+1-u)},\qquad z(0)\sim\Gauss(m,v+1).
+\]
+The exact endpoint is $m+c(z(0)-m)$ with $c=\sqrt{v/(v+1)}$. Any deterministic affine numerical integrator on this linear field gives $m+c_h(z(0)-m)$; for explicit Euler with $h=1/K$,
+\[
+c_h=\prod_{k=0}^{K-1}\Bigl(1-\frac h{2(v+1-kh)}\Bigr).
+\]
+
+\begin{proposition}[Exact error budget]\label{prop:9-budget}
+For the observable $\varphi(z)=(z-m)^2$, the numerical bias is $B_h=(v+1)c_h^2-v$, and the empirical average of $\varphi$ over $M$ independent starts has variance $2(v+1)^2c_h^4/M$. Hence the predicted root-mean-squared error is
+\[
+\sqrt{B_h^2+2(v+1)^2c_h^4/M}.
+\]
+Moreover $c_h^2=c^2\bigl(1+\frac h{4v(v+1)}+O(h^2)\bigr)$, so $B_h=\frac h{4(v+1)}+O(h^2)$; for $v=\frac12$, $B_h=\frac h6+O(h^2)$.
+\end{proposition}
+
+\begin{proof}
+The output $m+c_h(z(0)-m)$ is Gaussian with mean $m$ and variance $(v+1)c_h^2$, so $\E\varphi=(v+1)c_h^2$, and $\varphi$ of a centred Gaussian with variance $s^2$ has variance $2s^4$. For the expansion, $\log c_h=\sum_k\log(1-hg(kh))$ with $g(s)=\frac1{2(v+1-s)}$. Expanding the logarithm and comparing the left-endpoint Riemann sums with integrals,
+\[
+\log c_h=-\int_0^1g-\frac h2(g(0)-g(1))-\frac h2\int_0^1g^2+O(h^2)=\log c+\frac h{4v(v+1)}-\frac h{8v(v+1)}+O(h^2),
+\]
+using $\int_0^1g=\frac12\log\frac{v+1}v$, $g(0)-g(1)=-\frac1{2v(v+1)}$ and $\int_0^1g^2=\frac1{4v(v+1)}$. Thus $c_h^2=c^2(1+\frac h{4v(v+1)}+O(h^2))$ and $B_h=(v+1)c^2\frac h{4v(v+1)}=\frac h{4(v+1)}+O(h^2)$, which is $\frac h6$ for $v=\frac12$.
+\end{proof}
+
+The output mean is $m$ at every resolution and would be incapable of detecting this particular bias. The expression distinguishes a grid-refinement experiment at fixed $M$ from a particle-count experiment at fixed grid (Figure~\ref{fig:9-budget}).
+
+\begin{lstlisting}
+from math import prod, sqrt
+
+def posterior_error(steps, particles):
+    if steps < 1 or particles < 1:
+        raise ValueError("Use positive counts.")
+    v, T = 0.5, 1.0
+    h = T / steps
+    factor = prod(1 - h / (2 * (v + T - k*h))
+                  for k in range(steps))
+    output_var = (v + T) * factor**2
+    bias = output_var - v
+    se = sqrt(2 / particles) * output_var
+    return bias, se, sqrt(bias**2 + se**2)
+
+for steps in (1, 8, 64):
+    print(steps, posterior_error(steps, 1024))
+bias64, se64, _ = posterior_error(64, 1024)
+assert abs(64 * bias64 - 1 / 6) < 0.01          # B_h ~ h/6
+assert abs(se64 - sqrt(2 / 1024) * 0.5) < 1e-3  # limiting standard error
+\end{lstlisting}
+
+\begin{figure}[htbp]\centering
+\setlength{\unitlength}{1mm}
+\begin{picture}(100.000,50.000)
+\linethickness{0.3pt}
+\polyline(96.000,11.000)(16.000,11.000)(16.000,44.000)
+\polyline(16.000,11.000)(16.000,10.000)
+\put(16.000,9.000){\makebox(0,0)[t]{\footnotesize 0}}
+\polyline(53.736,11.000)(53.736,10.000)
+\put(53.736,9.000){\makebox(0,0)[t]{\footnotesize 1}}
+\polyline(91.472,11.000)(91.472,10.000)
+\put(91.472,9.000){\makebox(0,0)[t]{\footnotesize 2}}
+\polyline(16.000,11.000)(15.000,11.000)
+\put(14.000,11.000){\makebox(0,0)[r]{\footnotesize -3}}
+\polyline(16.000,24.750)(15.000,24.750)
+\put(14.000,24.750){\makebox(0,0)[r]{\footnotesize -2}}
+\polyline(16.000,38.500)(15.000,38.500)
+\put(14.000,38.500){\makebox(0,0)[r]{\footnotesize -1}}
+\put(56.000,1.000){\makebox(0,0)[b]{\footnotesize $\log_{10} K$}}
+\put(16.000,46.000){\makebox(0,0)[bl]{\footnotesize $\log_{10}$ error}}
+{\color{blue!65!black}\linethickness{0.8pt}\polyline(16.000,41.550)(27.360,37.595)(38.719,33.435)(50.079,29.235)(61.438,25.050)(72.798,20.884)(84.158,16.731)(95.517,12.584)}
+{\color{red!70!black}\linethickness{0.8pt}\polyline(16.000,31.203)(27.360,30.432)(38.719,29.975)(50.079,29.733)(61.438,29.609)(72.798,29.547)(84.158,29.516)(95.517,29.500)}
+\end{picture}
+\par{\footnotesize \textcolor{blue!65!black}{\rule{1em}{0.7pt}}\ absolute bias\qquad \textcolor{red!70!black}{\rule{1em}{0.7pt}}\ standard error}
+\caption{Exact error components $|B_h|$ and $\sqrt{2/M}\,(v+1)c_h^2$ for the Euler posterior benchmark at $M=1{,}024$ independent starts, against the number of steps $K$. Refinement reduces bias while sampling variability approaches a positive limit.}\label{fig:9-budget}
+\end{figure}
+
+\begin{bridge}{from oracle tests to research claims}
+A claim that a new sampler is ``more accurate'' must state the error measure, the reference, and the budget of function evaluations, and should survive the oracle tests of this chapter before benchmark comparisons on real data. Theoretical analyses of accelerated samplers \citep{li2024} and benchmark studies of posterior sampling \citep{zach2026} separate time discretization, score approximation and distributional error criteria in exactly this way; the scalar benchmark lets one change the grid and the number of simulated paths independently and compare measured errors with the predicted budget.
+\end{bridge}
+
+\begin{caution}
+A sampler that converges under grid refinement converges to the law determined by its field and its initialization. With a wrong initialization (Exercise~\ref{ex:9-2}) or a biased field (Example~\ref{exa:8-field}), refinement converges confidently to the wrong answer.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item Gaussian heat flows give explicit probability-flow drifts and endpoint maps; measure observed orders on generic test equations, since special fields can cancel error terms.
+\item Smoothed symmetric Gaussian mixtures have score $(m\tanh(m^\top x/q)-x)/q$; linear Gaussian observations give explicit posterior mixtures.
+\item Vary step, score, particles, probes and initialization one at a time against an oracle.
+\item In the posterior benchmark, bias $\approx h/6$ and standard error $\approx\sqrt{2/M}\,v$: refinement and replication address different error components.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet{higham2001} models reproducible numerical experiments for SDEs; \citet{li2024} analyzes accelerated diffusion samplers and the interplay of time discretization and score error; \citet{zach2026} builds a statistical benchmark for diffusion posterior sampling.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:9-1}
+\lvl{A} Change the lab's terminal law to $\Gauss(0,1)$ while keeping the same reverse drift. Compute the limiting output covariance as the discretization vanishes.\sol{9-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:9-2}
+\lvl{A} Suppose a deterministic sampler uses the exact conditional flow of the posterior benchmark but starts from $\Gauss(0,2)$ instead of $\Gauss(1,3/2)$. Compute its output mean and variance.\sol{9-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:9-3}
+\lvl{A} Verify that $x(u)=x(0)\sqrt{(2-u)/2}$ solves the Gaussian oracle ODE, and compute the exact Euler output $\prod_k(1-\frac h{2(2-kh)})\sqrt2$ for $K=1$ and $K=2$.\sol{9-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:9-4}
+\lvl{B} In one dimension let $X_0\sim\frac12\Gauss(-\mu,a)+\frac12\Gauss(\mu,a)$ and $Y=X_0+\eps$, $\eps\sim\Gauss(0,r)$. Compute the posterior of $X_0$ given $Y=y$ as a two-component mixture (weights, means, variances), and write the conditional score of the heat-smoothed posterior at time $t$.\sol{9-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:9-5}
+\lvl{B} For the posterior benchmark with general $v>0$, show $B_h=\frac h{4(v+1)}+O(h^2)$ directly from the expansion of $\log c_h$, and check numerically that $KB_{1/K}\to\frac16$ for $v=\frac12$.\sol{9-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:9-6}
+\lvl{C} \emph{Allocating steps and particles.} In the posterior benchmark with $v=\frac12$, approximate the bias by $1/(6K)$ and the standard error by $1/\sqrt{2M}$. Minimize the cost $KM$ subject to a predicted root-mean-squared error at most $\eps$, and evaluate the optimal $K$ and $M$ for $\eps=0.01$. Which fraction of the squared error budget goes to bias at the optimum?\sol{9-6}
+\end{exercise}
+
+\backmatter
+
+\chapter{Worked solutions}
+
+\section*{Chapter \ref{ch:1}: Floating-point arithmetic, conditioning, and stability}
+
+\solhead{1-1} Subtract the maximum $-1000$ and divide $(1,e^{-1},e^{-2})$ by its sum $1+e^{-1}+e^{-2}\approx1.5032$, giving weights $\approx(0.6652,0.2447,0.0900)$. A simultaneous additive shift of all entries leaves these weights unchanged. The log-sum-exp is $-1000+\log(1.5032)\approx-999.592$.
+
+\solhead{1-2} $\kappa_{\sqrt{}}=\frac12$ everywhere (well conditioned); $\kappa_{\exp}(x)=|x|$, large for large $|x|$; $\kappa_{\log}(x)=1/|\log x|$, large near $x=1$; for $f(x)=1-\cos x$, $\kappa=\frac{|x\sin x|}{1-\cos x}\to2$ as $x\to0$, so the \emph{problem} is well conditioned near zero, but the formula $1-\cos x$ cancels catastrophically there. The identity $1-\cos x=2\sin^2(x/2)$ avoids the subtraction.
+
+\solhead{1-3} The one-pass formula subtracts two numbers of size about $10^{16}$ whose difference is the variance $2/3$. Each is computed with an absolute rounding error of order $u\cdot10^{16}\approx1$ (the spacing of doubles near $10^{16}$ is $2$), so the result can be off by order one, or even negative. The two-pass formula subtracts $\bar x$ first; the deviations $-1,0,1$ are exact and the result $2/3$ is accurate. In general the one-pass formula has relative error of order $u(\bar x^2+s^2)/s^2$, the condition number of the variance computed this way.
+
+\solhead{1-4} Let $P=\prod_{k\le m}(1+\delta_k)$. Then $(1-u)^m\le P\le(1+u)^m$. Since $e^x\le1/(1-x)$ for $x<1$, $(1+u)^m\le e^{mu}\le\frac1{1-mu}=1+\gamma_m$, and by Bernoulli's inequality $(1-u)^m\ge1-mu\ge1-\gamma_m$. Hence $|P-1|\le\gamma_m$. In pairwise summation each $x_i$ passes through $\lceil\log_2n\rceil$ additions on its way to the root of the summation tree, so the same argument gives the factor $\gamma_{\lceil\log_2n\rceil}$.
+
+\solhead{1-5} $\det\Sigma=\det L\det L^\top=\prod_iL_{ii}^2$ because $L$ is triangular, and $(x-m)^\top(LL^\top)^{-1}(x-m)=|L^{-1}(x-m)|^2$. The singular values of $L$ are the square roots of the eigenvalues of $LL^\top=\Sigma$, so $\kappa_2(L)=\kappa_2(\Sigma)^{1/2}$. A triangular solve with $L$ is backward stable with error governed by $\kappa(L)$, and $\log\det$ is a sum of logarithms without overflow, whereas forming $\Sigma^{-1}$ costs more, loses accuracy at the level $\kappa(\Sigma)u$, and does not give the log-determinant.
+
+\solhead{1-6} $p(x)=\sum_k\pi_k\Gauss(x;\mu_k,\sigma^2)$ and $\nabla\log p(x)=\sum_kw_k(x)\frac{\mu_k-x}{\sigma^2}$ with responsibilities $w=\mathrm{softmax}(a(x))$. Computing $w_k=\pi_k\Gauss(x;\mu_k,\sigma^2)/p(x)$ directly underflows both numerator and denominator to zero when $|x-\mu_k|\gtrsim38\sigma$ (since $e^{-745}$ is below the smallest double), returning $0/0=$ NaN. The shifted softmax keeps the largest weight equal to one, so the computed responsibilities tend to the indicator of the component with the largest log weight, and the score tends to $(\mu_k-x)/\sigma^2$ for that component, which is the correct limit.
+
+\section*{Chapter \ref{ch:2}: Nonlinear equations, fixed points, and linear solves}
+
+\solhead{2-1} $x^+-\sqrt a=\frac{x^2+a-2x\sqrt a}{2x}=\frac{(x-\sqrt a)^2}{2x}$. From $x_0=2$: $x_1=1.5$, $x_2\approx1.41667$, $x_3\approx1.4142157$, $x_4\approx1.41421356237469$, $x_5$ correct to machine precision. The errors $0.586,\,0.086,\,2.5\times10^{-3},\,2.1\times10^{-6},\,1.6\times10^{-12},\,<10^{-16}$ show the squaring; five iterations suffice.
+
+\solhead{2-2} The midpoint error after $k$ steps is at most $80\cdot2^{-k-1}$, which is below $10^{-12}$ once $2^{k+1}\ge8\times10^{13}$, i.e.\ $k\ge46$. The safeguarded Newton lab converges in seven steps; bisection is slower but needs neither derivatives nor a good starting point.
+
+\solhead{2-3} Write $F=(x-r)^qg$. Then $F'=(x-r)^{q-1}(qg+(x-r)g')$ and $\frac F{F'}=\frac{(x-r)g}{qg+(x-r)g'}$, so $x^+-r=(x-r)\bigl(1-\frac g{qg+(x-r)g'}\bigr)=(x-r)\bigl(1-\frac1q+O(x-r)\bigr)$: linear convergence with ratio $1-1/q$. For the modified step, $x^+-r=(x-r)\bigl(1-\frac{qg}{qg+(x-r)g'}\bigr)=(x-r)\frac{(x-r)g'}{qg+(x-r)g'}=O((x-r)^2)$.
+
+\solhead{2-4} $G(z)=x+hf(z)$ is $hL$-Lipschitz, so a contraction if $hL<1$ (Banach). Newton solves $F(z)=z-x-hf(z)=0$ with $DF=I-hDf$; if $DF$ is invertible at the solution and $Df$ is Lipschitz, Theorem~\ref{thm:2-newtonvec} gives local quadratic convergence for any $h$. For $\dot x=-1000x$, $h=0.01$: $hL=10>1$, so fixed-point iteration diverges, while Newton solves the linear equation $(1+10)z=x$ in one step.
+
+\solhead{2-5} $G(x)=\cos x$ maps $[0.5,1]$ into $[\cos1,\cos0.5]\approx[0.540,0.878]\subseteq[0.5,1]$ and $|G'|=|\sin x|\le\sin1\approx0.8415=q$. The bound is $\frac q{1-q}|x_k-x_{k-1}|\approx5.31\times3.32\times10^{-8}\approx1.8\times10^{-7}$. A contraction constant close to one makes the a posteriori bound five times the last step.
+
+\solhead{2-6} $X_{k+1}=X_k(2I-AX_k)$ gives $I-AX_{k+1}=I-2AX_k+(AX_k)^2=(I-AX_k)^2$, so $\norm{E_k}\le\norm{E_0}^{2^k}$ in any submultiplicative norm. With $X_0=\alpha A^\top$, $AX_0=\alpha AA^\top$ has eigenvalues $\alpha s_i^2$ with $s_i$ the singular values; since $s_{\max}^2\le\norm A_1\norm A_\infty$, the choice $\alpha=1/(\norm A_1\norm A_\infty)$ puts them in $(0,1]$, and the spectral norm of the symmetric matrix $E_0=I-\alpha AA^\top$ is $1-\alpha s_{\min}^2<1$. The iteration uses only matrix multiplications, which are highly parallel and fast on accelerators, and it can be stopped at any accuracy.
+
+\section*{Chapter \ref{ch:3}: Interpolation, quadrature, and finite differences}
+
+\solhead{3-1} By Theorem~\ref{thm:3-interp}, $|e^x-P(x)|\le\frac e6|x(x-\frac12)(x-1)|$. With $y=x-\frac12$ the product is $y(y^2-\frac14)$, whose maximum modulus on $[0,1]$ is $\frac1{12\sqrt3}\approx0.0481$ at $y^2=\frac1{12}$, so the error is at most $0.0218$. At $x=\frac14$ the Lagrange weights are $(0.375,0.75,-0.125)$, so $P(\frac14)=0.375+0.75e^{1/2}-0.125e\approx1.27176$, while $e^{1/4}\approx1.28403$: the actual error $0.0123$ lies below the local bound $\frac e6\cdot\frac3{64}\approx0.0212$.
+
+\solhead{3-2} The leading term $c_2h^2=\frac{e-1}{12}h^2\approx0.001432$ for $h=0.1$, and the actual error $T_{0.1}-(e-1)$ agrees with it to about $10^{-6}$ (the next term is $O(h^4)$). The bound of Proposition~\ref{prop:3-trap} is $e\cdot0.01/12\approx0.00227$: valid, but larger, because it uses $\max f''$ instead of the average of $f''$.
+
+\solhead{3-3} $He_2(x)=x^2-1$ has zeros $\pm1$, and by symmetry and $\E1=1$ the weights are $\frac12,\frac12$. The rule gives $1,0,1,0$ for $\E Z^k$, $k=0,\dots,3$, which are exact. For $Z^4$ it gives $1$ instead of $3$, an error of $2$, equal to $\frac{2!}{4!}\cdot f^{(4)}=\frac2{24}\cdot24$ from Theorem~\ref{thm:3-gauss}.
+
+\solhead{3-4} Expanding around $0$, $h(f(-h)+f(h))=2hf(0)+h^3f''(0)+O(h^5)$ and $\int_{-h}^hf=2hf(0)+\frac{h^3}3f''(0)+O(h^5)$, so the error is $\frac{2h^3}3f''(0)+O(h^5)$. With $T_h=h(f(-h)+f(h))$ and $T_{h/2}=\frac h2(f(-h)+2f(0)+f(h))$, $\frac{4T_{h/2}-T_h}3=\frac h3(f(-h)+4f(0)+f(h))$, Simpson's rule with spacing $h$.
+
+\solhead{3-5} The forward difference has truncation error $\frac{M_2h}2$ and rounding error $\frac{2uM}h$, minimized at $h_*=2\sqrt{uM/M_2}\approx2\times10^{-8}$ for unit scales, with best accuracy $2\sqrt{uMM_2}\approx2\times10^{-8}$. Central differences reach about $u^{2/3}\approx10^{-11}$ and have an error expansion with only even powers, so a sweep shows a clean $h^2$ slope; a forward-difference check can only confirm about half of the significant digits.
+
+\solhead{3-6} $\E f(\mu+\sigma Z)=\E g(Z)$ with $g(z)=f(\mu+\sigma z)$ and $g^{(2m)}(z)=\sigma^{2m}f^{(2m)}(\mu+\sigma z)$; Theorem~\ref{thm:3-gauss} with $\int He_m^2\varphi=m!$ gives the stated error. For $f=\exp$, $\mu=0$, $\sigma=1$, $m=5$ the error is $\frac{5!}{10!}e^\xi\approx3.3\times10^{-5}e^\xi$; numerically it is $4.2\times10^{-5}$. Monte Carlo has root-mean-squared error $\sqrt{(e^2-e)/N}$, equal to this for $N\approx2.7\times10^9$. Five function evaluations replace billions in one dimension; in $d$ dimensions the tensor rule needs $5^d$.
+
+\section*{Chapter \ref{ch:4}: One-step methods for ordinary differential equations}
+
+\solhead{4-1} The computed values are $1.11025$ (midpoint) and $1.1105$ (explicit trapezoid), while the exact value is $1/0.9\approx1.11111$. Explicit trapezoid is closer at this step. Both methods match the coefficients through $h^2$; the difference comes from local cubic error constants on this nonlinear field, and does not indicate a different order.
+
+\solhead{4-2} $x_N=(1+h)^N$ with $N=1/h$. Then $\log x_N=\frac1h\log(1+h)=1-\frac h2+\frac{h^2}3-\dots$, so $x_N=e\cdot e^{-h/2+O(h^2)}=e(1-\frac h2)+O(h^2)$ and $e-x_N=\frac e2h+O(h^2)$, first order as predicted by Theorem~\ref{thm:4-global}.
+
+\solhead{4-3} $b^\top\mathbf1=\frac14+\frac34=1$; $b^\top c=\frac34\cdot\frac23=\frac12$; $b^\top c^2=\frac34\cdot\frac49=\frac13$; $Ac=(0,0,\frac23\cdot\frac13)^\top$, so $b^\top Ac=\frac34\cdot\frac29=\frac16$. On $\dot x=\lambda x$ the stability function of an explicit method is $1+zb^\top\mathbf1+z^2b^\top A\mathbf1+z^3b^\top A^2\mathbf1$ with $A\mathbf1=c$, $A^2\mathbf1=Ac$, here $1+z+\frac{z^2}2+\frac{z^3}6=e^z+O(z^4)$: order three.
+
+\solhead{4-4} $|k_1(x)-k_1(y)|\le L|x-y|$; the stage arguments differ by at most $(1+\frac{hL}2)|x-y|$, so $|k_2(x)-k_2(y)|\le L(1+\frac{hL}2)|x-y|$; hence $|\Psi_h(x)-\Psi_h(y)|\le(1+hL+\frac12h^2L^2)|x-y|\le(1+L'h)|x-y|$ with $L'=L(1+\frac12h_{\max}L)$. Theorem~\ref{thm:4-global} gives $\norm{x_n-x(t_n)}\le Ch^2(e^{L'T}-1)/L'$.
+
+\solhead{4-5} One step has error $Ch^{p+1}+O(h^{p+2})$; two half steps have $2C(h/2)^{p+1}+O(h^{p+2})$, since the first half-step error is propagated with a factor $1+O(h)$. Their difference is $\delta=C h^{p+1}(1-2^{-p})+O(h^{p+2})$, and the error of the half-step result is $2^{-p}Ch^{p+1}=\delta/(2^p-1)$ to leading order. Since $e\propto h^{p+1}$, requiring $e_{\mathrm{new}}=\mathrm{tol}$ gives $h_{\mathrm{new}}=h(\mathrm{tol}/e)^{1/(p+1)}$. For the error per unit time, $e/h\propto h^p$, and the exponent becomes $1/p$.
+
+\solhead{4-6} The exact solution satisfies $x(t+h)=e^{h\lambda}x(t)+\int_0^he^{(h-s)\lambda}N(x(t+s))\dd s$ and the scheme replaces $N(x(t+s))$ by $N(x(t))$. Since $e^{(h-s)\lambda}\le1$ and $|N(x(t+s))-N(x(t))|\le Ls\sup|\dot x|$, the defect is at most $\frac12Lh^2\sup|\dot x|$; after an initial transient the exact solution is slow and $\sup|\dot x|$ is moderate even for large $|\lambda|$. For the error, $e_{n+1}=e^{h\lambda}e_n+h\varphi_1(h\lambda)(N(x_n)-N(x(t_n)))+d_n$, and for $h\lambda\le0$, $0<\varphi_1(h\lambda)\le1$ and $e^{h\lambda}\le1$, so $|e_{n+1}|\le(1+hL)|e_n|+|d_n|$ with no restriction on $h|\lambda|$. Explicit Euler has amplification $|1+h\lambda|+hL$, which exceeds one unless $h|\lambda|\le2$.
+
+\section*{Chapter \ref{ch:5}: Stiffness, implicit methods, and grids for evolution equations}
+
+\solhead{5-1} $R(-3)=-2$, so the numerical magnitude doubles per step while the exact magnitude shrinks by $e^{-3}$ each step. Non-growth requires $|1-10h|\le1$, i.e.\ $h\le0.2$, with monotone decay for $h<0.1$.
+
+\solhead{5-2} The constant mode has factor one and the alternating mode has factor $1-4r$. Thus $U_j^n=1+0.1(1-4r)^n(-1)^j$. At $r=0.75$ the alternating magnitude doubles each step; the minimum becomes $1-0.1\cdot2^n$, first negative at $n=4$. Periodicity and the even grid make the alternating component sum to zero for every $n$, so total mass is exactly preserved throughout the instability, illustrating why conservation alone is an incomplete solver test.
+
+\solhead{5-3} $24R(-x)=x^4-4x^3+12x^2-24x+24=(x^2-2x)^2+8(x^2-3x+3)>0$, since $x^2-3x+3$ has negative discriminant. So $|R(-x)|\le1$ iff $R(-x)\le1$, and bisection on $R(-x)=1$ in $[2,3]$ gives $x\approx2.785$. For $\lambda=-1000$, RK4 needs $h\le2.785\times10^{-3}$.
+
+\solhead{5-4} For an explicit method $R(z)=1+z+\dots$ is a nonconstant polynomial, so $|R(z)|\to\infty$ as $z\to-\infty$ along the real axis, and A-stability fails. For the implicit midpoint rule on $\dot x=\lambda x$, $x_{n+1}=x_n+\frac z2(x_n+x_{n+1})$, i.e.\ $x_{n+1}=\frac{1+z/2}{1-z/2}x_n$, the same function as for the trapezoid rule.
+
+\solhead{5-5} The backward Euler equation $z=x_n-h\nabla V(z)$ is the first-order condition $\nabla V(z)+\frac1h(z-x_n)=0$ of the strictly convex function $\Phi(z)=V(z)+\frac1{2h}\norm{z-x_n}^2$, which has a unique minimizer when it is coercive (as here, being strongly convex). Comparing $\Phi$ at its minimizer $x_{n+1}$ and at $x_n$ gives $V(x_{n+1})+\frac1{2h}\norm{x_{n+1}-x_n}^2\le V(x_n)$, for every $h>0$.
+
+\solhead{5-6} (a) On $U_j=e^{ij\xi}$ the amplification factor is $g(\xi)=1-\nu+\nu e^{-i\xi}$, with $|g|^2=(1-\nu)^2+\nu^2+2\nu(1-\nu)\cos\xi=1-2\nu(1-\nu)(1-\cos\xi)$. This is at most one for all $\xi$ iff $\nu(1-\nu)\ge0$, i.e.\ $0\le\nu\le1$. (b) Insert a smooth $u$ into the scheme and expand: $\frac{u(t+h)-u(t)}h=u_t+\frac h2u_{tt}+O(h^2)$ and $\frac{u(x)-u(x-\Delta x)}{\Delta x}=u_x-\frac{\Delta x}2u_{xx}+O(\Delta x^2)$. So the scheme solves $u_t+cu_x=\frac{c\Delta x}2u_{xx}-\frac h2u_{tt}+\dots$; using $u_{tt}=c^2u_{xx}$ from the leading-order equation gives $u_t+cu_x=\frac{c\Delta x}2(1-\nu)u_{xx}$. (c) At $\nu=1$ the update is $U_j^{n+1}=U_{j-1}^n$, an exact shift along characteristics, with zero artificial diffusion; as $\nu\to0$ the coefficient tends to $c\Delta x/2$, and more steps are taken per unit time, each smoothing the profile.
+
+\section*{Chapter \ref{ch:6}: Automatic differentiation}
+
+\solhead{6-1} $\nabla\ell(x)=-C^{-1}(x-m)$, so the Hessian--vector product is $-C^{-1}v$. Compute it by solving $Cu=v$ (with a Cholesky factor) and returning $-u$; as a JVP of the gradient it is obtained without forming $C^{-1}$.
+
+\solhead{6-2} At $(a,b)=(1,2)$: $u=2$, $L=\sin2+4$. Forward mode with tangent $(\dot a,\dot b)$: $\dot u=b\dot a+a\dot b$ and $\dot L=(\cos u+2u)\dot u$, so the tangents $(1,0)$ and $(0,1)$ give $\partial_aL=2(\cos2+4)\approx7.1677$ and $\partial_bL=\cos2+4\approx3.5839$, using two passes. Reverse mode: $\bar L=1$, $\bar u=\cos2+4$ (sum over both paths), $\bar a=\bar ub$, $\bar b=\bar ua$, the same values in one pass.
+
+\solhead{6-3} $\partial_i\mathrm{lse}(a)=e^{a_i}/\sum_je^{a_j}=\mathrm{softmax}(a)_i$, so $D\,\mathrm{lse}(a)$ is the row vector $\mathrm{softmax}(a)^\top$. The VJP with cotangent $\bar y\in\R$ is $\bar y\,\mathrm{softmax}(a)$ and the JVP with tangent $v$ is $\ip{\mathrm{softmax}(a)}v$. Both should reuse the shifted softmax of Proposition~\ref{prop:1-lse}.
+
+\solhead{6-4} The exact trace needs the $d$ diagonal entries: $d=10^4$ JVPs ($e_i^\top(DF\,e_i)$) or $d$ VJPs, each costing a small multiple of $C$, i.e.\ about $10^4\cdot cC$. Forming the Jacobian costs the same $d$ products plus $d^2=10^8$ storage. A Hutchinson estimate with $K$ probes costs $KcC$. For $F:\R^d\to\R^m$ the full Jacobian costs $d$ JVPs or $m$ VJPs, so reverse mode wins when $m<d$ (few outputs), forward mode when $d<m$; for $d=m$ they tie in arithmetic, and forward mode needs less memory.
+
+\solhead{6-5} Induct over the program. If each input of an operation carries the pair (value, directional derivative along $v$), then sums give $(a+b)+(\dot a+\dot b)\eps$, products $(ab)+(a\dot b+\dot ab)\eps$ because $\eps^2=0$, and a unary function $g(a)+g'(a)\dot a\eps$, which are the value and the directional derivative of the result by the sum, product and chain rules. Starting from $x+v\eps$, whose tangent is $v$, the output therefore carries $DF(x)v$.
+
+\solhead{6-6} Keeping every $k$th state needs $N/k$ stored states. During the reverse pass each segment of $k$ steps is recomputed from its checkpoint and its $k$ states are kept while it is reversed, so the peak memory is about $(N/k+k)s$, and the total recomputation is about $N$ steps, one extra forward pass. The function $N/k+k$ is minimized at $k=\sqrt N$, with memory $2\sqrt Ns$. Recursively, store the midpoint of the trajectory, reverse the second half, then recompute and reverse the first half: the recursion depth is $\log_2N$, so $O(\log N)$ states are stored, and each level recomputes $O(N)$ steps, $O(N\log N)$ in total. Griewank's binomial checkpointing optimizes this trade-off for a given memory budget \citep{griewank2008}.
+
+\section*{Chapter \ref{ch:7}: Sensitivities, adjoints, and trace estimation}
+
+\solhead{7-1} With $Nh=T$, the final state is $(1+h\theta)^N$ and its derivative is $Nh(1+h\theta)^{N-1}$. The continuous derivative is $Te^{T\theta}$. The first tends to the second at fixed $T$ as $h\to0$, with an $O(h)$ discrepancy (Example~\ref{exa:7-euler}).
+
+\solhead{7-2} For diagonal $J$, $z^\top Jz=\sum_jJ_{jj}z_j^2$. Rademacher squares equal one, so the estimate is exact with variance zero. Independent Gaussian squares each have variance two, giving $2\sum_jJ_{jj}^2$, in agreement with Proposition~\ref{prop:7-hutch}.
+
+\solhead{7-3} For independent uniform signs $z_1,z_2$, the estimator is $\tr J+2bz_1z_2$. The product is a uniform sign, so the variance is $4b^2$, or $4b^2/K$ for an independent average. Diagonal terms have zero Rademacher probe variance irrespective of their size.
+
+\solhead{7-4} With $S=\partial_\theta x$, $\frac{\dd}{\dd t}(a^\top S)=-a^\top D_xfS-\nabla\ell^\top S+a^\top(D_xfS+D_\theta f)=a^\top D_\theta f-\nabla\ell(x)^\top S$. Integrating, $a(T)^\top S(T)+\int_0^T\nabla\ell^\top S\dd t=a(0)^\top S(0)+\int_0^Ta^\top D_\theta f\dd t$. The left side is the transposed gradient of $\int_0^T\ell(x)\dd t+L(x(T))$, which proves the claim. Equivalently, adjoin the state $\dot c=\ell(x)$ and use a terminal loss $c(T)+L(x(T))$.
+
+\solhead{7-5} For $\Psi_h(x)=x+hf(x)$, the discrete adjoint is $a_n=(I+hD_xf(x_n))^\top a_{n+1}$. Explicit Euler applied backwards to $-\dot a=D_xf^\top a$ from $t_{n+1}$ to $t_n$ gives $a_n=(I+hD_xf(x_{n+1}))^\top a_{n+1}$. The difference is $h(D_xf(x_n)-D_xf(x_{n+1}))^\top a_{n+1}=O(h^2)$ since $x_{n+1}-x_n=O(h)$ and $D_xf$ is Lipschitz. Both recursions are stable with factor $1+O(h)$, so the accumulated difference is $O(h)$: the two gradients agree to first order but are not equal.
+
+\solhead{7-6} For $f(x)=Ax$, $\Div f=\tr A$ is constant, so $\log p_T(x(T))-\log p_0(x(0))=-T\tr A$. With one Rademacher probe for the whole trajectory, the estimate $-Tz^\top Az$ has variance $4T^2\sum_{i<j}S_{ij}^2$. With independent probes at $N$ nodes and weights $h=T/N$, the estimate $-h\sum_nz_n^\top Az_n$ has variance $4T^2\sum_{i<j}S_{ij}^2/N$. Both are unbiased, since the estimate is linear in the probed traces; independent probes reduce the variance by $N$, whereas a fixed probe keeps the integrand smooth in time, which adaptive solvers prefer.
+
+\section*{Chapter \ref{ch:8}: Numerical integration of stochastic differential equations}
+
+\solhead{8-1} With $\gamma=2$, the variance is $1/(1-h)$ for $0<h<1$. Thus $h\le1-1/1.05\approx0.04762$ suffices.
+
+\solhead{8-2} The optimum has $N_0/N_1=\sqrt{V_0C_1/(V_1C_0)}=8$. With $N_0+4N_1=120$ this gives $N_1=10$, $N_0=80$, already integers. Their variance is $1/80+1/160=0.01875$. Equal counts give $N_0=N_1=24$ and variance $\frac1{24}+\frac1{384}=\frac{17}{384}\approx0.04427$. The allocation changes Monte Carlo variance at the same expected value; discretization bias at the chosen finest level is still present.
+
+\solhead{8-3} The expectation is $h^2$ and the standard error is $h/\sqrt M$. A standard error at most $c$ times the mean requires $M\ge c^{-2}h^{-2}$. Coupling reduces the difference variance here, yet more repetitions are still needed to resolve a mean that vanishes faster than its single-run standard deviation.
+
+\solhead{8-4} With $\sigma(x)=\sigma x$, $\sigma'=\sigma$, the Milstein step is $X^+=X\bigl(1+\mu h+\sigma\Delta W+\frac12\sigma^2((\Delta W)^2-h)\bigr)$. The exact factor is $\exp(y)$ with $y=(\mu-\frac{\sigma^2}2)h+\sigma\Delta W$, and $e^y=1+y+\frac{y^2}2+O(h^{3/2})=1+\mu h+\sigma\Delta W+\frac12\sigma^2((\Delta W)^2-h)+O(h^{3/2})$, since $y^2=\sigma^2(\Delta W)^2+O(h^{3/2})$. The two agree through order $h$; Euler--Maruyama omits $\frac12\sigma^2((\Delta W)^2-h)$, a mean-zero term of size $O(h)$ per step, whose accumulation over $1/h$ steps gives the strong order $\frac12$.
+
+\solhead{8-5} The differences are $0.0191$ and $0.0096$, so $p_{\mathrm{obs}}=\log_2(1.990)\approx0.99$. With $p=1$, $Q_{\mathrm{ext}}=Q_{h/4}+(Q_{h/4}-Q_{h/2})=0.4938$ using the two finest levels. To trust it one needs standard errors of the paired differences (they must be much smaller than $0.0096$), a further level confirming the stability of $p_{\mathrm{obs}}$, and assurance that no field or initialization error, invisible to refinement, is present.
+
+\solhead{8-6} With $a=1-\gamma h$, $X_n=a^nx+\sqrt{2\gamma h}\sum_ka^{n-1-k}Z_k$, so $\E X_n^2=a^{2n}x^2+V_h(1-a^{2n})$ with $V_h=2\gamma h/(1-a^2)=(1-\gamma h/2)^{-1}$. For the exact process, $\E X_T^2=e^{-2\gamma T}x^2+1-e^{-2\gamma T}$. The difference is $(a^{2n}-e^{-2\gamma T})(x^2-1)+(V_h-1)(1-a^{2n})$. Since $\log a=-\gamma h-\frac12\gamma^2h^2+O(h^3)$, $a^{2n}=e^{-2\gamma T}e^{-\gamma^2hT+O(h^2T)}$, and $|a^{2n}-e^{-2\gamma T}|\le C\gamma^2hTe^{-2\gamma T}\le C'h$ uniformly in $T$; and $V_h-1=\frac{\gamma h}{2-\gamma h}$. So the weak error is $O(h)$ uniformly in $T$, and as $T\to\infty$ it tends to the stationary bias $V_h-1\approx\gamma h/2$.
+
+\section*{Chapter \ref{ch:9}: End-to-end experiments with analytic oracles}
+
+\solhead{9-1} The exact backward ODE multiplies the terminal state by $1/\sqrt2$. The output variance is $1/2$, whereas the target variance is one. The solver converges to the exact flow for the specified initialization, and hence to the wrong law: refinement cannot reveal an initialization error.
+
+\solhead{9-2} The exact affine factor is $c=1/\sqrt3$, and the endpoint equals $1+c(z_0-1)$. With $z_0\sim\Gauss(0,2)$ its mean is $1-1/\sqrt3$ and its variance $2/3$, instead of $1$ and $\frac12$. With this initializer, refining a deterministic solver converges to the wrong conditional law.
+
+\solhead{9-3} $\frac{\dd}{\dd u}\sqrt{(2-u)/2}=-\frac1{4\sqrt{(2-u)/2}}$, and $-\frac{x(u)}{2(2-u)}=-\frac{x(0)\sqrt{(2-u)/2}}{2(2-u)}=-\frac{x(0)}{4\sqrt{(2-u)/2}}$, so $x(u)$ solves the ODE. Euler with $K=1$ gives $\sqrt2(1-\frac14)\approx1.0607$; with $K=2$, $\sqrt2\cdot\frac78\cdot\frac56\approx1.0312$. The errors $0.061$ and $0.031$ halve with $h$, as for a first-order method.
+
+\solhead{9-4} The component likelihoods of $y$ are $\Gauss(y;\pm\mu,a+r)$, so the posterior weights are $w_\pm\propto\frac12\Gauss(y;\pm\mu,a+r)$, i.e.\ $w_+=(1+e^{-2\mu y/(a+r)})^{-1}$. Each component posterior is Gaussian with mean $m_\pm=\frac{r(\pm\mu)+ay}{a+r}$ and variance $\frac{ar}{a+r}$ (PRE-05, Theorem~8.3). After heat smoothing to time $t$, the conditional marginal is $w_+\Gauss(m_+,q)+w_-\Gauss(m_-,q)$ with $q=\frac{ar}{a+r}+t$, and its score is $\sum_\pm w_\pm(x)\frac{m_\pm-x}q$ with responsibilities $w_\pm(x)\propto w_\pm\Gauss(x;m_\pm,q)$, computed by a shifted softmax.
+
+\solhead{9-5} The expansion in the proof of Proposition~\ref{prop:9-budget} gives $c_h^2=c^2(1+\frac h{4v(v+1)}+O(h^2))$ and $(v+1)c^2=v$, so $B_h=\frac{v h}{4v(v+1)}+O(h^2)=\frac h{4(v+1)}+O(h^2)$. Numerically, $KB_{1/K}=0.1695$, $0.1671$, $0.16672$ and $0.166673$ for $K=8$, $64$, $512$ and $4096$, converging to $\frac16$.
+
+\solhead{9-6} Write the squared bias as $\theta\eps^2$ and the variance as $(1-\theta)\eps^2$: then $K=\frac1{6\eps\sqrt\theta}$ and $M=\frac1{2(1-\theta)\eps^2}$, with cost $KM=\frac1{12\eps^3\sqrt\theta(1-\theta)}$. Maximizing $\sqrt\theta(1-\theta)$ gives $\theta=\frac13$: one third of the squared error budget goes to bias. For $\eps=0.01$, $K=\frac{\sqrt3}{6\eps}\approx29$ steps and $M=\frac3{4\eps^2}=7500$ starts, at a cost of about $2.2\times10^5$ field evaluations. The cost scales like $\eps^{-3}$, as in Proposition~\ref{prop:8-budget} with $p=1$.
+
+\chapter{Reading guide}
+
+\section*{Textbooks and documentation}
+\begin{itemize}
+\item \citet{higham2002} and \citet{golub2013}: floating point, conditioning, stability and matrix computations (Chapters~\ref{ch:1}--\ref{ch:2}); \citet{trefethen2019}: interpolation and quadrature (Chapter~\ref{ch:3}). These match the numerical-analysis core of MIT 18.330.
+\item \citet{hairer1993,hairer1996}: Runge--Kutta methods, order conditions, step-size control, stiffness and implicit methods (Chapters~\ref{ch:4}--\ref{ch:5}); \citet{leveque2007}: finite-difference methods for ODEs and PDEs.
+\item \citet{griewank2008}: automatic differentiation, adjoints and checkpointing; the JAX autodiff cookbook \citep{jaxdocs} and the \texttt{torch.func} reference \citep{torchdocs} for the labs (Chapters~\ref{ch:6}--\ref{ch:7}).
+\item \citet{kloeden1992} and \citet{higham2001}: numerical SDEs (Chapter~\ref{ch:8}).
+\end{itemize}
+
+\section*{Papers connected to this course}
+\begin{itemize}
+\item Read \citet{higham2001} with the Brownian coupling experiment, then \citet{li2024} for a theoretical analysis of accelerated diffusion samplers. Compare time discretization, the assumed approximation of the score, and the distributional error criterion. The scalar benchmark of Section~\ref{sec:9-benchmark} lets you change the grid and the number of simulated paths independently.
+\item \citet{giles2008}: multilevel Monte Carlo; \citet{hutchinson1990}: trace estimation; \citet{chen2018neural} and \citet{grathwohl2019}: adjoints and likelihoods for continuous-time models.
+\item \citet{karras2022} and \citet{lu2022dpm}: second-order and exponential samplers for diffusion models; \citet{chen2023score}: error bounds combining score, discretization and initialization errors; \citet{song2021} and \citet{zach2026}: modelling and benchmark context for Chapter~\ref{ch:9}.
+\end{itemize}
+
+\section*{Scope and further study}
+The laboratories establish convergence checks for solvable models at fixed terminal times. An accuracy claim for a trained high-dimensional sampler needs estimates for both its learned field and its discretization. For stiff systems, local control, long-time behaviour, and distributional accuracy require separate analysis. Not covered here are multistep methods, geometric (symplectic) integrators, spectral methods for PDEs, mixed-precision analysis of training, and randomized numerical linear algebra beyond trace estimation.
+
+\chapter{Self-assessment}
+
+Closed-book, about three hours; aligned with gates G2--G4.
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item A symmetric positive definite system with $\kappa_2(A)=10^8$ is solved by Cholesky in double precision. What relative accuracy can be expected? What changes in single precision?
+\item Perform two Newton steps for $x^3=2$ from $x_0=1$, and state the local convergence rate.
+\item Apply Simpson's rule with $h=\frac12$ to $\int_0^1x^4\dd x$ and compare the error with $\frac{h^5}{90}\max|f^{(4)}|$.
+\item Show that Heun's method ($a=1$, $b=(\frac12,\frac12)$) has order two and find its real stability interval.
+\item For $z=-50$, compare the amplification factors of backward Euler and the trapezoid rule with $e^{-50}$.
+\item For $F(x)=(x_1x_2,\ x_1+x_2^2)$ at $x=(1,2)$, compute the JVP with $v=(1,0)$ and the VJP with $u=(0,1)$, and check the dot-product identity with these vectors.
+\item The fixed point $z=\alpha z+\theta^2$, $|\alpha|<1$, is computed by $k$ iterations from $z_0=0$. Give the implicit derivative $\dd z/\dd\theta$ and the derivative of the truncated iteration.
+\item Compute the variance of a single Rademacher Hutchinson probe for $J=\begin{pmatrix}1&2\\0&3\end{pmatrix}$.
+\item For Euler--Maruyama on $\dd X=-X\dd t+\sqrt2\dd W$ with $h=0.1$, give the stationary variance and its bias.
+\item Two MLMC levels have $V=(1,\frac14)$ and $C=(1,2)$. Give the optimal ratio $N_1/N_0$ and the minimal cost for variance $\eps^2$.
+\end{enumerate}
+
+\paragraph{Answers.}
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item About $\kappa u\approx10^8\cdot1.1\times10^{-16}\approx10^{-8}$ relative error. In single precision $\kappa u\approx6$: no correct digits can be guaranteed.
+\item $x_1=\frac43\approx1.3333$, $x_2=\frac43-\frac{64/27-2}{16/3}\approx1.26389$ (root $1.259921$); quadratic convergence at the simple root.
+\item $\frac16(0+4\cdot\frac1{16}+1)=\frac{5}{24}\approx0.20833$; the error $\frac1{120}\approx0.00833$ equals $\frac{(1/2)^5}{90}\cdot24$ exactly, since $f^{(4)}\equiv24$.
+\item $b_1+b_2=1$ and $ab_2=\frac12$ (Proposition~\ref{prop:4-twostage}); $R(z)=1+z+\frac{z^2}2$, and $|R(x)|\le1$ on the real axis iff $-2\le x\le0$.
+\item Backward Euler $\frac1{51}\approx0.0196$; trapezoid $\frac{1-25}{1+25}=-\frac{12}{13}\approx-0.923$; exact $e^{-50}\approx2\times10^{-22}$.
+\item $DF=\begin{pmatrix}x_2&x_1\\1&2x_2\end{pmatrix}=\begin{pmatrix}2&1\\1&4\end{pmatrix}$; JVP $(2,1)$, VJP $(1,4)$; $\ip{(2,1)}{(0,1)}=1=\ip{(1,0)}{(1,4)}$.
+\item Implicit: $\frac{2\theta}{1-\alpha}$; truncated: $2\theta\frac{1-\alpha^k}{1-\alpha}$.
+\item $S=\begin{pmatrix}1&1\\1&3\end{pmatrix}$, variance $4S_{12}^2=4$.
+\item $V_h=(1-0.05)^{-1}\approx1.0526$; bias $\approx0.053$, close to $\gamma h/2=0.05$.
+\item $N_1/N_0=\sqrt{V_1C_0/(V_0C_1)}=\sqrt{1/8}\approx0.354$; minimal cost $\eps^{-2}(\sqrt{V_0C_0}+\sqrt{V_1C_1})^2=\eps^{-2}(1+0.7071)^2\approx2.914\,\eps^{-2}$.
+\end{enumerate}
+
+\cleardoublepage\phantomsection\addcontentsline{toc}{chapter}{Bibliography}
+\begin{thebibliography}{99}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+
+\bibitem[Chen et~al.(2018)Chen, Rubanova, Bettencourt, and Duvenaud]{chen2018neural}
+Ricky T.~Q. Chen, Yulia Rubanova, Jesse Bettencourt, and David Duvenaud.
+\newblock Neural ordinary differential equations.
+\newblock In \emph{Advances in Neural Information Processing Systems}, volume~31, 2018.
+
+\bibitem[Chen et~al.(2023)Chen, Chewi, Li, Li, Salim, and Zhang]{chen2023score}
+Sitan Chen, Sinho Chewi, Jerry Li, Yuanzhi Li, Adil Salim, and Anru~R. Zhang.
+\newblock Sampling is as easy as learning the score: Theory for diffusion models with minimal data assumptions.
+\newblock In \emph{International Conference on Learning Representations}, 2023.
+\newblock URL \url{https://openreview.net/forum?id=zyLVMgsZ0U_}.
+
+\bibitem[Giles(2008)]{giles2008}
+Michael~B. Giles.
+\newblock Multilevel {M}onte {C}arlo path simulation.
+\newblock \emph{Operations Research}, 56\penalty0 (3):\penalty0 607--617, 2008.
+\newblock \doi{10.1287/opre.1070.0496}.
+
+\bibitem[Golub and Van~Loan(2013)]{golub2013}
+Gene~H. Golub and Charles~F. Van~Loan.
+\newblock \emph{Matrix Computations}.
+\newblock Johns Hopkins University Press, fourth edition, 2013.
+
+\bibitem[Grathwohl et~al.(2019)Grathwohl, Chen, Bettencourt, Sutskever, and Duvenaud]{grathwohl2019}
+Will Grathwohl, Ricky T.~Q. Chen, Jesse Bettencourt, Ilya Sutskever, and David Duvenaud.
+\newblock {FFJORD}: Free-form continuous dynamics for scalable reversible generative models.
+\newblock In \emph{International Conference on Learning Representations}, 2019.
+
+\bibitem[Griewank and Walther(2008)]{griewank2008}
+Andreas Griewank and Andrea Walther.
+\newblock \emph{Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation}.
+\newblock SIAM, second edition, 2008.
+
+\bibitem[Hairer and Wanner(1996)]{hairer1996}
+Ernst Hairer and Gerhard Wanner.
+\newblock \emph{Solving Ordinary Differential Equations {II}: Stiff and Differential-Algebraic Problems}.
+\newblock Springer, second revised edition, 1996.
+
+\bibitem[Hairer et~al.(1993)Hairer, N{\o}rsett, and Wanner]{hairer1993}
+Ernst Hairer, Syvert~P. N{\o}rsett, and Gerhard Wanner.
+\newblock \emph{Solving Ordinary Differential Equations {I}: Nonstiff Problems}.
+\newblock Springer, second edition, 1993.
+\newblock \doi{10.1007/978-3-540-78862-1}.
+
+\bibitem[Higham(2001)]{higham2001}
+Desmond~J. Higham.
+\newblock An algorithmic introduction to numerical simulation of stochastic differential equations.
+\newblock \emph{SIAM Review}, 43\penalty0 (3):\penalty0 525--546, 2001.
+\newblock \doi{10.1137/S0036144500378302}.
+
+\bibitem[Higham(2002)]{higham2002}
+Nicholas~J. Higham.
+\newblock \emph{Accuracy and Stability of Numerical Algorithms}.
+\newblock SIAM, second edition, 2002.
+
+\bibitem[Hutchinson(1990)]{hutchinson1990}
+Michael~F. Hutchinson.
+\newblock A stochastic estimator of the trace of the influence matrix for {L}aplacian smoothing splines.
+\newblock \emph{Communications in Statistics -- Simulation and Computation}, 19\penalty0 (2):\penalty0 433--450, 1990.
+\newblock \doi{10.1080/03610919008812866}.
+
+\bibitem[{JAX Authors}(n.d.)]{jaxdocs}
+{JAX Authors}.
+\newblock The autodiff cookbook.
+\newblock JAX Documentation, n.d.
+\newblock URL \url{https://docs.jax.dev/en/latest/notebooks/autodiff_cookbook.html}.
+\newblock Accessed December 4, 2026.
+
+\bibitem[Karras et~al.(2022)Karras, Aittala, Aila, and Laine]{karras2022}
+Tero Karras, Miika Aittala, Timo Aila, and Samuli Laine.
+\newblock Elucidating the design space of diffusion-based generative models.
+\newblock In \emph{Advances in Neural Information Processing Systems}, volume~35, 2022.
+
+\bibitem[Kloeden and Platen(1992)]{kloeden1992}
+Peter~E. Kloeden and Eckhard Platen.
+\newblock \emph{Numerical Solution of Stochastic Differential Equations}.
+\newblock Springer, 1992.
+
+\bibitem[LeVeque(2007)]{leveque2007}
+Randall~J. LeVeque.
+\newblock \emph{Finite Difference Methods for Ordinary and Partial Differential Equations}.
+\newblock SIAM, 2007.
+
+\bibitem[Li et~al.(2024)Li, Huang, Efimov, Wei, Chi, and Chen]{li2024}
+Gen Li, Yu~Huang, Timofey Efimov, Yuting Wei, Yuejie Chi, and Yuxin Chen.
+\newblock Accelerating convergence of score-based diffusion models, provably.
+\newblock In \emph{Proceedings of the 41st International Conference on Machine Learning}, volume 235 of \emph{Proceedings of Machine Learning Research}, 2024.
+\newblock URL \url{https://proceedings.mlr.press/v235/li24ad.html}.
+
+\bibitem[Lu et~al.(2022)Lu, Zhou, Bao, Chen, Li, and Zhu]{lu2022dpm}
+Cheng Lu, Yuhao Zhou, Fan Bao, Jianfei Chen, Chongxuan Li, and Jun Zhu.
+\newblock {DPM-Solver}: A fast {ODE} solver for diffusion probabilistic model sampling in around 10 steps.
+\newblock In \emph{Advances in Neural Information Processing Systems}, volume~35, 2022.
+
+\bibitem[{PyTorch Contributors}(n.d.)]{torchdocs}
+{PyTorch Contributors}.
+\newblock {torch.func} {API} reference.
+\newblock PyTorch Documentation, n.d.
+\newblock URL \url{https://docs.pytorch.org/docs/stable/func.api.html}.
+\newblock Accessed December 4, 2026.
+
+\bibitem[Song et~al.(2021)Song, Sohl-Dickstein, Kingma, Kumar, Ermon, and Poole]{song2021}
+Yang Song, Jascha Sohl-Dickstein, Diederik~P. Kingma, Abhishek Kumar, Stefano Ermon, and Ben Poole.
+\newblock Score-based generative modeling through stochastic differential equations.
+\newblock In \emph{International Conference on Learning Representations}, 2021.
+\newblock URL \url{https://openreview.net/forum?id=PxTIG12RRHS}.
+
+\bibitem[Trefethen(2019)]{trefethen2019}
+Lloyd~N. Trefethen.
+\newblock \emph{Approximation Theory and Approximation Practice}.
+\newblock SIAM, extended edition, 2019.
+
+\bibitem[Zach et~al.(2026)Zach, Haouchat, and Unser]{zach2026}
+Martin Zach, Youssef Haouchat, and Michael Unser.
+\newblock A statistical benchmark for diffusion-posterior-sampling algorithms.
+\newblock In \emph{International Conference on Learning Representations}, 2026.
+\newblock URL \url{https://proceedings.iclr.cc/paper_files/paper/2026/hash/b1449228e8841aa6844e516e043d107c-Abstract-Conference.html}.
+
+\end{thebibliography}
+
+\end{document}

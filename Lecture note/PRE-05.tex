@@ -1,0 +1,2005 @@
+% !TeX program = pdflatex
+% PRE-05. Linear Algebra, Bilinear Forms, and Matrix Computations
+% Graduate preparatory lecture notes for the roadmap
+% "Mathematical Foundations for Continuous-Time Generative Modeling".
+% Compile with pdflatex at least twice (contents, cross-references, citations).
+% The file is self-contained: packages, environments, notation and the
+% bibliography are all defined in it.
+\documentclass[11pt,a4paper,oneside,openany]{book}
+% ---------------------------------------------------------------------
+%  Packages
+% ---------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,hmargin=27mm,top=26mm,bottom=27mm,headheight=14pt,headsep=7mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage[shortlabels]{enumitem}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{pict2e}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage[round,authoryear]{natbib}
+\usepackage[pdfencoding=auto,bookmarksnumbered,colorlinks=true,
+  linkcolor=blue!45!black,citecolor=green!35!black,urlcolor=blue!55!black]{hyperref}
+
+% ---------------------------------------------------------------------
+%  Layout
+% ---------------------------------------------------------------------
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{2}
+\setlength{\emergencystretch}{2.5em}
+\allowdisplaybreaks[1]
+\linespread{1.05}
+\raggedbottom
+\setlist{itemsep=1.5pt,topsep=3pt}
+\definecolor{coursecolor}{rgb}{0.12,0.22,0.45}
+\titleformat{\chapter}[display]{\normalfont\bfseries\raggedright}
+  {\large\color{coursecolor}\chaptertitlename\ \thechapter}{.4em}{\huge}
+\titlespacing*{\chapter}{0pt}{0pt}{1.3em}
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{.8em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{.7em}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\nouppercase{\leftmark}}
+\fancyhead[R]{\small\coursecode}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\makeatletter
+\renewcommand{\chaptermark}[1]{\markboth{\if@mainmatter\@chapapp\ \thechapter.\ \fi #1}{}}
+\makeatother
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}%
+  \renewcommand{\headrulewidth}{0pt}}
+
+% ---------------------------------------------------------------------
+%  Theorem-like environments (one counter per chapter)
+% ---------------------------------------------------------------------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{exercise}{Exercise}[chapter]
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newenvironment{solution}{\begin{proof}[Solution]}{\end{proof}}
+
+% ---------------------------------------------------------------------
+%  Teaching boxes
+% ---------------------------------------------------------------------
+\tcbset{notesbox/.style={enhanced,breakable,boxrule=0.5pt,arc=1.2mm,
+  left=2.5mm,right=2.5mm,top=1.2mm,bottom=1.2mm,fonttitle=\small\bfseries,
+  before skip=8pt,after skip=10pt}}
+\newtcolorbox{objectives}{notesbox,colback=blue!3!white,colframe=coursecolor,
+  title={Learning objectives}}
+\newtcolorbox{keypoints}{notesbox,colback=green!3!white,colframe=green!35!black,
+  title={Key points of the chapter}}
+\newtcolorbox{bridge}[1]{notesbox,colback=orange!4!white,colframe=orange!65!black,
+  title={Research bridge: #1}}
+\newtcolorbox{caution}{notesbox,colback=red!3!white,colframe=red!55!black,
+  title={Common pitfall}}
+% Exercise level tag: [A] routine, [B] proof, [C] extended or computational
+\newcommand{\lvl}[1]{\textsf{\footnotesize[#1]}\ }
+% Link from an exercise to its solution, and solution headings
+\newcommand{\sol}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfill{\normalfont\small\hyperref[ans:#1]{Solution}}}
+\newcommand{\solhead}[1]{\par\medskip\noindent\phantomsection\label{ans:#1}%
+  \textbf{\hyperref[ex:#1]{Exercise~\ref*{ex:#1}}.}\quad}
+
+% ---------------------------------------------------------------------
+%  Notation
+% ---------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\ip}[2]{\left\langle #1,#2\right\rangle}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\push}{_{\#}}
+\newcommand{\Gauss}{\mathcal{N}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\Id}{\mathrm{I}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\DeclareMathOperator{\KL}{KL}
+\DeclareMathOperator{\Div}{div}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\spn}{span}
+\DeclareMathOperator{\Ran}{ran}
+\DeclareMathOperator{\Ker}{ker}
+\DeclareMathOperator{\Law}{Law}
+\DeclareMathOperator{\dom}{dom}
+\DeclareMathOperator{\prox}{prox}
+\DeclareMathOperator{\osc}{osc}
+\DeclareMathOperator{\Lip}{Lip}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\esssup}{ess\,sup}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+% Title page (uses \coursecode, \coursetitle, \courseweeks)
+\newcommand{\coursetitlepage}{%
+\begin{titlepage}
+\centering
+\vspace*{28mm}
+{\large\scshape Mathematical Foundations for\\[2pt] Continuous-Time Generative Modeling\par}
+\vspace{7mm}
+{\color{coursecolor}\rule{\linewidth}{0.9pt}\par}
+\vspace{9mm}
+{\Huge\bfseries \coursetitle\par}
+\vspace{7mm}
+{\Large \coursecode\quad\textperiodcentered\quad Graduate Preparatory Lecture Notes\par}
+\vspace{9mm}
+{\color{coursecolor}\rule{\linewidth}{0.9pt}\par}
+\vfill
+{\large Prerequisite course of the 64-week PhD research roadmap\par}
+\vspace{2mm}
+{Roadmap placement: \courseweeks\par}
+\vspace{18mm}
+{\small Version of December 2026\par}
+\end{titlepage}}
+\lstset{language=Python,basicstyle=\small\ttfamily,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,breaklines=true,frame=lines,
+  numbers=left,numberstyle=\tiny\color{gray},xleftmargin=1.5em}
+
+\newcommand{\coursecode}{PRE-05}
+\newcommand{\coursetitle}{Linear Algebra, Bilinear Forms, and Matrix Computations}
+\newcommand{\courseweeks}{W01--W02 and W07 (Common Core: linear algebra and Gaussian computations)}
+\hypersetup{pdftitle={PRE-05. Linear Algebra, Bilinear Forms, and Matrix Computations},
+  pdfsubject={Graduate preparatory lecture notes}}
+
+\begin{document}
+
+\frontmatter
+\coursetitlepage
+
+\chapter{Course information}
+
+\section*{Course description}
+Every computation in Gaussian modelling, covariance estimation, linear inverse problems and the linear analysis of diffusion processes is a matrix computation. A covariance is a positive semidefinite matrix; conditioning a Gaussian is a Schur complement; the optimal transport map between Gaussians is a matrix square root; the covariance of an Ornstein--Uhlenbeck process solves a Lyapunov equation; and the stability of a linear solver or of a learned linear map is governed by singular values. This course develops finite-dimensional linear algebra from this point of view. It covers linear maps and the four fundamental subspaces, orthogonal projections and least squares, the spectral theorem and the variational theory of eigenvalues, quadratic forms and the positive semidefinite order, determinants and matrix calculus, the singular value decomposition and low-rank approximation, factorizations and iterative solvers, block matrices and Gaussian conditioning, and matrix exponentials with Gaussian transport. Proofs are complete, and each algebraic statement is paired with its numerical meaning.
+
+\section*{Aims}
+\begin{enumerate}[(i)]
+\item To make the spectral theorem, the singular value decomposition and the positive semidefinite order working tools for covariance and transport calculations.
+\item To connect algebraic existence statements with stable numerical algorithms (QR, Cholesky, conjugate gradients) and their conditioning.
+\item To master Gaussian computations: conditioning, posterior updates, whitening, principal components and optimal transport between Gaussian laws.
+\end{enumerate}
+
+\section*{Intended learning outcomes}
+On completing the course the student should be able to:
+\begin{enumerate}[label=\textbf{LO\arabic*}, leftmargin=3.2em]
+\item describe a linear map through its four fundamental subspaces, decide solvability, and compute least-norm and least-squares solutions;
+\item construct orthonormal bases and orthogonal projections, and solve least-squares problems stably by QR;
+\item prove the spectral theorem for symmetric matrices, the Courant--Fischer characterization and Weyl's inequality, and work with the positive semidefinite order;
+\item differentiate determinants, inverses and Gaussian log-likelihoods with respect to matrices;
+\item compute and use the singular value decomposition, matrix norms, pseudoinverses and best low-rank approximations;
+\item use Cholesky factorization, Schur complements and the Woodbury identity to condition Gaussian vectors and update posteriors, and analyze principal component analysis with estimated covariances;
+\item compute matrix exponentials, analyze non-normal transient growth and Lyapunov equations, and derive the optimal transport map between Gaussian laws.
+\end{enumerate}
+
+\section*{Prerequisites}
+Matrix multiplication, systems of linear equations and elementary vector-space language. Elementary probability (means, covariances, Gaussian densities) is used in Chapters~\ref{ch:5}, \ref{ch:8} and~\ref{ch:9}; multivariable calculus at the level of PRE-02 is used in Chapter~\ref{ch:5}.
+
+\section*{Place in the roadmap}
+The course covers weeks W01--W02 (linear algebra and matrix calculus) and W07 (spectral methods and Gaussian computations). It supplies the conditional Gaussian computations of readiness gate G1 (week 5) and the linear algebra used throughout the Common Core: Gaussian smoothing and Tweedie's formula (PRE-02, PRE-03), Hilbert-space operators (PRE-04, whose finite-dimensional prototypes are proved here), optimization (PRE-07) and stochastic processes (PRE-08). Chapter~\ref{ch:9} prepares the Ornstein--Uhlenbeck and Gaussian transport calculations of W12--W15 and W33--W36. Companion online course: MIT 18.06SC (Linear Algebra).
+
+\section*{Course plan}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}c X c@{}}
+\toprule
+Ch. & Topics & Hours (lecture + exercises)\\
+\midrule
+\ref{ch:1} & Linear maps, change of basis, rank, elimination and LU, the four fundamental subspaces & 2 + 2\\
+\ref{ch:2} & Inner products, Gram--Schmidt, orthogonal projections, least squares, QR and Householder & 2 + 2\\
+\ref{ch:3} & Eigenvalues, diagonalization, Schur form, normal matrices, the spectral theorem & 2 + 2\\
+\ref{ch:4} & Quadratic forms, the positive semidefinite order, inertia, Courant--Fischer, Weyl, interlacing & 2 + 2\\
+\ref{ch:5} & Determinants and volume, matrix calculus, Gaussian likelihoods & 2 + 2\\
+\ref{ch:6} & Singular value decomposition, matrix norms, low-rank approximation, pseudoinverse, conditioning & 2 + 2\\
+\ref{ch:7} & Cholesky, QR versus normal equations, conjugate gradients, preconditioning & 2 + 2\\
+\ref{ch:8} & Block matrices, Schur complements, Gaussian conditioning, Woodbury, PCA and eigenvector perturbation & 3 + 2\\
+\ref{ch:9} & Matrix exponentials, non-normal dynamics, Lyapunov equations, Gaussian transport and linear inverse problems & 2 + 2\\
+\midrule
+ & Total (W01--W02, W07) & 19 + 18\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section*{How to use these notes}
+Each chapter opens with learning objectives and closes with key points, further reading and graded exercises: \lvl{A} routine, \lvl{B} proofs, \lvl{C} extended problems connected to research. Every exercise links to a worked solution. \emph{Research bridge} boxes connect results to the roadmap; \emph{Common pitfall} boxes record frequent errors. Work every small example by hand once; then check it numerically.
+
+\section*{Assessment and self-check}
+The chapter \emph{Self-assessment} contains a closed-book problem set on Gaussian and covariance computations aligned with gate G1. Aim to solve it in three hours.
+
+\section*{Notation and conventions}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+Symbol & Meaning\\
+\midrule
+$A^\top$, $A^{-\top}$ & transpose, inverse transpose\\
+$\Ran A$, $\Ker A$, $\rank A$ & column space (range), null space (kernel), rank\\
+$\mathbb S^d$, $\mathbb S^d_+$, $\mathbb S^d_{++}$ & symmetric, positive semidefinite, positive definite $d\times d$ matrices\\
+$A\succeq B$, $A\succ B$ & $A-B\in\mathbb S^d_+$, $A-B\in\mathbb S^d_{++}$ (Loewner order)\\
+$\lambda_1(A)\ge\cdots\ge\lambda_d(A)$ & eigenvalues of a symmetric matrix in decreasing order\\
+$\sigma_1(A)\ge\sigma_2(A)\ge\cdots$ & singular values\\
+$\norm A_\op$, $\norm A_F$, $\norm A_*$ & operator ($2\to2$), Frobenius and nuclear norms\\
+$\kappa(A)$ & condition number $\sigma_{\max}/\sigma_{\min}$\\
+$A^\dagger$ & Moore--Penrose pseudoinverse\\
+$\ip AB_F=\tr(A^\top B)$ & trace (Frobenius) inner product\\
+$e^{A}$ & matrix exponential\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Vectors are columns; $|x|$ is the Euclidean norm. All matrices are real unless stated otherwise.
+
+\tableofcontents
+
+\mainmatter
+
+\chapter{Linear maps, bases, and the four fundamental subspaces}
+\label{ch:1}
+
+A linear measurement can discard directions of the unknown entirely, and it can produce data that no unknown explains exactly. The four fundamental subspaces of a matrix describe both effects: which parameter directions are visible, which are invisible, which observations are attainable, and which residuals are unavoidable. This chapter recalls how matrices represent linear maps and bilinear forms, proves the rank--nullity theorem and the orthogonal decomposition into fundamental subspaces, and discusses Gaussian elimination as an algorithm, including why pivoting is needed for numerical reliability.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item represent linear maps and bilinear forms by matrices and transform them under changes of basis (similarity versus congruence);
+\item prove the rank--nullity theorem and the equality of row and column rank;
+\item compute LU factorizations, bases of null spaces, and explain the role of pivoting;
+\item decompose domain and codomain into the four fundamental subspaces, decide solvability, and compute least-norm solutions.
+\end{itemize}
+\end{objectives}
+
+\section{Linear maps, matrices, and change of basis}
+\label{sec:1-maps}
+
+A linear map $T:V\to W$ between finite-dimensional real vector spaces is determined by its values on a basis. If $(v_1,\dots,v_n)$ is a basis of $V$ and $(w_1,\dots,w_m)$ one of $W$, the \emph{matrix} of $T$ has $j$-th column equal to the coordinates of $Tv_j$; coordinates of $Tv$ are then the matrix times the coordinates of $v$.
+
+\begin{proposition}[Change of basis]\label{prop:1-change}
+Let the columns of the invertible matrices $P\in\R^{n\times n}$ and $Q\in\R^{m\times m}$ express new bases of $V$ and $W$ in the old coordinates.
+\begin{enumerate}[(a)]
+\item A linear map with old matrix $A$ has new matrix $Q^{-1}AP$. For an endomorphism ($V=W$, $P=Q$) this is the \emph{similarity} $P^{-1}AP$.
+\item A bilinear form $\beta(x,y)=x^\top By$ has new matrix $P^\top BP$ (\emph{congruence}).
+\end{enumerate}
+Similar matrices have the same eigenvalues, trace and determinant. Congruent matrices need not; congruence preserves symmetry and the signs of the quadratic form.
+\end{proposition}
+
+\begin{proof}
+If $x=Px'$ and $y=Qy'$ are old and new coordinates, then $y=Ax$ becomes $y'=Q^{-1}APx'$, and $\beta(x,\tilde x)=x'^\top P^\top BP\tilde x'$. For similarity, $\det(P^{-1}AP-\lambda I)=\det(P^{-1}(A-\lambda I)P)=\det(A-\lambda I)$, so the characteristic polynomials coincide. Under congruence, $x^\top Bx$ and $x'^\top(P^\top BP)x'$ take the same values on corresponding vectors.
+\end{proof}
+
+The distinction matters in statistics. A covariance matrix is a bilinear form ($\Cov(a^\top X,b^\top X)=a^\top\Sigma b$) and transforms by congruence: if $X=PZ$ then $\Cov(X)=P\Cov(Z)P^\top$. Its eigenvalues are not invariant under a change of units. In one dimension, the form $x^2$ becomes $4u^2$ under $x=2u$: the coefficient changes, the positivity does not.
+
+\section{Rank and the rank--nullity theorem}
+\label{sec:1-rank}
+
+For $A\in\R^{m\times n}$, the \emph{range} (column space) is $\Ran A=\{Ax:x\in\R^n\}\subset\R^m$, the \emph{kernel} (null space) is $\Ker A=\{x:Ax=0\}\subset\R^n$, and $\rank A=\dim\Ran A$.
+
+\begin{theorem}[Rank--nullity]\label{thm:1-ranknullity}
+$\dim\Ker A+\rank A=n$.
+\end{theorem}
+
+\begin{proof}
+Choose a basis $u_1,\dots,u_k$ of $\Ker A$ and extend it to a basis $u_1,\dots,u_n$ of $\R^n$. The vectors $Au_{k+1},\dots,Au_n$ span $\Ran A$, since $Au_1=\dots=Au_k=0$. They are independent: if $\sum_{j>k}c_jAu_j=0$, then $\sum_{j>k}c_ju_j\in\Ker A$ is a combination of $u_1,\dots,u_k$, and independence of the full basis forces all $c_j=0$. Hence $\rank A=n-k$.
+\end{proof}
+
+For a square matrix, injectivity, surjectivity and invertibility are therefore equivalent, a finite-dimensional fact that fails for operators (PRE-04, Example~1.14 and Exercise~2.5).
+
+\section{Gaussian elimination and the LU factorization}
+\label{sec:1-lu}
+
+Elementary row operations (adding a multiple of one row to another, swapping rows, scaling a row) are multiplications on the left by invertible elementary matrices, so they preserve the solution set of $Ax=b$ when applied to $b$ as well, and they preserve $\Ker A$. Reducing $A$ to row-echelon form $U$ exposes its structure: the pivot columns of $A$ form a basis of $\Ran A$, there are $r=\rank A$ pivots, and each of the $n-r$ free (non-pivot) variables produces one basis vector of $\Ker A$, obtained by setting that free variable to one, the others to zero, and solving for the pivot variables.
+
+\begin{theorem}[LU factorization]\label{thm:1-lu}
+If all leading principal minors $\det A_{1:k,1:k}$, $k=1,\dots,n-1$, of an invertible $A\in\R^{n\times n}$ are nonzero, there is a unique factorization $A=LU$ with $L$ unit lower triangular and $U$ upper triangular and invertible. For every invertible $A$ there is a permutation $P$ with $PA=LU$, where all multipliers satisfy $|L_{ij}|\le1$ (\emph{partial pivoting}).
+\end{theorem}
+
+\begin{proof}
+Induct on $n$. Write $A=\begin{pmatrix}a&b^\top\\c&D\end{pmatrix}$ with $a=A_{11}\ne0$. Then
+\[
+A=\begin{pmatrix}1&0\\c/a&I\end{pmatrix}\begin{pmatrix}a&b^\top\\0&D-cb^\top/a\end{pmatrix}.
+\]
+The \emph{Schur complement} $S=D-cb^\top/a$ inherits nonzero leading principal minors, because $\det A_{1:k,1:k}=a\det S_{1:k-1,1:k-1}$ (block elimination within the leading block), so by induction $S=L'U'$, and $A=\begin{pmatrix}1&0\\c/a&L'\end{pmatrix}\begin{pmatrix}a&b^\top\\0&U'\end{pmatrix}$. Uniqueness: if $L_1U_1=L_2U_2$, then $L_2^{-1}L_1=U_2U_1^{-1}$ is both unit lower and upper triangular, hence the identity. With pivoting, at each step swap into the pivot position the entry of largest modulus in the current column; it is nonzero by invertibility, and all multipliers have modulus at most one.
+\end{proof}
+
+Elimination costs about $\frac23n^3$ floating-point operations, after which each right-hand side costs $O(n^2)$ by forward and back substitution. Never form $A^{-1}$ to solve a system.
+
+\begin{example}[Why pivot]\label{exa:1-pivot}
+Let $A=\begin{pmatrix}\eps&1\\1&1\end{pmatrix}$ with $0<\eps\ll1$. Without pivoting, $L=\begin{pmatrix}1&0\\1/\eps&1\end{pmatrix}$ and $U=\begin{pmatrix}\eps&1\\0&1-1/\eps\end{pmatrix}$. In floating-point arithmetic with unit roundoff $u>\eps$, the entry $1-1/\eps$ rounds to $-1/\eps$, and the computed factors multiply to $\begin{pmatrix}\eps&1\\1&0\end{pmatrix}$: the $(2,2)$ entry of $A$ is lost completely. Yet $A$ is perfectly conditioned, with $\kappa(A)\approx2.62$. Swapping the rows first gives multiplier $\eps$ and a stable factorization. The instability belonged to the algorithm, not to the problem (Exercise~\ref{ex:1-6}).
+\end{example}
+
+\section{The four fundamental subspaces}
+\label{sec:1-four}
+
+\begin{theorem}[Fundamental subspaces]\label{thm:1-four}
+For $A\in\R^{m\times n}$ of rank $r$, with the Euclidean inner products,
+\[
+\R^n=\Ran A^\top\oplus\Ker A,\qquad\R^m=\Ran A\oplus\Ker A^\top,
+\]
+both sums being orthogonal, with dimensions $r$, $n-r$, $r$ and $m-r$. In particular row rank equals column rank.
+\end{theorem}
+
+\begin{proof}
+$x\in\Ker A$ iff $y^\top Ax=0$ for all $y$ iff $(A^\top y)^\top x=0$ for all $y$ iff $x\perp\Ran A^\top$. So $\Ker A=(\Ran A^\top)^\perp$, and $\R^n=\Ran A^\top\oplus(\Ran A^\top)^\perp$ is the orthogonal decomposition of $\R^n$ along a subspace. The same argument with $A^\top$ gives the second decomposition. Comparing dimensions with Theorem~\ref{thm:1-ranknullity}, $\dim\Ran A^\top=n-\dim\Ker A=\rank A$.
+\end{proof}
+
+\begin{corollary}[Solvability and least-norm solutions]\label{cor:1-solvability}
+$Ax=b$ has a solution if and only if $b\perp\Ker A^\top$. If it is solvable, there is exactly one solution in $\Ran A^\top$, and it is the solution of smallest Euclidean norm.
+\end{corollary}
+
+\begin{proof}
+Solvability is $b\in\Ran A=(\Ker A^\top)^\perp$. Any solution decomposes as $x=x_r+x_0$ with $x_r\in\Ran A^\top$, $x_0\in\Ker A$; then $x_r$ is also a solution, and $|x|^2=|x_r|^2+|x_0|^2$. Two solutions in $\Ran A^\top$ differ by an element of $\Ran A^\top\cap\Ker A=\{0\}$.
+\end{proof}
+
+\begin{example}[Consistency and least squares by hand]\label{exa:1-hand}
+For $A=\begin{pmatrix}1&1\\2&2\end{pmatrix}$, $\Ran A=\spn\{(1,2)\}$, $\Ker A^\top=\spn\{(2,-1)\}$, $\Ran A^\top=\spn\{(1,1)\}$ and $\Ker A=\spn\{(1,-1)\}$. The system $Ax=b$ is solvable iff $2b_1-b_2=0$. For $b=(1,0)^\top$ it is not; the nearest attainable observation is the projection of $b$ onto $(1,2)$, namely $(\frac15,\frac25)^\top$. The least-squares solutions are all $x$ with $x_1+x_2=\frac15$, and the one of least norm is $(\frac1{10},\frac1{10})^\top\in\Ran A^\top$. A small residual and a well-determined parameter are separate requirements: here the residual is fixed by $\Ker A^\top$ and the non-uniqueness by $\Ker A$.
+\end{example}
+
+\begin{bridge}{what a linear observation can see}
+In a linear inverse problem $y=Ax+\text{noise}$ (deblurring, inpainting, compressed sensing, the measurement step of diffusion posterior sampling), $\Ker A$ is the set of image components the measurement cannot see, and $\Ker A^\top$ is the set of data components the model cannot explain. A conditional generative model must fill in $\Ker A$ from the prior, and a likelihood-guided sampler only receives gradient information in $\Ran A^\top$, since $\nabla_x\frac12|y-Ax|^2=-A^\top(y-Ax)$. For a masking operator these are simply the unobserved and observed pixels (Exercise~\ref{ex:1-5}); for a blur they are high and low frequencies. Chapter~\ref{ch:9} computes the Gaussian posterior along these subspaces.
+\end{bridge}
+
+\begin{caution}
+Existence of a factorization is not the same as a reliable algorithm. Elimination without pivoting can fail on well-conditioned matrices (Example~\ref{exa:1-pivot}), and decisions about rank or about $b\perp\Ker A^\top$ are fragile in floating point: a numerically computed matrix is almost never exactly rank-deficient. Use numerical rank, defined through singular values (Chapter~\ref{ch:6}), and never solve systems through an explicit inverse.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item Linear maps transform by similarity, bilinear forms (and covariances) by congruence.
+\item Rank--nullity: $\dim\Ker A+\rank A=n$; row rank equals column rank.
+\item Elimination gives $PA=LU$; pivoting keeps multipliers bounded and is needed for stability.
+\item $\R^n=\Ran A^\top\oplus\Ker A$ and $\R^m=\Ran A\oplus\Ker A^\top$, orthogonally; $Ax=b$ is solvable iff $b\perp\Ker A^\top$, and the least-norm solution lies in $\Ran A^\top$.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Chapters~2--3]{strang2016} and \citet[Chapters~2--3 and~6]{axler2024} develop the algebra; \citet[Chapter~3]{golub2013} and \citet[Lectures~20--23]{trefethen1997} analyze Gaussian elimination and pivoting.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:1-1}
+\lvl{A} For $A=(1,2,-1)\in\R^{1\times3}$ describe its row space and null space, and find the least-norm solution of $Ax=3$.\sol{1-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:1-2}
+\lvl{A} Let $D$ be differentiation on polynomials of degree at most two. Write its matrix in the bases $\{1,x,x^2\}$ and $\{1,x-1,(x-1)^2\}$, find the change-of-basis matrix $P$, and verify $P^{-1}AP$.\sol{1-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:1-3}
+\lvl{B} Compute the LU factorization of $A=\begin{pmatrix}2&1&1\\4&3&3\\8&7&9\end{pmatrix}$, use it to solve $Ax=(1,1,1)^\top$, and verify $\det A=\prod_iU_{ii}$.\sol{1-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:1-4}
+\lvl{B} Show that if $A$ has full column rank, then $A^\top A$ is invertible and $\Ker A^\top$ is the orthogonal complement of the fitted values; and that $\rank(A^\top A)=\rank A$ in general.\sol{1-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:1-5}
+\lvl{B} (Masking.) Let $A\in\R^{m\times n}$ select $m<n$ distinct coordinates of $x\in\R^n$. Compute $A^\top$, $AA^\top$ and $A^\top A$, describe the four fundamental subspaces, and find the least-norm solution of $Ax=y$. What does a conditional generator for inpainting have to supply?\sol{1-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:1-6}
+\lvl{C} For $A=\begin{pmatrix}\eps&1\\1&1\end{pmatrix}$, compute the singular values and $\kappa(A)$ as $\eps\to0$. Carry out elimination with and without row exchange in arithmetic that rounds to $p$ significant digits with $10^{-p}>\eps$, and compare the computed solutions of $Ax=(1,2)^\top$ with the exact one.\sol{1-6}
+\end{exercise}
+
+\chapter{Orthogonality, projections, and least squares}
+\label{ch:2}
+
+Least squares is the most frequently solved optimization problem in statistics and machine learning, and its geometry is entirely that of orthogonal projection: the fitted values are the projection of the data onto the column space, and the residual is orthogonal to every column. This chapter develops orthonormal bases and orthogonal projectors, derives the normal equations, and explains why the QR factorization, computed with Householder reflections, is the right way to solve least-squares problems in floating point.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item describe all inner products on $\R^n$ and work with orthonormal bases and orthogonal matrices;
+\item construct reduced QR factorizations by Gram--Schmidt and characterize orthogonal projectors;
+\item derive and interpret the normal equations, and solve least-squares problems through QR;
+\item construct Householder reflections and explain the sign choice that avoids cancellation;
+\item compute the mean and covariance of the least-squares estimator under a linear noise model.
+\end{itemize}
+\end{objectives}
+
+\section{Inner products and orthonormal bases}
+\label{sec:2-inner}
+
+Every inner product on $\R^n$ has the form $\ip xy_M=x^\top My$ for a unique symmetric positive definite $M$: take $M_{ij}=\ip{e_i}{e_j}$, the Gram matrix of the standard basis. The Euclidean inner product is $M=I$. A family $q_1,\dots,q_k$ is orthonormal if $q_i^\top q_j=\delta_{ij}$, that is, if $Q=(q_1\cdots q_k)$ satisfies $Q^\top Q=I_k$. A square matrix with $Q^\top Q=I$ is \emph{orthogonal}; then $Q^{-1}=Q^\top$, $QQ^\top=I$, $|Qx|=|x|$ and $\ip{Qx}{Qy}=\ip xy$. Orthogonal changes of basis preserve lengths and angles, so they cannot amplify errors; this is their numerical value.
+
+\section{Gram--Schmidt and the QR factorization}
+\label{sec:2-qr}
+
+\begin{theorem}[QR factorization]\label{thm:2-qr}
+If $A\in\R^{m\times n}$ has full column rank $n\le m$, there are $Q\in\R^{m\times n}$ with orthonormal columns and an upper triangular $R\in\R^{n\times n}$ with positive diagonal such that $A=QR$; they are unique. Moreover $\spn\{q_1,\dots,q_k\}=\spn\{a_1,\dots,a_k\}$ for every $k$.
+\end{theorem}
+
+\begin{proof}
+Gram--Schmidt: put $r_{11}=|a_1|$, $q_1=a_1/r_{11}$, and for $k\ge2$
+\[
+w_k=a_k-\sum_{i<k}(q_i^\top a_k)q_i,\qquad r_{ik}=q_i^\top a_k\ (i<k),\qquad r_{kk}=|w_k|,\qquad q_k=w_k/r_{kk}.
+\]
+$w_k\ne0$ because $a_k\notin\spn\{a_1,\dots,a_{k-1}\}=\spn\{q_1,\dots,q_{k-1}\}$, and $a_k=\sum_{i\le k}r_{ik}q_i$ is the $k$-th column of $QR$. If $A=Q_1R_1=Q_2R_2$, then $R_1^\top R_1=A^\top A=R_2^\top R_2$ are two Cholesky factorizations of $A^\top A$, which coincide (Theorem~\ref{thm:7-cholesky}); hence $R_1=R_2$ and $Q_1=Q_2$.
+\end{proof}
+
+Classical Gram--Schmidt as written loses orthogonality in floating point when the columns are nearly dependent; the \emph{modified} version, which subtracts each projection from the running vector immediately, is better, and Householder QR (Section~\ref{sec:2-householder}) is better still \citep[Lectures~8--10]{trefethen1997}.
+
+\section{Orthogonal projectors}
+\label{sec:2-projectors}
+
+\begin{proposition}\label{prop:2-projector}
+For $P\in\R^{n\times n}$ the following are equivalent: (i) $P$ is the orthogonal projector onto a subspace $S$, that is, $Px\in S$ and $x-Px\perp S$ for all $x$; (ii) $P^2=P=P^\top$. In that case $S=\Ran P$, $P=QQ^\top$ for any matrix $Q$ whose columns form an orthonormal basis of $S$, $P=A(A^\top A)^{-1}A^\top$ for any $A$ with full column rank and $\Ran A=S$, the eigenvalues of $P$ are $0$ and $1$, $\tr P=\rank P$, and $\norm P_\op=1$ unless $P=0$.
+\end{proposition}
+
+\begin{proof}
+(i)$\Rightarrow$(ii): $P$ fixes $S$, so $P^2=P$; and $\ip{Px}y=\ip{Px}{Py}+\ip{Px}{y-Py}=\ip{Px}{Py}$, which is symmetric in $x,y$, so $P=P^\top$. (ii)$\Rightarrow$(i): with $S=\Ran P$, $Px\in S$ and $\ip{x-Px}{Py}=\ip{P(x-Px)}y=0$. For $P=QQ^\top$: $Q^\top Q=I$ gives $P^2=P$, and $x-QQ^\top x\perp q_i$. For $A$ of full column rank, $A=QR$ gives $A(A^\top A)^{-1}A^\top=QR(R^\top R)^{-1}R^\top Q^\top=QQ^\top$. If $Pv=\lambda v$ then $\lambda v=P^2v=\lambda^2v$, so $\lambda\in\{0,1\}$, and $\tr P$ is the multiplicity of $1$, which is $\dim S$. Finally $|Px|^2=\ip{Px}x\le|Px||x|$.
+\end{proof}
+
+Matrices with $P^2=P$ but $P\neq P^\top$ are \emph{oblique} projections; their norm can exceed one (Exercise~\ref{ex:2-2}). For a vector $v\in S$, Pythagoras gives
+\begin{equation}\label{eq:2-pythagoras}
+|y-v|^2=|(I-P)y|^2+|Py-v|^2,
+\end{equation}
+so $Py$ is the unique closest point of $S$ to $y$, as in the Hilbert-space projection theorem (PRE-04, Theorem~2.4).
+
+\section{Least squares}
+\label{sec:2-ls}
+
+\begin{theorem}[Normal equations]\label{thm:2-ls}
+For $A\in\R^{m\times n}$ and $y\in\R^m$, $\hat x$ minimizes $|Ax-y|$ if and only if $A^\top(A\hat x-y)=0$. The fitted values $A\hat x=P_{\Ran A}y$ are unique; $\hat x$ is unique if and only if $A$ has full column rank, and then $\hat x=(A^\top A)^{-1}A^\top y$. If $A=QR$ is a reduced QR factorization,
+\[
+|Ax-y|^2=|Rx-Q^\top y|^2+|(I-QQ^\top)y|^2,
+\]
+and $\hat x$ solves the triangular system $R\hat x=Q^\top y$.
+\end{theorem}
+
+\begin{proof}
+By \eqref{eq:2-pythagoras} with $S=\Ran A$, $|Ax-y|$ is minimal iff $Ax=Py$, iff $y-Ax\perp\Ran A$, iff $A^\top(y-Ax)=0$. If $A\hat x_1=A\hat x_2$ then $\hat x_1-\hat x_2\in\Ker A$, which is trivial iff $A$ has full column rank (and then $A^\top A$ is invertible, Exercise~\ref{ex:1-4}). For the QR identity, decompose $Ax-y=Q(Rx-Q^\top y)-(I-QQ^\top)y$ into orthogonal parts.
+\end{proof}
+
+\begin{example}[The mean as a projection]\label{exa:2-mean}
+For $A=(1,1,1)^\top$ and $y=(1,2,6)^\top$, $A^\top A=3$ and $A^\top y=9$, so $\hat x=3$, the mean, and the residual $(-2,-1,3)^\top$ is orthogonal to the constant vector. With $Q=A/\sqrt3$ and $R=\sqrt3$, the triangular system is $\sqrt3\,\hat x=9/\sqrt3$. Fitting an intercept and a slope gives the familiar formulas $\hat\beta=\widehat{\Cov}(t,y)/\widehat{\Var}(t)$ (Exercise~\ref{ex:2-3}).
+\end{example}
+
+With a positive definite weight $W$, the weighted problem $\min(Ax-y)^\top W(Ax-y)$ is ordinary least squares for $W^{1/2}A$ and $W^{1/2}y$, with normal equations $A^\top W(A\hat x-y)=0$.
+
+\section{Householder reflections}
+\label{sec:2-householder}
+
+For $v\neq0$ the \emph{Householder reflection} $H=I-2vv^\top/(v^\top v)$ is symmetric and orthogonal ($H^2=I$); it reverses the component of a vector along $v$ and fixes $v^\perp$.
+
+\begin{proposition}\label{prop:2-householder}
+Let $x\in\R^m$ be nonzero and $\alpha=-\sign(x_1)|x|$ (with $\sign0=1$). For $v=x-\alpha e_1$, $Hx=\alpha e_1$.
+\end{proposition}
+
+\begin{proof}
+$v^\top v=|x|^2-2\alpha x_1+\alpha^2=2(|x|^2-\alpha x_1)$ and $v^\top x=|x|^2-\alpha x_1$, so $Hx=x-\frac{2v^\top x}{v^\top v}v=x-v=\alpha e_1$.
+\end{proof}
+
+Both signs of $\alpha$ give a reflection mapping $x$ onto the line $\R e_1$; the choice opposite in sign to $x_1$ makes $v_1=x_1-\alpha=x_1+\sign(x_1)|x|$ a sum of quantities of the same sign, so no cancellation occurs when $x$ is nearly parallel to $e_1$. \emph{Householder QR} applies such reflections successively to the trailing parts of the columns of $A$, producing $H_n\cdots H_1A=\binom R0$; it costs about $2mn^2-\frac23n^3$ operations and is backward stable: the computed factors are the exact factors of a matrix within relative distance of order the unit roundoff of $A$ \citep[Chapter~5]{golub2013}. Solving least squares through QR therefore inherits the conditioning of $A$, while forming $A^\top A$ squares it (Chapter~\ref{ch:7}).
+
+\section{Statistical properties of least squares}
+\label{sec:2-stat}
+
+In the linear model $y=A\beta+\epsilon$ with $A$ of full column rank, $\E\epsilon=0$ and $\Cov\epsilon=\sigma^2I$, the estimator $\hat\beta=(A^\top A)^{-1}A^\top y$ is unbiased with $\Cov\hat\beta=\sigma^2(A^\top A)^{-1}$, and the fitted residual has $\E|y-A\hat\beta|^2=\sigma^2(m-n)$ (Exercise~\ref{ex:2-5}). The covariance is large in the directions where $A$ is nearly singular, the right singular vectors with small singular values (Chapter~\ref{ch:6}). With correlated noise $\Cov\epsilon=\Sigma$, weighting by $W=\Sigma^{-1}$ gives the best linear unbiased estimator (Exercise~\ref{ex:2-6}).
+
+\begin{bridge}{regression objectives and linear denoisers}
+Training objectives for scores, velocities and denoisers are least-squares problems in function space (PRE-04, Chapter~2), and their linear special cases are the problems of this chapter. The best \emph{affine} estimate of $X$ from $Y$ in mean square is $\hat X=m_X+\Sigma_{XY}\Sigma_{YY}^{-1}(Y-m_Y)$, obtained from the normal equations for the coefficients; for jointly Gaussian $(X,Y)$ it equals $\E[X\mid Y]$, so Tweedie's formula for a Gaussian prior gives a linear score (Chapter~\ref{ch:8}). Linear probes of learned representations, and the last layer of many networks, are least-squares fits whose conditioning is that of the feature matrix.
+\end{bridge}
+
+\begin{caution}
+The normal equations are the right \emph{characterization} of least squares and the wrong \emph{algorithm} for ill-conditioned problems: $\kappa(A^\top A)=\kappa(A)^2$, so a problem with $\kappa(A)=10^8$ is hopeless in double precision via $A^\top A$ but fine via QR. Also, a projector must be symmetric to be orthogonal; an idempotent matrix alone can amplify vectors.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item Inner products on $\R^n$ are $x^\top My$ with $M\succ0$; orthogonal matrices preserve lengths and angles.
+\item Full-column-rank $A=QR$ uniquely; Gram--Schmidt constructs it, Householder reflections compute it stably.
+\item Orthogonal projectors are the symmetric idempotents, $P=QQ^\top=A(A^\top A)^{-1}A^\top$, with $\tr P=\rank P$.
+\item Least squares: $A^\top(A\hat x-y)=0$; fitted values are $P_{\Ran A}y$; solve $R\hat x=Q^\top y$.
+\item Under white noise, $\Cov\hat\beta=\sigma^2(A^\top A)^{-1}$; poorly determined directions are those of small singular values.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Chapter~4]{strang2016} gives the geometry of projections and least squares; \citet[Lectures~6--11]{trefethen1997} and \citet[Chapter~5]{golub2013} treat QR algorithms and their stability.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:2-1}
+\lvl{A} Compute the reduced QR factorization of $A=\begin{pmatrix}1&1\\1&0\\0&1\end{pmatrix}$ and solve the least-squares problem for $y=(1,1,1)^\top$; check the normal equations and the orthogonality of the residual.\sol{2-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:2-2}
+\lvl{A} Show that $P=\begin{pmatrix}1&1\\0&0\end{pmatrix}$ is idempotent but not an orthogonal projector, and compute $\norm P_\op$. Prove that every orthogonal projector $P\ne0$ has $\norm P_\op=1$.\sol{2-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:2-3}
+\lvl{B} Fit $y_i\approx a+bt_i$ by least squares, $i=1,\dots,m$, with not all $t_i$ equal. Derive $\hat b=\sum_i(t_i-\bar t)(y_i-\bar y)/\sum_i(t_i-\bar t)^2$ and $\hat a=\bar y-\hat b\bar t$ from the normal equations, and interpret centering as an orthogonalization of the columns.\sol{2-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:2-4}
+\lvl{B} Construct the Householder reflection mapping $x=(3,4)^\top$ to a multiple of $e_1$ with the stable sign choice, and verify $Hx$. For $x=(1,\delta)^\top$ with tiny $\delta>0$, compare $v_1$ for the two sign choices and explain which one loses accuracy.\sol{2-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:2-5}
+\lvl{B} In the model $y=A\beta+\epsilon$ with full-column-rank $A\in\R^{m\times n}$, $\E\epsilon=0$, $\Cov\epsilon=\sigma^2I$, show that $\hat\beta$ is unbiased, that $\Cov\hat\beta=\sigma^2(A^\top A)^{-1}$, and that $\E|y-A\hat\beta|^2=\sigma^2(m-n)$. (Use $\E\epsilon^\top(I-P)\epsilon=\sigma^2\tr(I-P)$.)\sol{2-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:2-6}
+\lvl{C} (Gauss--Markov.) Let $\Cov\epsilon=\Sigma\succ0$. Show that $\tilde\beta=(A^\top\Sigma^{-1}A)^{-1}A^\top\Sigma^{-1}y$ is unbiased with covariance $(A^\top\Sigma^{-1}A)^{-1}$, and that every linear unbiased estimator $Ly$ ($LA=I$) has $\Cov(Ly)\succeq(A^\top\Sigma^{-1}A)^{-1}$ in the positive semidefinite order of Chapter~\ref{ch:4}. (Write $L=\tilde L+D$ with $\tilde L$ the generalized least-squares matrix and $DA=0$.)\sol{2-6}
+\end{exercise}
+
+\chapter{Eigenvalues and the spectral theorem}
+\label{ch:3}
+
+An eigenvector is a direction that a linear map only stretches. For a symmetric matrix there is an orthonormal basis of such directions, and in that basis the matrix is diagonal; covariance matrices, Hessians and Gaussian precision matrices are all of this kind. For general matrices the picture is weaker: eigenvalues may be complex, eigenvectors may fail to span, and even when they span they may be nearly parallel. This chapter develops diagonalization, the Schur triangular form, normal matrices and the spectral theorem for symmetric matrices with a variational proof, the functional calculus that it provides, and the power iteration.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item compute eigenvalues, eigenvectors and multiplicities, and recognize defective and non-real cases;
+\item prove the Schur triangularization and characterize normal matrices;
+\item prove the spectral theorem for real symmetric matrices and use the Rayleigh quotient;
+\item define functions of symmetric matrices (square roots, inverses, exponentials, logarithms) through their spectra;
+\item analyze the power iteration and the role of the spectral gap.
+\end{itemize}
+\end{objectives}
+
+\section{Eigenvalues and diagonalization}
+\label{sec:3-eigen}
+
+A complex number $\lambda$ is an \emph{eigenvalue} of $A\in\R^{n\times n}$ if $Av=\lambda v$ for some $v\ne0$ in $\mathbb C^n$, equivalently if $\det(A-\lambda I)=0$. The \emph{algebraic multiplicity} of $\lambda$ is its multiplicity as a root of the characteristic polynomial; its \emph{geometric multiplicity} is $\dim\Ker(A-\lambda I)$, which is never larger. Since $\det(A-\lambda I)=\prod_i(\lambda_i-\lambda)$, $\det A=\prod_i\lambda_i$ and $\tr A=\sum_i\lambda_i$ (with multiplicity).
+
+\begin{proposition}\label{prop:3-independent}
+Eigenvectors belonging to distinct eigenvalues are linearly independent. Consequently a matrix with $n$ distinct eigenvalues is diagonalizable: $A=S\Lambda S^{-1}$ with $\Lambda$ diagonal and the columns of $S$ eigenvectors.
+\end{proposition}
+
+\begin{proof}
+Suppose $\sum_{i=1}^kc_iv_i=0$ with $k$ minimal and all $c_i\ne0$. Applying $A-\lambda_kI$ gives $\sum_{i<k}c_i(\lambda_i-\lambda_k)v_i=0$, a shorter relation with nonzero coefficients, a contradiction. A basis of eigenvectors gives $AS=S\Lambda$.
+\end{proof}
+
+When $A=S\Lambda S^{-1}$, polynomials and powers act on eigenvalues: $A^k=S\Lambda^kS^{-1}$ and $p(A)=Sp(\Lambda)S^{-1}$. Two examples show what can go wrong. The rotation $R_\theta=\begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix}$ has eigenvalues $e^{\pm i\theta}$ and, for $\theta\notin\pi\Z$, no real eigenvector. The Jordan block $J=\begin{pmatrix}1&1\\0&1\end{pmatrix}$ has the double eigenvalue $1$ but only one eigenvector, so it is not diagonalizable even over $\mathbb C$, and $J^k=\begin{pmatrix}1&k\\0&1\end{pmatrix}$ grows linearly although its eigenvalues have modulus one.
+
+\section{The Schur form and normal matrices}
+\label{sec:3-schur}
+
+\begin{theorem}[Schur triangularization]\label{thm:3-schur}
+Every $A\in\mathbb C^{n\times n}$ can be written $A=UTU^*$ with $U$ unitary and $T$ upper triangular; the diagonal of $T$ lists the eigenvalues. If $A$ is real with real eigenvalues, $U$ and $T$ can be chosen real.
+\end{theorem}
+
+\begin{proof}
+Induct on $n$. The characteristic polynomial has a complex root $\lambda_1$ with a unit eigenvector $u_1$. Complete $u_1$ to a unitary matrix $U_1=(u_1\ W)$. Then $U_1^*AU_1=\begin{pmatrix}\lambda_1&*\\0&W^*AW\end{pmatrix}$, and applying the induction hypothesis to the $(n-1)\times(n-1)$ block $W^*AW$ gives the result. In the real case all steps can be carried out in real arithmetic.
+\end{proof}
+
+The trailing block $W^*AW$ is the compression of $A$ to the orthogonal complement of $u_1$; that complement need not be invariant. Schur's form is what numerical eigenvalue algorithms compute, because it is reached by unitary transformations, which do not amplify rounding errors \citep[Chapter~7]{golub2013}.
+
+A matrix is \emph{normal} if $A^*A=AA^*$. Symmetric, skew-symmetric and orthogonal matrices are normal.
+
+\begin{theorem}\label{thm:3-normal}
+A complex matrix is unitarily diagonalizable if and only if it is normal.
+\end{theorem}
+
+\begin{proof}
+If $A=U\Lambda U^*$ then $A^*A=U|\Lambda|^2U^*=AA^*$. Conversely, let $A=UTU^*$ be a Schur form of a normal $A$; then $T$ is normal. Comparing the $(1,1)$ entries of $T^*T$ and $TT^*$ gives $|t_{11}|^2=\sum_j|t_{1j}|^2$, so the first row of $T$ vanishes off the diagonal. Repeating the argument on the trailing block shows that $T$ is diagonal.
+\end{proof}
+
+\section{The spectral theorem for symmetric matrices}
+\label{sec:3-spectral}
+
+\begin{theorem}[Spectral theorem]\label{thm:3-spectral}
+A real symmetric matrix $A$ has real eigenvalues and an orthonormal basis of real eigenvectors: $A=Q\Lambda Q^\top$ with $Q$ orthogonal and $\Lambda=\diag(\lambda_1,\dots,\lambda_n)$ real. The Rayleigh quotient $R_A(x)=x^\top Ax/x^\top x$ satisfies $\lambda_{\min}\le R_A(x)\le\lambda_{\max}$, with equality at the corresponding eigenvectors.
+\end{theorem}
+
+\begin{proof}
+The continuous function $x\mapsto x^\top Ax$ attains its maximum on the compact unit sphere at some $q_1$. For any $h\perp q_1$, the curve $c(t)=(q_1+th)/|q_1+th|$ stays on the sphere, and differentiating $c(t)^\top Ac(t)$ at $t=0$ gives $2h^\top Aq_1=0$. So $Aq_1\perp q_1^\perp$, that is, $Aq_1=\lambda_1q_1$ with $\lambda_1=q_1^\top Aq_1$ real. The subspace $q_1^\perp$ is invariant: if $x\perp q_1$ then $q_1^\top Ax=(Aq_1)^\top x=\lambda_1q_1^\top x=0$. The restriction of $A$ to $q_1^\perp$ is symmetric with respect to the inherited inner product, and induction on the dimension gives the remaining orthonormal eigenvectors. In the eigenbasis, $R_A(x)=\sum_i\lambda_iy_i^2/\sum_iy_i^2$ with $y=Q^\top x$, a weighted average of the eigenvalues.
+\end{proof}
+
+The proof is a finite-dimensional version of the spectral theorem for compact self-adjoint operators (PRE-04, Theorem~5.5), with compactness of the sphere in place of compactness of the operator. Eigenvectors of a symmetric matrix belonging to distinct eigenvalues are automatically orthogonal: $\lambda_i q_i^\top q_j=q_i^\top Aq_j=\lambda_jq_i^\top q_j$.
+
+\begin{corollary}[Functional calculus]\label{cor:3-calculus}
+For a symmetric $A=Q\Lambda Q^\top$ and a function $f$ defined on its eigenvalues, put $f(A)=Q\,\diag(f(\lambda_i))\,Q^\top$. This does not depend on the choice of eigenbasis, agrees with the polynomial or power series when $f$ is one, and satisfies $(fg)(A)=f(A)g(A)$. In particular every $A\succeq0$ has a unique symmetric positive semidefinite square root $A^{1/2}$, every $A\succ0$ has a symmetric logarithm $\log A$ with $e^{\log A}=A$, and $A^{-1}=f(A)$ with $f(t)=1/t$.
+\end{corollary}
+
+\begin{proof}
+Write $A=\sum_\mu\mu P_\mu$ with $P_\mu$ the orthogonal projector onto the eigenspace of the eigenvalue $\mu$; then $f(A)=\sum_\mu f(\mu)P_\mu$, which depends only on the eigenspaces. For uniqueness of the square root: if $B\succeq0$ and $B^2=A$, every eigenspace of $B$ for the eigenvalue $\beta$ lies in the eigenspace of $A$ for $\beta^2$, so $B=\sum_\mu\sqrt\mu P_\mu$.
+\end{proof}
+
+\section{The power iteration}
+\label{sec:3-power}
+
+\begin{proposition}\label{prop:3-power}
+Let $A$ be symmetric with eigenvalues $|\lambda_1|>|\lambda_2|\ge\cdots\ge|\lambda_n|$ and eigenvectors $q_i$, and let $x_0$ satisfy $q_1^\top x_0\neq0$. The iterates $x_k=A^kx_0$ satisfy
+\[
+\tan\angle(x_k,q_1)\le\Bigl|\frac{\lambda_2}{\lambda_1}\Bigr|^k\tan\angle(x_0,q_1).
+\]
+\end{proposition}
+
+\begin{proof}
+With $x_0=\sum_ic_iq_i$, $x_k=\sum_ic_i\lambda_i^kq_i$, and $\tan^2\angle(x_k,q_1)=\sum_{i\ge2}c_i^2\lambda_i^{2k}/(c_1^2\lambda_1^{2k})\le(\lambda_2/\lambda_1)^{2k}\sum_{i\ge2}c_i^2/c_1^2$.
+\end{proof}
+
+Convergence is geometric at the rate of the \emph{spectral gap} ratio $|\lambda_2/\lambda_1|$; with a repeated or nearly repeated top eigenvalue the method converges slowly or not at all to a particular vector, though it still converges to the top invariant subspace. Lanczos and randomized subspace iterations accelerate the same idea and underlie large-scale principal component analysis \citep[Chapter~10]{golub2013}.
+
+\begin{bridge}{spectra of covariances and scores}
+For a Gaussian law $\Gauss(0,\Sigma)$ with $\Sigma=Q\Lambda Q^\top$, the score is $-\Sigma^{-1}x$, which in eigen-coordinates is $-x_j/\lambda_j$: directions of small variance have large, stiff scores. Adding noise of variance $\sigma^2$ replaces $\lambda_j$ by $\lambda_j+\sigma^2$, and the posterior mean of the clean signal is the \emph{Wiener filter} $\Sigma(\Sigma+\sigma^2I)^{-1}y$, which shrinks each eigen-coordinate by $\lambda_j/(\lambda_j+\sigma^2)$ (Exercise~\ref{ex:3-6}). This spectral picture is the exact solution of score matching and denoising for Gaussian data, and the baseline against which learned denoisers are compared.
+\end{bridge}
+
+\begin{caution}
+Spectral intuition from symmetric matrices does not transfer to non-normal ones. Eigenvectors may be nearly parallel or missing, $|A^kx|$ can grow for a long time although all eigenvalues are inside the unit disk, and eigenvalues can move by much more than the size of a perturbation. For non-normal matrices use the Schur form, singular values or pseudospectra; Chapter~\ref{ch:9} returns to the resulting transient growth.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item Eigenvectors of distinct eigenvalues are independent; diagonalizable means $A=S\Lambda S^{-1}$; rotations and Jordan blocks show the two failure modes.
+\item Every matrix is unitarily triangularizable (Schur); exactly the normal matrices are unitarily diagonalizable.
+\item Symmetric matrices: $A=Q\Lambda Q^\top$ with real $\Lambda$ and orthogonal $Q$; the Rayleigh quotient lies between the extreme eigenvalues.
+\item The functional calculus $f(A)=Qf(\Lambda)Q^\top$ gives unique square roots, logarithms and inverses of positive definite matrices.
+\item Power iteration converges at rate $|\lambda_2/\lambda_1|$: gaps matter for eigenvectors.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Chapters~5 and~7]{axler2024} prove the spectral theorems in an abstract setting; \citet[Chapters~1--2 and~4]{horn2013} is the standard reference for Schur forms and normal matrices; \citet[Chapters~7--8]{golub2013} covers algorithms.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:3-1}
+\lvl{A} For $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$ find the eigenvalues and an orthonormal eigenbasis, decide whether $A$ is positive definite, compute $\norm A_\op$ and $\norm A_F$, and compute $A^{1/2}$ and $A^{-1}$ by the functional calculus.\sol{3-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:3-2}
+\lvl{A} Compute $J^k$ for $J=\begin{pmatrix}\lambda&1\\0&\lambda\end{pmatrix}$ and show that $\norm{J^k}_\op\to\infty$ when $|\lambda|=1$, while $J^k\to0$ when $|\lambda|<1$. How large can $\norm{J^k}_\op$ get for $\lambda=0.9$?\sol{3-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:3-3}
+\lvl{B} Show that the eigenvalues of a real symmetric matrix are real directly from $\bar v^\top Av$, and that a real skew-symmetric matrix has purely imaginary eigenvalues. Deduce that $e^{tK}$ is orthogonal for skew-symmetric $K$.\sol{3-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:3-4}
+\lvl{B} Show that $\tr(AB)=\tr(BA)$ for rectangular $A,B$ of compatible sizes, that similar matrices have equal traces, and that $\tr A=\sum_i\lambda_i$. Use this to show that $AB-BA=I$ has no solution in $n\times n$ matrices.\sol{3-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:3-5}
+\lvl{B} For the symmetric matrix $A=\diag(1,0.9,0.1)$ and $x_0=(1,1,1)^\top$, how many power iterations are needed to make $\tan\angle(x_k,e_1)\le10^{-6}$? What changes for $\diag(1,0.999,0.1)$?\sol{3-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:3-6}
+\lvl{C} (Gaussian denoising in eigen-coordinates.) Let $X\sim\Gauss(0,\Sigma)$ and $Y=X+\sigma Z$ with $Z\sim\Gauss(0,I)$ independent. Using $\E[X\mid Y]=\Sigma(\Sigma+\sigma^2I)^{-1}Y$ (Chapter~\ref{ch:8}), write the posterior mean, the score of $Y$, and the mean-square error $\E|X-\E[X\mid Y]|^2$ in the eigenbasis of $\Sigma$. Check Tweedie's formula $\nabla\log p_Y(y)=(\E[X\mid Y=y]-y)/\sigma^2$, and describe which eigen-directions are effectively ``erased'' at noise level $\sigma$.\sol{3-6}
+\end{exercise}
+
+\chapter{Quadratic forms and the variational theory of eigenvalues}
+\label{ch:4}
+
+A symmetric matrix plays two geometric roles. As a quadratic form it measures signed curvature: a Hessian at a critical point, the exponent of a Gaussian density, the energy of a linear system. As an operator it selects directions of extremal variation: principal components, the most informative measurement directions, the stiffest modes. Both roles are governed by the spectrum. This chapter develops positive semidefinite matrices and the Loewner order, proves Sylvester's law of inertia and the Courant--Fischer min--max principle, derives Weyl's perturbation inequality and Cauchy interlacing from it, and treats generalized eigenvalue problems, where a second positive definite matrix changes the geometry.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item characterize positive semidefinite and definite matrices in several equivalent ways and use the Loewner order;
+\item prove that inversion reverses the Loewner order and recognize which matrix functions preserve it;
+\item prove Sylvester's law of inertia and use inertia to analyze saddle-point matrices;
+\item prove the Courant--Fischer theorem, Weyl's inequality and Cauchy interlacing;
+\item solve generalized symmetric eigenvalue problems and interpret them as maximizing one quadratic form relative to another.
+\end{itemize}
+\end{objectives}
+
+\section{Quadratic forms and positive semidefinite matrices}
+\label{sec:4-psd}
+
+A bilinear form $\beta(x,y)=x^\top My$ determines the quadratic form $q(x)=x^\top Mx$, which depends only on the symmetric part $\frac12(M+M^\top)$; conversely, a symmetric $B$ is recovered from its quadratic form by polarization, $x^\top By=\frac14\bigl(q(x+y)-q(x-y)\bigr)$. From now on quadratic forms are written with symmetric matrices.
+
+\begin{definition}\label{def:4-psd}
+A symmetric $A$ is \emph{positive semidefinite}, $A\succeq0$, if $x^\top Ax\ge0$ for all $x$, and \emph{positive definite}, $A\succ0$, if $x^\top Ax>0$ for all $x\ne0$. We write $A\preceq B$ if $B-A\succeq0$ (the \emph{Loewner order}).
+\end{definition}
+
+\begin{proposition}\label{prop:4-psd}
+For symmetric $A\in\R^{n\times n}$ the following are equivalent: (i) $A\succeq0$; (ii) all eigenvalues of $A$ are nonnegative; (iii) $A=B^\top B$ for some matrix $B$, that is, $A$ is a Gram matrix $A_{ij}=b_i^\top b_j$ of vectors $b_i$; (iv) $A=\Cov(X)$ for some random vector $X$. Positive definiteness corresponds to positive eigenvalues and to $B$ with full column rank. If $A\succeq0$, then $A_{ii}\ge0$ and $A_{ij}^2\le A_{ii}A_{jj}$; in particular a zero diagonal entry forces its row and column to vanish.
+\end{proposition}
+
+\begin{proof}
+(i)$\Leftrightarrow$(ii): in the eigenbasis $x^\top Ax=\sum_i\lambda_iy_i^2$. (ii)$\Rightarrow$(iii): $B=\Lambda^{1/2}Q^\top$. (iii)$\Rightarrow$(i): $x^\top B^\top Bx=|Bx|^2$. (iv)$\Leftrightarrow$(i): $a^\top\Cov(X)a=\Var(a^\top X)\ge0$, and conversely $X=A^{1/2}Z$ with $Z\sim\Gauss(0,I)$ has covariance $A$. For the entries, the $2\times2$ principal submatrix on indices $i,j$ is positive semidefinite (restrict $x$ to those coordinates), so its determinant $A_{ii}A_{jj}-A_{ij}^2$ is nonnegative.
+\end{proof}
+
+\section{The Loewner order}
+\label{sec:4-loewner}
+
+The Loewner order is a partial order: two matrices need not be comparable. It is preserved by congruence: if $A\preceq B$, then $C^\top AC\preceq C^\top BC$ for every $C$, since $x^\top C^\top(B-A)Cx\ge0$.
+
+\begin{proposition}\label{prop:4-inverse}
+If $0\prec A\preceq B$, then $B^{-1}\preceq A^{-1}$.
+\end{proposition}
+
+\begin{proof}
+Congruence by $A^{-1/2}$ gives $I\preceq A^{-1/2}BA^{-1/2}=:C$, so all eigenvalues of $C$ are at least one and those of $C^{-1}=A^{1/2}B^{-1}A^{1/2}$ lie in $(0,1]$, that is, $A^{1/2}B^{-1}A^{1/2}\preceq I$. Congruence by $A^{-1/2}$ gives $B^{-1}\preceq A^{-1}$.
+\end{proof}
+
+Some intuitions about numbers fail for matrices. $A\preceq B$ does \emph{not} imply $A^2\preceq B^2$: for $A=\begin{pmatrix}1&1\\1&1\end{pmatrix}$ and $B=\begin{pmatrix}2&1\\1&1\end{pmatrix}$, $B-A=\diag(1,0)\succeq0$ but $B^2-A^2=\begin{pmatrix}3&1\\1&0\end{pmatrix}$ has negative determinant. Functions $f$ with $A\preceq B\Rightarrow f(A)\preceq f(B)$ are called \emph{operator monotone}; $t\mapsto t^r$ for $0\le r\le1$, $t\mapsto\log t$ and $t\mapsto-1/t$ are, $t\mapsto t^2$ is not \citep[Chapter~V]{bhatia1997}. On the other hand $A\preceq B$ does imply $\lambda_k(A)\le\lambda_k(B)$ for every $k$ (Corollary~\ref{cor:4-weyl}), hence $\tr A\le\tr B$ and, for $A\succeq0$, $\det A\le\det B$.
+
+\section{Sylvester's law of inertia}
+\label{sec:4-inertia}
+
+The \emph{inertia} of a symmetric matrix is the triple $(n_+,n_-,n_0)$ of numbers of positive, negative and zero eigenvalues.
+
+\begin{theorem}[Sylvester]\label{thm:4-sylvester}
+Congruent symmetric matrices have the same inertia: if $S$ is invertible, $S^\top AS$ and $A$ have the same $(n_+,n_-,n_0)$. Moreover $n_+$ is the largest dimension of a subspace on which $x^\top Ax>0$ for all $x\ne0$.
+\end{theorem}
+
+\begin{proof}
+Let $V_+$ be spanned by the eigenvectors with positive eigenvalues; $q$ is positive on $V_+\setminus\{0\}$, so the maximal dimension $m$ of such a subspace is at least $n_+$. If $W$ is a subspace with $\dim W>n_+$ on which $q>0$, then $W$ meets the span $V_{\le0}$ of the remaining eigenvectors, of dimension $n-n_+$, in a nonzero vector $x$, and $q(x)\le0$, a contradiction. So $m=n_+$. This characterization is coordinate-free: $q_S(x)=x^\top S^\top ASx=q(Sx)$ is positive on $W$ iff $q$ is positive on $SW$, which has the same dimension. Hence $n_+$ is a congruence invariant; so is $n_-$ (apply the argument to $-A$) and $n_0=n-\rank A$.
+\end{proof}
+
+Inertia, unlike eigenvalues, survives changes of units. It decides the nature of a critical point (the number of descending directions of a Hessian is its Morse index), and it counts the constraint multipliers in saddle-point systems (Exercise~\ref{ex:4-6}).
+
+\section{The min--max principle}
+\label{sec:4-minmax}
+
+Order the eigenvalues of a symmetric $A$ as $\lambda_1\ge\cdots\ge\lambda_n$, with orthonormal eigenvectors $q_1,\dots,q_n$.
+
+\begin{theorem}[Courant--Fischer]\label{thm:4-courant}
+\[
+\lambda_k=\max_{\dim V=k}\ \min_{x\in V,|x|=1}x^\top Ax=\min_{\dim W=n-k+1}\ \max_{x\in W,|x|=1}x^\top Ax .
+\]
+\end{theorem}
+
+\begin{proof}
+On $V_k=\spn\{q_1,\dots,q_k\}$, $x^\top Ax=\sum_{i\le k}\lambda_iy_i^2\ge\lambda_k|x|^2$, so the max--min is at least $\lambda_k$. If $\dim V=k$, then $V$ meets $U_k=\spn\{q_k,\dots,q_n\}$, of dimension $n-k+1$, in a unit vector $x$, and $x^\top Ax\le\lambda_k$; so the max--min is at most $\lambda_k$. The min--max form is the same argument with the roles of $V_k$ and $U_k$ exchanged.
+\end{proof}
+
+\begin{corollary}[Weyl]\label{cor:4-weyl}
+For symmetric $A,E$, $|\lambda_k(A+E)-\lambda_k(A)|\le\norm E_\op$ for every $k$. If $E\succeq0$, then $\lambda_k(A+E)\ge\lambda_k(A)$.
+\end{corollary}
+
+\begin{proof}
+For unit $x$, $x^\top Ax-\norm E\le x^\top(A+E)x\le x^\top Ax+\norm E$, and the max--min of Theorem~\ref{thm:4-courant} preserves these inequalities. If $E\succeq0$, use $x^\top(A+E)x\ge x^\top Ax$.
+\end{proof}
+
+Eigenvalues are therefore Lipschitz functions of a symmetric matrix, with constant one, whatever the multiplicities: no spectral gap is needed. Eigenvectors are another matter: near a repeated eigenvalue they can rotate by $90^\circ$ under arbitrarily small perturbations, and their stability is governed by gaps (Section~\ref{sec:8-daviskahan}).
+
+\begin{corollary}[Cauchy interlacing]\label{cor:4-interlacing}
+If $B$ is an $(n-1)\times(n-1)$ principal submatrix of a symmetric $A$, then $\lambda_k(A)\ge\lambda_k(B)\ge\lambda_{k+1}(A)$ for $k=1,\dots,n-1$.
+\end{corollary}
+
+\begin{proof}
+Say $B$ is obtained by deleting the last row and column; its quadratic form is that of $A$ restricted to $\R^{n-1}\times\{0\}$. In the max--min for $\lambda_k(B)$ the subspaces $V$ range over $k$-dimensional subspaces of this hyperplane, a subset of those available for $A$, so $\lambda_k(B)\le\lambda_k(A)$. In the min--max form, $\lambda_k(B)$ minimizes over $(n-k)$-dimensional subspaces of the hyperplane, which are $(n-k)$-dimensional subspaces of $\R^n$, and $\lambda_{k+1}(A)$ is the minimum over all of them; so $\lambda_k(B)\ge\lambda_{k+1}(A)$.
+\end{proof}
+
+\section{Generalized eigenvalue problems}
+\label{sec:4-generalized}
+
+Given symmetric $B$ and $M\succ0$, the \emph{generalized Rayleigh quotient} $x^\top Bx/x^\top Mx$ measures one quadratic form relative to another, for example signal variance relative to noise variance, or between-class relative to within-class scatter.
+
+\begin{proposition}\label{prop:4-generalized}
+There are $\mu_1\ge\cdots\ge\mu_n$ and vectors $x_1,\dots,x_n$ with $Bx_i=\mu_iMx_i$ and $x_i^\top Mx_j=\delta_{ij}$. The $\mu_i$ are the eigenvalues of $M^{-1/2}BM^{-1/2}$, and $\max_{x\ne0}x^\top Bx/x^\top Mx=\mu_1$, attained at $x_1$; the Courant--Fischer characterization holds with $x^\top x$ replaced by $x^\top Mx$.
+\end{proposition}
+
+\begin{proof}
+Substitute $u=M^{1/2}x$: $x^\top Bx/x^\top Mx=u^\top Cu/u^\top u$ with $C=M^{-1/2}BM^{-1/2}$ symmetric. Apply the spectral theorem to $C$, $Cu_i=\mu_iu_i$, and put $x_i=M^{-1/2}u_i$. Then $Bx_i=M^{1/2}Cu_i=\mu_iMx_i$ and $x_i^\top Mx_j=u_i^\top u_j$. In practice one uses a Cholesky factor $M=LL^\top$ instead of $M^{1/2}$.
+\end{proof}
+
+\begin{example}[The metric changes the leading direction]\label{exa:4-metric}
+For $B=\diag(4,3)$ and $M=\diag(4,1)$ the generalized eigenvalues are $\frac44=1$ and $\frac31=3$, so the leading generalized direction is $e_2$, although $e_1$ carries the larger value of the form $B$. If $B$ is a signal covariance and $M$ a noise covariance, $e_2$ is the direction with the best signal-to-noise ratio.
+\end{example}
+
+\begin{bridge}{curvature, inertia and preconditioning}
+The Hessian of a negative log-density is a quadratic form; its inertia at a critical point distinguishes modes from saddles, and its extreme eigenvalues set the step sizes of Langevin and gradient-based samplers (PRE-07, W26--W31). Weyl's inequality is the reason estimated eigenvalues of a covariance or a Hessian are reliable even when the corresponding eigenvectors are not. Generalized eigenproblems appear whenever two Gaussian laws are compared: the eigenvalues of $\Sigma_0^{-1/2}\Sigma_1\Sigma_0^{-1/2}$ determine the relative entropy, the Wasserstein distance (Chapter~\ref{ch:9}) and the likelihood ratio between $\Gauss(0,\Sigma_0)$ and $\Gauss(0,\Sigma_1)$.
+\end{bridge}
+
+\begin{caution}
+The Loewner order is not a total order and does not behave like the order on numbers: $A\preceq B$ does not give $A^2\preceq B^2$, and $AB$ need not be symmetric or positive for $A,B\succ0$. Likewise, eigenvalues are congruence-dependent: rescaling coordinates changes them, while inertia and the generalized eigenvalues of a pair $(B,M)$ do not change when both matrices are transformed by the same congruence.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item $A\succeq0$ iff eigenvalues $\ge0$ iff $A$ is a Gram matrix iff $A$ is a covariance; $A_{ij}^2\le A_{ii}A_{jj}$.
+\item The Loewner order is preserved by congruence and reversed by inversion; squares need not preserve it.
+\item Inertia is a congruence invariant (Sylvester), characterized by maximal positive subspaces.
+\item Courant--Fischer gives eigenvalues by max--min; Weyl: $|\lambda_k(A+E)-\lambda_k(A)|\le\norm E$; principal submatrices interlace.
+\item Generalized eigenproblems $Bx=\mu Mx$ reduce to $M^{-1/2}BM^{-1/2}$ and maximize $x^\top Bx/x^\top Mx$.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Chapters~4 and~7]{horn2013} contains all results of this chapter and many more; \citet[Chapters~III and~V]{bhatia1997} treats variational principles and operator monotone functions.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:4-1}
+\lvl{A} Show that a positive semidefinite matrix with a zero diagonal entry has the corresponding row and column equal to zero, by testing the quadratic form with $x=te_i+e_j$.\sol{4-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:4-2}
+\lvl{A} Verify the counterexample $A\preceq B$, $A^2\not\preceq B^2$ of Section~\ref{sec:4-loewner}, and show that $A\preceq B$ does imply $\tr A\le\tr B$ and, for $A\succeq0$, $\det A\le\det B$.\sol{4-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:4-3}
+\lvl{B} Show that $X\mapsto\log\det X$ is monotone on $\mathbb S^n_{++}$ and that $0\prec A\preceq B$ implies $B^{-1/2}AB^{-1/2}\preceq I$. Give an example of $A,B\succ0$ with $AB$ not symmetric, and show that $AB$ nevertheless has positive real eigenvalues.\sol{4-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:4-4}
+\lvl{B} Compute the eigenvalues of $A=\begin{pmatrix}2&1&0\\1&2&1\\0&1&2\end{pmatrix}$ and of its leading $2\times2$ principal submatrix, and check Cauchy interlacing.\sol{4-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:4-5}
+\lvl{B} For $B=\diag(4,3)$ and $M=\diag(4,1)$, find the $M$-orthonormal generalized eigenvectors and verify Example~\ref{exa:4-metric}. Then let $B=\Sigma_s$ and $M=\Sigma_n$ be signal and noise covariances; interpret $\max_ww^\top\Sigma_sw/w^\top\Sigma_nw$ as the best signal-to-noise ratio of a linear functional.\sol{4-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:4-6}
+\lvl{C} (Inertia of saddle-point matrices.) Let $H\in\mathbb S^n_{++}$ and $A\in\R^{m\times n}$ of rank $m$. Show that $K=\begin{pmatrix}H&A^\top\\A&0\end{pmatrix}$ is congruent to $\diag(H,-AH^{-1}A^\top)$ and has exactly $n$ positive and $m$ negative eigenvalues. Why does this rule out solving the equality-constrained quadratic program $\min\frac12x^\top Hx-c^\top x$ subject to $Ax=b$ with a method designed for positive definite systems?\sol{4-6}
+\end{exercise}
+
+\chapter{Determinants, volume, and matrix calculus}
+\label{ch:5}
+
+The determinant measures how a linear map changes volume; it is not a measure of how much the map stretches any particular direction. It enters every density computation: the normalizing constant of a Gaussian, the change-of-variables formula behind normalizing flows, and the likelihood of a Gaussian model. Fitting such models requires derivatives of determinants, inverses and traces with respect to matrices. This chapter develops the determinant from its defining properties, derives Jacobi's formula and the concavity of the log-determinant, sets up matrix calculus under the trace inner product, and applies it to Gaussian likelihoods and to determinant identities used in flows and Gaussian processes.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item use the multiplicativity of the determinant and its interpretation as signed volume;
+\item compute derivatives of $\det X$, $\log\det X$ and $X^{-1}$, and prove concavity of $\log\det$ on positive definite matrices;
+\item compute matrix gradients under the trace pairing and derive the maximum-likelihood covariance of a Gaussian;
+\item apply the matrix determinant lemma and Sylvester's determinant identity;
+\item connect log-determinants of Jacobians with divergences of velocity fields.
+\end{itemize}
+\end{objectives}
+
+\section{Determinants and volume}
+\label{sec:5-det}
+
+The determinant is the unique function of the columns of an $n\times n$ matrix that is linear in each column, alternating (it changes sign when two columns are exchanged, hence vanishes when two columns coincide) and normalized by $\det I=1$. From these properties: adding a multiple of one column to another does not change the determinant; the determinant of a triangular matrix is the product of its diagonal; $\det A^\top=\det A$; and
+\[
+\det(AB)=\det A\,\det B,
+\]
+because for fixed $A$ the function $B\mapsto\det(AB)$ is multilinear and alternating in the columns of $B$, hence a multiple of $\det B$, and the multiple is its value $\det A$ at $B=I$. Consequently $A$ is invertible iff $\det A\ne0$, $\det A^{-1}=1/\det A$, similar matrices have equal determinants, and $\det A=\prod_i\lambda_i$.
+
+\begin{proposition}[Volume]\label{prop:5-volume}
+For $A\in\R^{n\times n}$ and a Borel set $E$, $|A(E)|=|\det A|\,|E|$. Moreover $|\det A|=\prod_i\sigma_i(A)$.
+\end{proposition}
+
+\begin{proof}
+Write $A=U\Sigma V^\top$ (Chapter~\ref{ch:6}). Orthogonal maps preserve Lebesgue measure (they map balls to balls of the same radius, and Lebesgue measure is determined by its values on these), and $\Sigma=\diag(\sigma_i)$ scales a box by $\prod_i\sigma_i$, hence every Borel set by the same factor. Since $|\det U|=|\det V|=1$, $|\det A|=\det\Sigma=\prod_i\sigma_i$. This is the linear case of the change-of-variables theorem (PRE-02, Theorem~5.2).
+\end{proof}
+
+The determinant measures volume, not maximal stretch: $\diag(10^3,10^{-3})$ has determinant one and condition number $10^6$. A small determinant does not mean near-singularity ($10^{-1}I_{100}$ has determinant $10^{-100}$ and is perfectly conditioned); singular values do (Chapter~\ref{ch:6}).
+
+\section{Derivatives of determinants and inverses}
+\label{sec:5-derivatives}
+
+Matrices are differentiated in the sense of PRE-02: $\mathrm Df(X)[H]$ is the linear map with $f(X+H)=f(X)+\mathrm Df(X)[H]+o(\norm H)$. The space of matrices carries the trace inner product $\ip AB_F=\tr(A^\top B)=\sum_{ij}A_{ij}B_{ij}$, and the \emph{gradient} $\nabla f(X)$ is the matrix with $\mathrm Df(X)[H]=\tr(\nabla f(X)^\top H)$.
+
+\begin{proposition}[Basic derivatives]\label{prop:5-basic}
+\begin{enumerate}[(a)]
+\item $\mathrm D(X\mapsto\tr(AX))[H]=\tr(AH)$, so $\nabla_X\tr(AX)=A^\top$; and $\nabla_X\,a^\top Xb=ab^\top$.
+\item On invertible matrices, $\mathrm D(X\mapsto X^{-1})[H]=-X^{-1}HX^{-1}$.
+\item (Jacobi) $\mathrm D\det(X)[H]=\det X\,\tr(X^{-1}H)$ for invertible $X$, and $\mathrm D\log|\det X|[H]=\tr(X^{-1}H)$, so $\nabla\log|\det X|=X^{-\top}$.
+\item On $\mathbb S^n_{++}$, $\mathrm D^2\log\det(X)[H,H]=-\tr(X^{-1}HX^{-1}H)=-\norm{X^{-1/2}HX^{-1/2}}_F^2$ for symmetric $H$, so $\log\det$ is strictly concave on $\mathbb S^n_{++}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) is linearity; $a^\top Xb=\tr(ba^\top X)$. (b) Differentiate $(X+tH)(X+tH)^{-1}=I$ at $t=0$, or use the Neumann series $(X+H)^{-1}=X^{-1}-X^{-1}HX^{-1}+O(\norm H^2)$ (PRE-04, Proposition~1.15). (c) $\det(X+tH)=\det X\det(I+tX^{-1}H)$, and $\det(I+tK)=1+t\tr K+O(t^2)$, since every term in the expansion of the determinant other than the product of the diagonal entries contains at least two off-diagonal entries. (d) Differentiate $t\mapsto\tr\bigl((X+tH)^{-1}H\bigr)$ using (b): the result is $-\tr(X^{-1}HX^{-1}H)$, and with $K=X^{-1/2}HX^{-1/2}$ symmetric this is $-\tr(K^2)=-\norm K_F^2<0$ for $H\ne0$.
+\end{proof}
+
+Concavity of $\log\det$ is the matrix version of concavity of $\log$, and it identifies the natural metric on covariance matrices: the second derivative measures $H$ relative to $X$, through $X^{-1/2}HX^{-1/2}$. The function $-\log\det X$ is the standard barrier for the positive definite cone in convex optimization (PRE-07).
+
+\section{Gaussian likelihoods}
+\label{sec:5-gaussian}
+
+The density of $\Gauss(m,\Sigma)$ on $\R^d$, $\Sigma\succ0$, is $(2\pi)^{-d/2}(\det\Sigma)^{-1/2}\exp(-\frac12(x-m)^\top\Sigma^{-1}(x-m))$; its normalizing constant is a determinant because $x\mapsto\Sigma^{-1/2}(x-m)$ maps it to the standard Gaussian (PRE-02, Example~5.6). For a sample $x_1,\dots,x_n$ with known mean $m=0$ and empirical second moment $S=\frac1n\sum_ix_ix_i^\top$, the average negative log-likelihood is, up to a constant,
+\[
+L(\Sigma)=\tfrac12\log\det\Sigma+\tfrac12\tr(\Sigma^{-1}S).
+\]
+
+\begin{proposition}[Maximum likelihood covariance]\label{prop:5-mle}
+$\nabla L(\Sigma)=\frac12\bigl(\Sigma^{-1}-\Sigma^{-1}S\Sigma^{-1}\bigr)$. In the precision parametrization $\Theta=\Sigma^{-1}$, $L=-\frac12\log\det\Theta+\frac12\tr(\Theta S)$ is strictly convex. If $S\succ0$, the unique minimizer is $\Sigma=S$. If $S$ is singular, $L$ is unbounded below and no maximum-likelihood covariance exists.
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:5-basic}, $\mathrm DL(\Sigma)[H]=\frac12\tr(\Sigma^{-1}H)-\frac12\tr(\Sigma^{-1}H\Sigma^{-1}S)=\frac12\tr\bigl((\Sigma^{-1}-\Sigma^{-1}S\Sigma^{-1})H\bigr)$. In terms of $\Theta$, $L$ is the sum of the strictly convex $-\frac12\log\det\Theta$ and a linear function, with gradient $\frac12(S-\Theta^{-1})$, which vanishes iff $\Theta=S^{-1}$. If $Sv=0$ for a unit vector $v$, take $\Sigma_\eps=S+\eps I$: then $\tr(\Sigma_\eps^{-1}S)\le\rank S$, while $\log\det\Sigma_\eps\le\log\eps+(d-1)\log(\norm S+\eps)\to-\infty$.
+\end{proof}
+
+With fewer samples than dimensions the empirical covariance is singular and the likelihood degenerates by concentrating the model on the span of the data. Regularization ($S+\eps I$, shrinkage towards a target, a low-rank-plus-diagonal or structured family) changes the problem, not just its numerics. For a single observation $x$, the function $f(A)=\frac12\log\det A+\frac12x^\top A^{-1}x$ has gradient $\frac12(A^{-1}-A^{-1}xx^\top A^{-1})$, which is the case $n=1$.
+
+For two Gaussian laws in $\R^d$ (PRE-03, Example~4.9),
+\[
+\KL\bigl(\Gauss(m_1,\Sigma_1)\Vert\Gauss(m_0,\Sigma_0)\bigr)=\tfrac12\Bigl(\tr(\Sigma_0^{-1}\Sigma_1)-d-\log\det(\Sigma_0^{-1}\Sigma_1)+(m_1-m_0)^\top\Sigma_0^{-1}(m_1-m_0)\Bigr),
+\]
+which depends on the covariances only through the eigenvalues $\mu_i$ of $\Sigma_0^{-1/2}\Sigma_1\Sigma_0^{-1/2}$, as $\frac12\sum_i(\mu_i-1-\log\mu_i)$: a generalized eigenvalue problem (Section~\ref{sec:4-generalized}).
+
+\section{Determinants of low-rank perturbations}
+\label{sec:5-lowrank}
+
+\begin{proposition}\label{prop:5-detlemma}
+For $A\in\R^{m\times n}$ and $B\in\R^{n\times m}$, $\det(I_m+AB)=\det(I_n+BA)$ (Sylvester). In particular, for invertible $X$ and vectors $u,v$, $\det(X+uv^\top)=\det X\,(1+v^\top X^{-1}u)$ (the matrix determinant lemma).
+\end{proposition}
+
+\begin{proof}
+Compute the determinant of $\begin{pmatrix}I_m&-A\\B&I_n\end{pmatrix}$ by eliminating in two ways:
+\[
+\begin{pmatrix}I_m&-A\\B&I_n\end{pmatrix}=\begin{pmatrix}I_m&0\\B&I_n\end{pmatrix}\begin{pmatrix}I_m&-A\\0&I_n+BA\end{pmatrix}=\begin{pmatrix}I_m+AB&-A\\0&I_n\end{pmatrix}\begin{pmatrix}I_m&0\\B&I_n\end{pmatrix}.
+\]
+The triangular factors give $\det(I_n+BA)=\det(I_m+AB)$. For the lemma write $X+uv^\top=X(I+X^{-1}uv^\top)$ and apply Sylvester with $m=n$, $A=X^{-1}u$, $B=v^\top$.
+\end{proof}
+
+The identity converts an $m\times m$ determinant into an $n\times n$ one. It makes the log-determinant of a rank-one update cost $O(n^2)$ instead of $O(n^3)$, gives the Jacobian determinant of planar normalizing flows in closed form (Exercise~\ref{ex:5-3}), and reduces the log marginal likelihood of a Gaussian process with $m$ inducing points from an $n\times n$ to an $m\times m$ determinant.
+
+\begin{bridge}{log-determinants of flows}
+For an invertible map $T$, the density of $T(Z)$ is $p_Z(T^{-1}(x))|\det DT^{-1}(x)|$ (PRE-02, Proposition~5.4), so every normalizing flow needs $\log|\det DT|$. Discrete flows restrict $T$ so that this is cheap: triangular Jacobians (autoregressive and coupling flows) or rank-one updates (Proposition~\ref{prop:5-detlemma}). Continuous flows $\dot x=v(x,t)$ avoid determinants altogether: by Jacobi's formula, $\frac{\mathrm d}{\mathrm dt}\log|\det D\Phi_t|=\tr(Dv)=\Div v$ along trajectories (Exercise~\ref{ex:5-6}), which is Liouville's formula (PRE-02, Theorem~9.8), and the trace is estimated without forming the Jacobian by Hutchinson's estimator $\E[\epsilon^\top Dv\,\epsilon]=\tr Dv$ (PRE-02, Lemma~8.10). This is how probability-flow ODEs of diffusion models compute exact likelihoods.
+\end{bridge}
+
+\begin{caution}
+The determinant is a poor measure of conditioning and a dangerous quantity in floating point: $\det(0.1I_{400})$ underflows to zero although the matrix is perfectly conditioned. Always compute $\log\det$ from a factorization, $\log\det A=2\sum_i\log L_{ii}$ for a Cholesky factor (Chapter~\ref{ch:7}), and judge invertibility by singular values.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item $\det$ is multiplicative and measures signed volume: $|\det A|=\prod\sigma_i=|\prod\lambda_i|$.
+\item $\mathrm D\det(X)[H]=\det X\tr(X^{-1}H)$, $\mathrm DX^{-1}[H]=-X^{-1}HX^{-1}$, $\nabla\log\det X=X^{-\top}$; $\log\det$ is strictly concave on $\mathbb S^n_{++}$.
+\item The Gaussian MLE covariance is the empirical second moment when it is invertible; otherwise the likelihood is unbounded.
+\item $\det(I+AB)=\det(I+BA)$ and $\det(X+uv^\top)=\det X(1+v^\top X^{-1}u)$.
+\item Log-determinants of flow Jacobians evolve by the divergence of the velocity field.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Chapter~9]{axler2024} develops determinants from multilinear algebra; \citet{petersen2012} is a compendium of matrix derivatives; \citet[Section~0.8]{horn2013} collects determinant identities.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:5-1}
+\lvl{A} Let $A(t)=\begin{pmatrix}2&t\\t&3\end{pmatrix}$. Determine the interval of $t$ on which $A(t)\succ0$, and compute the first two derivatives of $\log\det A(t)$ at $t=0$, both directly and with Proposition~\ref{prop:5-basic}.\sol{5-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:5-2}
+\lvl{A} Find the area of the image of the unit disk under $A=\begin{pmatrix}2&1\\1&3\end{pmatrix}$, and the lengths of the semi-axes of the image ellipse.\sol{5-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:5-3}
+\lvl{B} (Planar flows.) For $f(z)=z+u\,h(w^\top z+b)$ with $u,w\in\R^d$ and smooth $h$, compute $\det Df(z)$ with the matrix determinant lemma. Under what condition on $w^\top u$ and $h'$ is $Df(z)$ invertible for all $z$ when $h=\tanh$?\sol{5-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:5-4}
+\lvl{B} Let $x_1,\dots,x_n\in\R^d$ be centered data with $n<d$. Show that $S$ is singular, give an explicit sequence of covariances along which the Gaussian log-likelihood tends to $+\infty$, and show that the penalized problem $\min_{\Sigma\succ0}L(\Sigma)+\frac\gamma2\tr(\Sigma^{-1})$ has the unique solution $\Sigma=S+\gamma I$.\sol{5-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:5-5}
+\lvl{B} Let $g(\Sigma)=\KL(\Gauss(0,\Sigma)\Vert\Gauss(0,I))=\frac12(\tr\Sigma-d-\log\det\Sigma)$. Compute $\nabla g$ and the second derivative, show that $g$ is strictly convex on $\mathbb S^d_{++}$ with unique minimizer $I$, and show $g(\Sigma)\ge\frac1{12}\sum_i\min\{(\mu_i-1)^2,|\mu_i-1|\}$ in terms of the eigenvalues $\mu_i$ of $\Sigma$.\sol{5-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:5-6}
+\lvl{C} Let $\Phi_t$ be the flow of a $C^1$ velocity field $v(x,t)$ on $\R^d$, so $\partial_t\Phi_t(x)=v(\Phi_t(x),t)$ and $J_t=D\Phi_t(x)$ satisfies $\dot J_t=Dv(\Phi_t(x),t)J_t$. Prove $\frac{\mathrm d}{\mathrm dt}\log|\det J_t|=\Div v(\Phi_t(x),t)$, and deduce that the density $p_t$ of $\Phi_t(X_0)$ satisfies $\frac{\mathrm d}{\mathrm dt}\log p_t(\Phi_t(x))=-\Div v(\Phi_t(x),t)$.\sol{5-6}
+\end{exercise}
+
+\chapter{The singular value decomposition}
+\label{ch:6}
+
+Every matrix maps the unit sphere onto an ellipsoid. The lengths of the semi-axes are its singular values, and the axes and their preimages are its singular vectors. The singular value decomposition (SVD) answers the quantitative questions that eigenvalues cannot answer for non-symmetric matrices: how much a map can stretch or shrink, how close it is to a matrix of lower rank, how stable the inversion of a linear observation is, and which components of a matrix can be discarded at least cost. This chapter proves the SVD, introduces the matrix norms it diagonalizes, proves the best low-rank approximation theorems in operator and Frobenius norm, constructs the pseudoinverse, and analyzes conditioning and regularized inversion.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item compute singular value decompositions and relate singular vectors to the fundamental subspaces;
+\item compute operator, Frobenius and nuclear norms and prove their basic inequalities;
+\item prove the Eckart--Young--Mirsky theorems and use numerical rank;
+\item construct the Moore--Penrose pseudoinverse and characterize minimum-norm least-squares solutions;
+\item bound the effect of data and matrix perturbations through condition numbers, and compare truncated and ridge inverses.
+\end{itemize}
+\end{objectives}
+
+\section{The singular value decomposition}
+\label{sec:6-svd}
+
+\begin{theorem}[SVD]\label{thm:6-svd}
+Every $A\in\R^{m\times n}$ of rank $r$ can be written
+\[
+A=U\Sigma V^\top=\sum_{i=1}^r\sigma_iu_iv_i^\top,
+\]
+with $U\in\R^{m\times m}$, $V\in\R^{n\times n}$ orthogonal, $\Sigma\in\R^{m\times n}$ diagonal with entries $\sigma_1\ge\cdots\ge\sigma_r>0=\sigma_{r+1}=\cdots$. The $\sigma_i$ are uniquely determined: $\sigma_i^2$ are the eigenvalues of $A^\top A$ (and of $AA^\top$). Moreover $\{u_1,\dots,u_r\}$ is an orthonormal basis of $\Ran A$, $\{u_{r+1},\dots,u_m\}$ of $\Ker A^\top$, $\{v_1,\dots,v_r\}$ of $\Ran A^\top$ and $\{v_{r+1},\dots,v_n\}$ of $\Ker A$.
+\end{theorem}
+
+\begin{proof}
+$A^\top A$ is symmetric positive semidefinite; let $v_1,\dots,v_n$ be orthonormal eigenvectors with eigenvalues $\sigma_1^2\ge\cdots\ge\sigma_n^2\ge0$ (Theorem~\ref{thm:3-spectral}). Exactly $r$ of them are positive, since $\Ker A^\top A=\Ker A$ has dimension $n-r$. For $i\le r$ put $u_i=Av_i/\sigma_i$; then $u_i^\top u_j=v_i^\top A^\top Av_j/(\sigma_i\sigma_j)=\delta_{ij}$. Complete $(u_i)$ to an orthonormal basis of $\R^m$. Then $Av_i=\sigma_iu_i$ for $i\le r$ and $Av_i=0$ for $i>r$, which is $AV=U\Sigma$. The subspace statements follow from Theorem~\ref{thm:1-four}: $u_1,\dots,u_r$ span $\Ran A$, and the $v_i$ with $i>r$ span $\Ker A$.
+\end{proof}
+
+Geometrically, $V^\top$ rotates the unit sphere, $\Sigma$ stretches it into an axis-parallel ellipsoid, and $U$ rotates the ellipsoid into place. For a symmetric matrix the singular values are the absolute values of the eigenvalues. For non-normal matrices the two sets can be very different: $\begin{pmatrix}0&K\\0&0\end{pmatrix}$ has eigenvalues $0,0$ and singular values $K,0$. The thin SVD keeps only the first $r$ columns: $A=U_r\Sigma_rV_r^\top$.
+
+\section{Matrix norms}
+\label{sec:6-norms}
+
+The \emph{operator norm} $\norm A_\op=\max_{|x|=1}|Ax|$, the \emph{Frobenius norm} $\norm A_F=(\sum_{ij}A_{ij}^2)^{1/2}=(\tr A^\top A)^{1/2}$ and the \emph{nuclear norm} $\norm A_*=\sum_i\sigma_i$ are \emph{orthogonally invariant}: $\norm{QAR}=\norm A$ for orthogonal $Q,R$. In terms of singular values,
+\[
+\norm A_\op=\sigma_1,\qquad\norm A_F=\Bigl(\sum_i\sigma_i^2\Bigr)^{1/2},\qquad\norm A_*=\sum_i\sigma_i ,
+\]
+the $\ell^\infty$, $\ell^2$ and $\ell^1$ norms of the singular values.
+
+\begin{proposition}\label{prop:6-norms}
+For matrices of compatible sizes and $r=\rank A$:
+\begin{enumerate}[(a)]
+\item $\norm A_\op\le\norm A_F\le\sqrt r\norm A_\op$ and $\norm A_F\le\norm A_*\le\sqrt r\norm A_F$;
+\item $\norm{AB}_F\le\norm A_\op\norm B_F$ and $\norm{AB}_\op\le\norm A_\op\norm B_\op$;
+\item $|\ip AB_F|\le\norm A_\op\norm B_*$, with equality for suitable $A$ of operator norm one; thus the nuclear norm is the dual of the operator norm.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Compare $\ell^\infty$, $\ell^2$, $\ell^1$ norms of a vector with $r$ nonzero entries (Cauchy--Schwarz for the last). (b) The columns of $AB$ are $Ab_j$, with $|Ab_j|\le\norm A_\op|b_j|$; sum the squares. (c) With $B=\sum_i\sigma_iu_iv_i^\top$, $\ip AB_F=\sum_i\sigma_iu_i^\top Av_i\le\norm A_\op\sum_i\sigma_i$; equality holds for $A=\sum_iu_iv_i^\top$.
+\end{proof}
+
+The nuclear norm is to rank what the $\ell^1$ norm is to sparsity: its minimization subject to linear constraints is the convex surrogate used for matrix completion and low-rank recovery.
+
+\section{Best low-rank approximation}
+\label{sec:6-eckart}
+
+\begin{theorem}[Eckart--Young--Mirsky]\label{thm:6-eckart}
+Let $A=\sum_{i=1}^r\sigma_iu_iv_i^\top$ and $A_k=\sum_{i\le k}\sigma_iu_iv_i^\top$ for $k<r$. For every $B$ with $\rank B\le k$,
+\[
+\norm{A-B}_\op\ge\sigma_{k+1}=\norm{A-A_k}_\op,\qquad\norm{A-B}_F^2\ge\sum_{i>k}\sigma_i^2=\norm{A-A_k}_F^2 .
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{Operator norm.} The kernel of $B$ has dimension at least $n-k$, so it meets the $(k+1)$-dimensional space $\spn\{v_1,\dots,v_{k+1}\}$ in a unit vector $x$, and $|(A-B)x|=|Ax|=(\sum_{i\le k+1}\sigma_i^2(v_i^\top x)^2)^{1/2}\ge\sigma_{k+1}$.
+
+\emph{Frobenius norm.} Let $P$ be the orthogonal projector onto $\Ran B$, of rank at most $k$. Since $(I-P)B=0$, Pythagoras for the columns gives $\norm{A-B}_F^2\ge\norm{(I-P)(A-B)}_F^2=\norm{(I-P)A}_F^2=\norm A_F^2-\norm{PA}_F^2$. Now $\norm{PA}_F^2=\tr(PAA^\top)=\sum_i\sigma_i^2w_i$ with $w_i=|Pu_i|^2\in[0,1]$ and $\sum_iw_i\le\tr P\le k$. Such a weighted sum is largest when the weight is put on the $k$ largest $\sigma_i^2$, so $\norm{PA}_F^2\le\sum_{i\le k}\sigma_i^2$. Truncation attains both bounds.
+\end{proof}
+
+The two criteria differ: the operator norm cares only about the largest discarded singular value, the Frobenius norm about all of them. The theorem also shows that the set of matrices of rank at most $k$ is at operator distance $\sigma_{k+1}(A)$ from $A$. The \emph{numerical rank} at tolerance $\eps$, $\#\{i:\sigma_i>\eps\}$, is the rank that is stable under perturbations of size $\eps$ (Corollary~\ref{cor:4-weyl} applied to $\binom{0\ A}{A^\top0}$ shows $|\sigma_i(A+E)-\sigma_i(A)|\le\norm E_\op$; Exercise~\ref{ex:6-4}).
+
+\section{The pseudoinverse}
+\label{sec:6-pinv}
+
+\begin{definition}\label{def:6-pinv}
+The \emph{Moore--Penrose pseudoinverse} of $A=\sum_{i\le r}\sigma_iu_iv_i^\top$ is $A^\dagger=\sum_{i\le r}\sigma_i^{-1}v_iu_i^\top\in\R^{n\times m}$.
+\end{definition}
+
+\begin{proposition}\label{prop:6-pinv}
+$AA^\dagger$ is the orthogonal projector onto $\Ran A$ and $A^\dagger A$ the one onto $\Ran A^\top$. For every $b$, $x^\dagger=A^\dagger b$ is the least-squares solution of $Ax\approx b$ of minimal norm. If $A$ has full column rank, $A^\dagger=(A^\top A)^{-1}A^\top$; in general $A^\dagger=\lim_{\lambda\downarrow0}(A^\top A+\lambda I)^{-1}A^\top$.
+\end{proposition}
+
+\begin{proof}
+$AA^\dagger=\sum_{i\le r}u_iu_i^\top$ and $A^\dagger A=\sum_{i\le r}v_iv_i^\top$. Since $Ax^\dagger=AA^\dagger b=P_{\Ran A}b$, $x^\dagger$ is a least-squares solution (Theorem~\ref{thm:2-ls}); it lies in $\Ran A^\top$, so by Corollary~\ref{cor:1-solvability} applied to $Ax=P_{\Ran A}b$ it has minimal norm. In the SVD basis $(A^\top A+\lambda I)^{-1}A^\top=\sum_i\frac{\sigma_i}{\sigma_i^2+\lambda}v_iu_i^\top$, and $\frac{\sigma_i}{\sigma_i^2+\lambda}\to\sigma_i^{-1}$.
+\end{proof}
+
+The pseudoinverse inverts the map on the attainable directions $\Ran A$ and sends the unattainable ones, $\Ker A^\top$, to zero. It is discontinuous in $A$: a singular value that becomes small but nonzero produces a huge term $\sigma^{-1}v u^\top$.
+
+\section{Conditioning}
+\label{sec:6-conditioning}
+
+For invertible $A$, the \emph{condition number} is $\kappa(A)=\norm A_\op\norm{A^{-1}}_\op=\sigma_1/\sigma_n$; for rectangular full-column-rank $A$, $\kappa(A)=\sigma_1/\sigma_n$ as well.
+
+\begin{proposition}\label{prop:6-conditioning}
+Let $A$ be invertible, $Ax=b\ne0$ and $A(x+\delta x)=b+\delta b$. Then $\frac{|\delta x|}{|x|}\le\kappa(A)\frac{|\delta b|}{|b|}$, with equality for suitable $b$ and $\delta b$. If also the matrix is perturbed, $(A+\delta A)(x+\delta x)=b+\delta b$ with $\kappa(A)\frac{\norm{\delta A}}{\norm A}<1$, then
+\[
+\frac{|\delta x|}{|x|}\le\frac{\kappa(A)}{1-\kappa(A)\norm{\delta A}/\norm A}\Bigl(\frac{\norm{\delta A}}{\norm A}+\frac{|\delta b|}{|b|}\Bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+$\delta x=A^{-1}\delta b$, so $|\delta x|\le\norm{A^{-1}}|\delta b|$, while $|b|\le\norm A|x|$; equality holds for $x$ along $v_1$ and $\delta b$ along $u_n$. In the second case, $(A+\delta A)\delta x=\delta b-\delta A\,x$, and $\norm{(A+\delta A)^{-1}}\le\norm{A^{-1}}/(1-\norm{A^{-1}}\norm{\delta A})$ by the Neumann series (PRE-04, Corollary~1.16). Divide by $|x|$ and use $|b|\le\norm A|x|$.
+\end{proof}
+
+For least squares with full-column-rank $A$, perturbing the data changes the solution by $A^\dagger\delta b$, so a unit perturbation is amplified by at most $1/\sigma_{\min}(A)$, with equality along the left singular vector $u_n$; a perturbation orthogonal to $\Ran A$ has no effect on the solution, since $A^\top\delta b=0$. For $A=\diag(1,10^{-3})$ equal errors in the two observations produce parameter errors differing by a factor of $1000$. Since $\kappa(A^\top A)=\kappa(A)^2$, solving least squares through the normal equations squares the condition number, while QR and SVD work with $A$ itself.
+
+\section{Truncated and ridge inverses}
+\label{sec:6-filters}
+
+A regularized inverse replaces $\sigma^{-1}$ by a bounded filter $g(\sigma)$:
+\[
+x_g=\sum_ig(\sigma_i)(u_i^\top b)v_i,\qquad g_{\mathrm{tsvd}}(\sigma)=\frac{\ind\{\sigma^2\ge\lambda\}}\sigma,\qquad g_{\mathrm{ridge}}(\sigma)=\frac\sigma{\sigma^2+\lambda}.
+\]
+The truncated SVD discards the directions with $\sigma^2<\lambda$ entirely and inverts the others exactly; its noise amplification is $\lambda^{-1/2}$. Ridge regression, the minimizer of $|Ax-b|^2+\lambda|x|^2$, shrinks every coordinate continuously: at $\sigma^2=\lambda$ it keeps half of the noise-free coefficient, and its noise amplification is at most $\frac1{2\sqrt\lambda}$ because $\sigma^2+\lambda\ge2\sigma\sqrt\lambda$. Both trade the bias of the damped directions against the variance of the noise, a trade-off analyzed in infinite dimensions in PRE-04, Chapter~9.
+
+\begin{bridge}{low-rank structure and stability}
+Singular values organize much of applied linear algebra in generative modelling. Low-rank adapters, Nystr\"om and random-feature approximations of kernels, and compressed representations of score networks all invoke Theorem~\ref{thm:6-eckart}, in operator norm when a worst-case direction matters and in Frobenius norm when an average does. The Lipschitz constant of a linear layer is $\sigma_1$, and spectral normalization controls it. The forward operator of a linear inverse problem is ill-conditioned exactly when its singular values decay, and a posterior sampler must then regularize: the Gaussian posterior of Chapter~\ref{ch:9} is a ridge filter in whitened coordinates.
+\end{bridge}
+
+\begin{caution}
+Eigenvalues do not measure amplification for non-symmetric matrices; singular values do. A matrix with all eigenvalues zero can have norm $10^6$. Also, numerical rank depends on a tolerance, which must be stated: rank computed by elimination, or by counting nonzero computed singular values, is meaningless in floating point.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item $A=U\Sigma V^\top$; singular vectors give orthonormal bases of the four fundamental subspaces.
+\item $\norm A_\op=\sigma_1$, $\norm A_F^2=\sum\sigma_i^2$, $\norm A_*=\sum\sigma_i$; the nuclear and operator norms are dual.
+\item Truncating the SVD gives the best rank-$k$ approximation in operator norm (error $\sigma_{k+1}$) and in Frobenius norm (error $(\sum_{i>k}\sigma_i^2)^{1/2}$).
+\item $A^\dagger$ gives the minimum-norm least-squares solution and is the limit of ridge inverses.
+\item $\kappa(A)=\sigma_1/\sigma_n$ bounds relative error amplification; normal equations square it.
+\item Truncated SVD and ridge are spectral filters with amplification $\lambda^{-1/2}$ and $(2\sqrt\lambda)^{-1}$.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Lectures~4--5 and~12--18]{trefethen1997} develop the SVD and conditioning; \citet[Chapter~2]{golub2013} treats norms and perturbation theory; \citet[Chapter~7]{horn2013} proves the singular-value inequalities.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:6-1}
+\lvl{A} Compute the singular values, singular vectors and pseudoinverse of $A=\begin{pmatrix}1&1\\0&0\end{pmatrix}$.\sol{6-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:6-2}
+\lvl{A} For $A=\diag(1,\eps)$, $0<\eps<1$, let $b=A(1,1)^\top$. If the second coordinate of $b$ is increased by $\delta$, compute the change of the least-squares solution and of the ridge solution with parameter $\lambda$, and bound the latter independently of $\eps$.\sol{6-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:6-3}
+\lvl{B} (Optimal rank under two loss functions.) A matrix has singular values $8,4,2,1$. Find the smallest truncation rank with operator-norm error at most two, and the smallest with Frobenius error at most two. For each, compute the norm of the inverse restricted to the retained singular directions, and comment on the trade-off.\sol{6-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:6-4}
+\lvl{B} Show that the symmetric matrix $\begin{pmatrix}0&A\\A^\top&0\end{pmatrix}$ has eigenvalues $\pm\sigma_i(A)$ together with zeros, and deduce Weyl's inequality for singular values, $|\sigma_i(A+E)-\sigma_i(A)|\le\norm E_\op$. Conclude that numerical rank at tolerance $\eps$ is unchanged by perturbations smaller than the gap between $\eps$ and the nearest singular value.\sol{6-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:6-5}
+\lvl{B} Verify the Penrose conditions $AA^\dagger A=A$, $A^\dagger AA^\dagger=A^\dagger$, $(AA^\dagger)^\top=AA^\dagger$, $(A^\dagger A)^\top=A^\dagger A$, and show that they determine $A^\dagger$ uniquely.\sol{6-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:6-6}
+\lvl{C} (Polynomial least squares.) Fitting a polynomial of degree $p$ to data at points $t_1,\dots,t_m\in[0,1]$ uses the Vandermonde matrix $V_{ij}=t_i^{j-1}$. Show that $V^\top V/m$ approximates the Hilbert matrix $H_{jk}=1/(j+k-1)$ when the $t_i$ are equispaced and $m$ is large, and explain why $\kappa(H)$ grows exponentially with $p$ (for instance $\kappa(H)\approx4.8\times10^5$ for $p=4$). What do QR on $V$ and a change to an orthogonal polynomial basis achieve?\sol{6-6}
+\end{exercise}
+
+\chapter{Factorizations and iterative solvers}
+\label{ch:7}
+
+Covariance computations reduce to solving symmetric positive definite systems, computing log-determinants and drawing correlated Gaussian samples. All three are done with the Cholesky factorization when the matrix fits in memory, and with iterative Krylov methods when only matrix--vector products are available. This chapter proves the existence and uniqueness of the Cholesky factorization through Schur complements, compares the algorithms for least squares, characterizes convergence of stationary iterations by the spectral radius, derives the optimality property of the conjugate gradient method, and explains preconditioning as a change of metric.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item compute Cholesky factorizations, use them for solves, log-determinants, sampling and whitening, and prove Sylvester's criterion;
+\item choose between normal equations, QR and SVD for least squares on grounds of cost and conditioning;
+\item prove that stationary iterations converge iff the spectral radius is below one, and optimize the Richardson step;
+\item state and use the energy-minimization property of conjugate gradients and its convergence bounds;
+\item design and analyze preconditioners as changes of inner product.
+\end{itemize}
+\end{objectives}
+
+\section{The Cholesky factorization}
+\label{sec:7-cholesky}
+
+\begin{theorem}[Cholesky]\label{thm:7-cholesky}
+Every $A\in\mathbb S^n_{++}$ has a unique factorization $A=LL^\top$ with $L$ lower triangular with positive diagonal.
+\end{theorem}
+
+\begin{proof}
+Write $A=\begin{pmatrix}a&b^\top\\b&D\end{pmatrix}$ with $a=A_{11}=e_1^\top Ae_1>0$. Then
+\[
+A=\begin{pmatrix}\sqrt a&0\\b/\sqrt a&I\end{pmatrix}\begin{pmatrix}1&0\\0&S\end{pmatrix}\begin{pmatrix}\sqrt a&b^\top/\sqrt a\\0&I\end{pmatrix},\qquad S=D-\frac{bb^\top}a .
+\]
+The Schur complement $S$ is positive definite: for $y\ne0$, minimizing the quadratic form of $A$ over the first coordinate $t$ gives $\min_t\binom ty^\top A\binom ty=y^\top Sy$, attained at $t=-b^\top y/a$, and the left side is positive. By induction $S=L'L'^\top$, and $L=\begin{pmatrix}\sqrt a&0\\b/\sqrt a&L'\end{pmatrix}$. Uniqueness: if $L_1L_1^\top=L_2L_2^\top$, then $L_2^{-1}L_1=L_2^\top L_1^{-\top}$ is lower and upper triangular, hence diagonal $D$, with $D=D^{-\top}$ and positive entries, so $D=I$.
+\end{proof}
+
+The factorization costs about $\frac13n^3$ operations, half of LU, and needs no pivoting for stability. Its uses:
+\begin{itemize}
+\item \emph{solving} $Ax=b$ by two triangular solves, $Ly=b$, $L^\top x=y$;
+\item \emph{log-determinants}, $\log\det A=2\sum_i\log L_{ii}$, without overflow;
+\item \emph{sampling}: if $Z\sim\Gauss(0,I)$, then $m+LZ\sim\Gauss(m,A)$;
+\item \emph{whitening}: $L^{-1}(X-m)$ has identity covariance when $X\sim\Gauss(m,A)$.
+\end{itemize}
+A zero or negative pivot during the computation signals that $A$ is only semidefinite, indefinite, or positive definite but so ill-conditioned that rounding destroyed positivity. Adding a small multiple of the identity (``jitter'') changes the problem by shifting every eigenvalue; it is a regularization, not merely an implementation detail.
+
+\begin{corollary}[Sylvester's criterion]\label{cor:7-sylvester}
+A symmetric matrix is positive definite if and only if all its leading principal minors are positive.
+\end{corollary}
+
+\begin{proof}
+Leading principal submatrices of a positive definite matrix are positive definite, hence have positive determinants. Conversely, if all leading minors are positive, run the Cholesky recursion: the $k$-th pivot equals $\det A_{1:k,1:k}/\det A_{1:k-1,1:k-1}>0$ (determinants are unchanged by the elimination steps), so the recursion succeeds and $A=LL^\top\succ0$.
+\end{proof}
+
+\section{Algorithms for least squares}
+\label{sec:7-lsalgorithms}
+
+For full-column-rank $A\in\R^{m\times n}$ there are three standard algorithms:
+\begin{enumerate}[(a)]
+\item \emph{normal equations}: form $A^\top A$ and $A^\top b$ and solve by Cholesky; about $mn^2+\frac13n^3$ operations; error governed by $\kappa(A)^2$;
+\item \emph{Householder QR}: about $2mn^2-\frac23n^3$ operations; backward stable, error governed by $\kappa(A)$ (and by $\kappa(A)^2$ times the relative residual);
+\item \emph{SVD}: most expensive, but reveals the numerical rank and gives the minimum-norm solution when $A$ is rank-deficient.
+\end{enumerate}
+With $A=QR$, $|Ax-b|^2=|Rx-Q^\top b|^2+|(I-QQ^\top)b|^2$ (Theorem~\ref{thm:2-ls}): one triangular solve after an orthogonal transformation. The normal equations are acceptable when $A$ is well conditioned and $m\gg n$; QR is the default; the SVD is used when rank is in doubt \citep[Lecture~11]{trefethen1997}.
+
+\section{Stationary iterations and the spectral radius}
+\label{sec:7-stationary}
+
+An iteration $x_{k+1}=Bx_k+c$ with fixed point $x_*=Bx_*+c$ has error $e_k=x_k-x_*=B^ke_0$. The \emph{spectral radius} $\rho(B)$ is the largest modulus of an eigenvalue.
+
+\begin{theorem}\label{thm:7-specradius}
+$B^ke\to0$ for every $e$ if and only if $\rho(B)<1$. In that case, for every $\eps>0$ with $\rho(B)+\eps<1$ there is a norm with $\norm B\le\rho(B)+\eps$, so the error decays geometrically.
+\end{theorem}
+
+\begin{proof}
+If $Bv=\lambda v$ with $|\lambda|\ge1$, $v\in\mathbb C^n$, then $B^k(\mathrm{Re}\,v)$ and $B^k(\mathrm{Im}\,v)$ cannot both tend to zero, since $B^kv=\lambda^kv$ does not. Conversely, write a Schur form $B=UTU^*$ (Theorem~\ref{thm:3-schur}) and let $D_\delta=\diag(1,\delta,\dots,\delta^{n-1})$. Then $D_\delta^{-1}TD_\delta$ has the eigenvalues on its diagonal and off-diagonal entries $t_{ij}\delta^{j-i}$, which are as small as desired for small $\delta$. The norm $\norm x=|D_\delta^{-1}U^*x|_\infty$ makes $\norm B$ equal to the max row sum of $|D_\delta^{-1}TD_\delta|$, which is at most $\rho(B)+\eps$ for small $\delta$. Then $\norm{B^ke}\le(\rho+\eps)^k\norm e\to0$.
+\end{proof}
+
+The spectral radius governs the asymptotic rate, but not the transient: for non-normal $B$ the error can grow for many steps before it decays (Exercise~\ref{ex:7-6}); a bound $\norm B_\op<1$ in the Euclidean norm gives monotone decrease from the first step.
+
+\begin{proposition}[Richardson iteration]\label{prop:7-richardson}
+Let $A\in\mathbb S^n_{++}$ have spectrum in $[m,L]$, $0<m\le L$. The iteration $x_{k+1}=x_k+\eta(b-Ax_k)$ has error operator $I-\eta A$, and
+\[
+\min_\eta\norm{I-\eta A}_\op\le\frac{L-m}{L+m}=\frac{\kappa-1}{\kappa+1},\qquad\text{attained at }\eta_*=\frac2{m+L}.
+\]
+\end{proposition}
+
+\begin{proof}
+$\norm{I-\eta A}_\op=\max_{\lambda\in\mathrm{spec}A}|1-\eta\lambda|\le\max(|1-\eta m|,|1-\eta L|)$. The maximum of these two affine functions of $\eta$ is smallest where they are equal, $1-\eta m=\eta L-1$, giving $\eta_*$ and the value $\frac{L-m}{L+m}$.
+\end{proof}
+
+This is gradient descent on $q(x)=\frac12x^\top Ax-b^\top x$, and the rate $\frac{\kappa-1}{\kappa+1}\approx1-\frac2\kappa$ is the familiar dependence of first-order methods on the condition number (PRE-07).
+
+\section{The conjugate gradient method}
+\label{sec:7-cg}
+
+For $A\in\mathbb S^n_{++}$ and $x_*=A^{-1}b$, the energy $q(x)=\frac12x^\top Ax-b^\top x$ satisfies $q(x)-q(x_*)=\frac12\norm{x-x_*}_A^2$ with $\norm e_A^2=e^\top Ae$. Let $r_0=b-Ax_0$ and $\mathcal K_k=\spn\{r_0,Ar_0,\dots,A^{k-1}r_0\}$, the \emph{Krylov subspace}.
+
+\begin{theorem}[Conjugate gradients]\label{thm:7-cg}
+The conjugate gradient iterate $x_k$ is the minimizer of $q$ over $x_0+\mathcal K_k$. Its error $e_k=x_k-x_*$ satisfies
+\[
+\norm{e_k}_A=\min_{p\in\mathcal P_k,\,p(0)=1}\norm{p(A)e_0}_A\le\min_{p\in\mathcal P_k,\,p(0)=1}\max_{\lambda\in\mathrm{spec}A}|p(\lambda)|\ \norm{e_0}_A ,
+\]
+where $\mathcal P_k$ are polynomials of degree at most $k$. Consequently CG terminates in at most $s$ steps if $A$ has $s$ distinct eigenvalues, and $\norm{e_k}_A\le2\bigl(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\bigr)^k\norm{e_0}_A$.
+\end{theorem}
+
+\begin{proof}[Proof of the bounds]
+Every $x\in x_0+\mathcal K_k$ has error $e=e_0+\sum_{j<k}c_jA^jr_0=p(A)e_0$ with $p(z)=1-\sum_jc_jz^{j+1}$, since $r_0=-Ae_0$; conversely each such $p$ arises. Minimizing $q$ is minimizing $\norm e_A$, which gives the first equality. In the eigenbasis of $A$, $\norm{p(A)e_0}_A^2=\sum_i\lambda_ip(\lambda_i)^2c_i^2\le\max_i p(\lambda_i)^2\norm{e_0}_A^2$. With $s$ distinct eigenvalues, $p(z)=\prod_{j=1}^s(1-z/\lambda_j)$ vanishes on the spectrum. The last bound uses the scaled Chebyshev polynomial on $[m,L]$, whose maximum there is $1/T_k\bigl(\frac{L+m}{L-m}\bigr)\le2\bigl(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\bigr)^k$ \citep[Section~11.3]{golub2013}.
+\end{proof}
+
+That the minimizer over the growing Krylov spaces can be updated by a short recurrence, with one matrix--vector product and a few inner products per step, is the content of the conjugate gradient algorithm \citep[Lecture~38]{trefethen1997}. CG converges in about $\sqrt\kappa$ rather than $\kappa$ iterations, and much faster when eigenvalues are clustered. In floating point the exact termination is lost, but the bounds remain descriptive.
+
+\section{Preconditioning as a change of metric}
+\label{sec:7-precond}
+
+For $M\in\mathbb S^n_{++}$, the inner product $\ip xy_M=x^\top My$ turns the derivative $\mathrm Dq(x)[h]=\nabla q(x)^\top h$ into the $M$-gradient $M^{-1}\nabla q(x)$, since $\ip{M^{-1}\nabla q}h_M=\nabla q^\top h$. Preconditioned gradient descent $x_{k+1}=x_k-\eta M^{-1}(Ax_k-b)$ is ordinary gradient descent in the variable $z=M^{1/2}x$, whose Hessian is $M^{-1/2}AM^{-1/2}$. If $mM\preceq A\preceq LM$, then $\kappa(M^{-1/2}AM^{-1/2})\le L/m$, and the rates of Proposition~\ref{prop:7-richardson} and Theorem~\ref{thm:7-cg} hold with this condition number. A good preconditioner approximates $A$ in the Loewner order and is cheap to invert: diagonal (Jacobi), incomplete Cholesky, multigrid, or a low-rank-plus-diagonal model.
+
+Whitening a Gaussian, $z=\Sigma^{-1/2}x$, and preconditioning the precision matrix are the same coordinate change seen from statistics and from numerics: the former makes the prior isotropic, the latter makes the energy landscape round.
+
+\begin{bridge}{covariance computations at scale}
+Gaussian processes, Kalman filters and Gaussian posteriors in inverse problems need $\Sigma^{-1}v$, $\log\det\Sigma$ and samples from $\Gauss(0,\Sigma)$. For moderate dimension, one Cholesky factorization gives all three. For large or implicitly defined covariances, conjugate gradients with only matrix--vector products solve the systems, stochastic trace estimators combined with Krylov methods estimate the log-determinant, and the same Krylov machinery draws samples. In score-based models, the preconditioning of Langevin samplers by an approximate covariance (Riemannian or preconditioned Langevin dynamics) is the same change of metric as in Section~\ref{sec:7-precond}.
+\end{bridge}
+
+\begin{caution}
+The spectral radius does not bound the transient behaviour of a non-normal iteration, and a positive definite matrix in exact arithmetic can fail Cholesky in floating point. Report condition numbers, and remember that jitter is a modelling change. In CG, a stopping rule on the residual $|b-Ax_k|$ controls the error only up to a factor $\kappa(A)$.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item $A\succ0$ has a unique Cholesky factor; Schur complements of positive definite matrices are positive definite; Sylvester's criterion follows.
+\item Cholesky gives solves, log-determinants, samples and whitening; least squares prefers QR to the normal equations.
+\item Stationary iterations converge iff $\rho(B)<1$; Richardson with $\eta=2/(m+L)$ contracts by $(\kappa-1)/(\kappa+1)$.
+\item CG minimizes the energy error over Krylov spaces: termination in $s$ steps for $s$ distinct eigenvalues, rate $(\sqrt\kappa-1)/(\sqrt\kappa+1)$.
+\item Preconditioning is a change of inner product; it replaces $\kappa(A)$ by $\kappa(M^{-1/2}AM^{-1/2})$.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Chapters~4, 10 and~11]{golub2013} cover Cholesky, iterative methods and preconditioning; \citet[Lectures~23 and~32--40]{trefethen1997} give an elegant account of Cholesky and Krylov methods.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:7-1}
+\lvl{A} For $C=\begin{pmatrix}4&2\\2&2\end{pmatrix}$, find the Cholesky factor, $\det C$, and the conditional variance of the second coordinate given the first for $X\sim\Gauss(0,C)$. Give a simulator of $X$ using two independent standard normal numbers.\sol{7-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:7-2}
+\lvl{A} Let $M=\diag(1,100)$ and $f(x)=\frac12x^\top Mx$. Show that one preconditioned gradient step $x-M^{-1}\nabla f(x)$ reaches the minimizer, while the ordinary step $x-\nabla f(x)$ multiplies the second coordinate by $-99$. Which constant step sizes make ordinary gradient descent converge?\sol{7-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:7-3}
+\lvl{B} Use Sylvester's criterion to decide which of $\begin{pmatrix}1&2\\2&1\end{pmatrix}$, $\begin{pmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{pmatrix}$ is positive definite, and compute the Cholesky factor of the one that is.\sol{7-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:7-4}
+\lvl{B} For $\kappa=100$, how many iterations of optimally tuned Richardson iteration, and how many CG iterations according to the bound of Theorem~\ref{thm:7-cg}, guarantee an error reduction by $10^{-6}$ (in the respective norms)?\sol{7-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:7-5}
+\lvl{B} Suppose $A=I+UU^\top$ with $U\in\R^{n\times r}$. How many distinct eigenvalues can $A$ have, and in how many steps does CG terminate in exact arithmetic? Why are matrices of the form ``identity plus low rank'' common in Gaussian computations?\sol{7-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:7-6}
+\lvl{C} Let $B=\begin{pmatrix}0.5&K\\0&0.5\end{pmatrix}$ with $K\gg1$. Compute $B^k$, the maximum of $\norm{B^k}_\op$ over $k$ up to constant factors, and find $\delta$ such that $D_\delta^{-1}BD_\delta$, $D_\delta=\diag(1,\delta)$, has $\infty$-norm at most $0.75$. What does this say about the norm in which an iteration contracts?\sol{7-6}
+\end{exercise}
+
+\chapter{Block matrices, Gaussian conditioning, and principal components}
+\label{ch:8}
+
+Conditioning a Gaussian vector on a linear observation changes its covariance by a block elimination: the conditional covariance is a Schur complement. The same algebra describes the posterior in a linear inverse problem, the Kalman update, the precision matrix of a Gaussian graphical model, and the low-rank updates that make large covariance computations feasible. When the covariance is estimated rather than known, principal component analysis needs perturbation bounds: eigenvalues are always stable, principal directions only when there is a gap. This chapter develops Schur complements and the Woodbury identity, the conditioning formulas in covariance and precision form, principal component analysis with its excess-risk bound, and the Davis--Kahan bound for eigenvectors.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item factor block matrices, use Schur complements to test positive semidefiniteness and to invert, and prove the Woodbury identity;
+\item compute conditional distributions of Gaussian vectors in covariance and precision form, and read conditional independence from the precision matrix;
+\item compute posteriors in linear Gaussian observation models and verify their two equivalent forms;
+\item bound the effect of perturbations on inverses and smallest eigenvalues;
+\item derive principal component analysis, bound its excess risk under estimation error, and bound eigenvector rotation by the Davis--Kahan inequality.
+\end{itemize}
+\end{objectives}
+
+\section{Schur complements}
+\label{sec:8-schur}
+
+For a symmetric block matrix $M=\begin{pmatrix}A&B\\B^\top&D\end{pmatrix}$ with $A$ invertible, the \emph{Schur complement} of $A$ is $S=D-B^\top A^{-1}B$, and
+\begin{equation}\label{eq:8-ldl}
+M=\begin{pmatrix}I&0\\B^\top A^{-1}&I\end{pmatrix}\begin{pmatrix}A&0\\0&S\end{pmatrix}\begin{pmatrix}I&A^{-1}B\\0&I\end{pmatrix}.
+\end{equation}
+
+\begin{proposition}\label{prop:8-schur}
+Let $A\succ0$. Then $M\succeq0$ iff $S\succeq0$, and $M\succ0$ iff $S\succ0$. Moreover $\det M=\det A\det S$, and if $S$ is invertible,
+\[
+M^{-1}=\begin{pmatrix}A^{-1}+A^{-1}BS^{-1}B^\top A^{-1}&-A^{-1}BS^{-1}\\-S^{-1}B^\top A^{-1}&S^{-1}\end{pmatrix}.
+\]
+\end{proposition}
+
+\begin{proof}
+\eqref{eq:8-ldl} is a congruence by an invertible block triangular matrix of determinant one, so $M$ and $\diag(A,S)$ have the same inertia (Theorem~\ref{thm:4-sylvester}) and the same determinant. Equivalently, completing the square,
+\[
+\binom xy^\top M\binom xy=(x+A^{-1}By)^\top A(x+A^{-1}By)+y^\top Sy .
+\]
+Inverting the three factors of \eqref{eq:8-ldl} and multiplying gives $M^{-1}$.
+\end{proof}
+
+When $A$ is only positive semidefinite, $M\succeq0$ iff $A\succeq0$, $\Ran B\subset\Ran A$ and $D-B^\top A^\dagger B\succeq0$: testing $x\in\Ker A$ against arbitrary multiples of $y$ forces $B^\top x=0$, and with $AA^\dagger B=B$ the same square can be completed with $A^\dagger$.
+
+\begin{proposition}[Woodbury]\label{prop:8-woodbury}
+For invertible $C\in\R^{n\times n}$ and $R\in\R^{m\times m}$ and $H\in\R^{m\times n}$ such that $R+HCH^\top$ is invertible,
+\[
+(C^{-1}+H^\top R^{-1}H)^{-1}=C-CH^\top(R+HCH^\top)^{-1}HC .
+\]
+\end{proposition}
+
+\begin{proof}
+Multiply the right side by $C^{-1}+H^\top R^{-1}H$ and use $H^\top R^{-1}(R+HCH^\top)=H^\top+H^\top R^{-1}HCH^\top=(I+H^\top R^{-1}HC)H^\top$:
+\[
+\begin{aligned}&(C^{-1}+H^\top R^{-1}H)\bigl(C-CH^\top(R+HCH^\top)^{-1}HC\bigr)\\&\qquad=I+H^\top R^{-1}HC-(I+H^\top R^{-1}HC)H^\top(R+HCH^\top)^{-1}HC .\end{aligned}
+\]
+The last term equals $H^\top R^{-1}HC$, since $(I+H^\top R^{-1}HC)H^\top=H^\top R^{-1}(R+HCH^\top)$. So the product is $I$.
+\end{proof}
+
+The identity replaces an $n\times n$ inverse by an $m\times m$ one; it is the reason Gaussian updates with few observations in a large space are cheap. The analogous sample-side identity for ridge regression, $(F^\top F+\lambda I_p)^{-1}F^\top=F^\top(FF^\top+\lambda I_n)^{-1}$, follows from $(F^\top F+\lambda I)F^\top=F^\top(FF^\top+\lambda I)$, and reduces a $p\times p$ solve to an $n\times n$ one when $n\ll p$. The sample covariance $F^\top F/n$ and the Gram matrix $FF^\top/n$ have the same nonzero eigenvalues (both are $\sigma_i(F)^2/n$).
+
+\section{Conditioning Gaussian vectors}
+\label{sec:8-conditioning}
+
+\begin{theorem}[Gaussian conditioning]\label{thm:8-conditioning}
+Let $\binom XY\sim\Gauss\Bigl(\binom{m_X}{m_Y},\begin{pmatrix}\Sigma_{XX}&\Sigma_{XY}\\\Sigma_{YX}&\Sigma_{YY}\end{pmatrix}\Bigr)$ with $\Sigma_{YY}\succ0$, and $K=\Sigma_{XY}\Sigma_{YY}^{-1}$. Then
+\[
+X\mid Y=y\ \sim\ \Gauss\bigl(m_X+K(y-m_Y),\ \Sigma_{XX}-\Sigma_{XY}\Sigma_{YY}^{-1}\Sigma_{YX}\bigr).
+\]
+If the joint covariance is invertible with precision $\Theta=\begin{pmatrix}\Theta_{XX}&\Theta_{XY}\\\Theta_{YX}&\Theta_{YY}\end{pmatrix}$, the conditional precision is $\Theta_{XX}$ and the conditional mean is $m_X-\Theta_{XX}^{-1}\Theta_{XY}(y-m_Y)$.
+\end{theorem}
+
+\begin{proof}
+The residual $R=X-m_X-K(Y-m_Y)$ satisfies $\Cov(R,Y)=\Sigma_{XY}-K\Sigma_{YY}=0$. Since $(R,Y)$ is jointly Gaussian (a linear image of $(X,Y)$), $R$ is independent of $Y$, with mean $0$ and covariance $\Sigma_{XX}-K\Sigma_{YX}$. Hence, given $Y=y$, $X=m_X+K(y-m_Y)+R$ has the stated law. For the precision form, by Proposition~\ref{prop:8-schur} applied with the roles of the blocks exchanged, the $XX$ block of $\Theta=\Sigma^{-1}$ is the inverse of the Schur complement $\Sigma_{XX}-\Sigma_{XY}\Sigma_{YY}^{-1}\Sigma_{YX}$; and the identity $\Theta_{XX}\Sigma_{XY}+\Theta_{XY}\Sigma_{YY}=0$ (from $\Theta\Sigma=I$) gives $K=-\Theta_{XX}^{-1}\Theta_{XY}$.
+\end{proof}
+
+Two features deserve emphasis. The conditional covariance does not depend on the observed value $y$, and it is never larger than the prior covariance in the Loewner order. In the precision form, $\Theta_{ij}=0$ means that $X_i$ and $X_j$ are conditionally independent given all other coordinates (Exercise~\ref{ex:8-6}): sparse precision matrices are Gaussian graphical models.
+
+\section{Linear Gaussian observation models}
+\label{sec:8-posterior}
+
+Let $X\sim\Gauss(m,C)$ and $Y=HX+\epsilon$ with $\epsilon\sim\Gauss(0,R)$ independent of $X$, $C,R\succ0$. Applying Theorem~\ref{thm:8-conditioning} with $\Sigma_{XY}=CH^\top$ and $\Sigma_{YY}=HCH^\top+R$ gives the \emph{covariance (Kalman) form}
+\[
+m_{\mathrm{post}}=m+G(y-Hm),\qquad C_{\mathrm{post}}=C-GHC,\qquad G=CH^\top(R+HCH^\top)^{-1}.
+\]
+Multiplying the prior and likelihood densities and completing the square in $x$ gives the \emph{precision (information) form}
+\[
+C_{\mathrm{post}}^{-1}=C^{-1}+H^\top R^{-1}H,\qquad m_{\mathrm{post}}=C_{\mathrm{post}}(C^{-1}m+H^\top R^{-1}y).
+\]
+The two agree by Woodbury (Exercise~\ref{ex:8-3}): precisions add, covariances are updated by a rank-$m$ correction. The covariance form needs an $m\times m$ solve, the precision form an $n\times n$ one; numerically, both are done with Cholesky factors.
+
+\begin{example}[Correlated prior and partial observation]\label{exa:8-partial}
+Let $X\sim\Gauss(0,C)$ with $C=\begin{pmatrix}2&1\\1&2\end{pmatrix}$, and observe $Y=X_1+\epsilon$ with $\epsilon\sim\Gauss(0,1)$. Then $H=(1,0)$, $CH^\top=(2,1)^\top$, $R+HCH^\top=3$, so $G=\frac13(2,1)^\top$ and
+\[
+m_{\mathrm{post}}=\frac y3\binom21,\qquad C_{\mathrm{post}}=C-\frac13\binom21(2\ 1)=\begin{pmatrix}2/3&1/3\\1/3&5/3\end{pmatrix}.
+\]
+The unobserved coordinate is updated through the prior correlation, and both posterior variances are smaller than the prior ones. If independent heat noise is added afterwards, $X_t=X+\sqrt tZ$, the conditional law of $X_t$ given $Y$ has the same mean and covariance $C_{\mathrm{post}}+tI$.
+\end{example}
+
+\section{Perturbation of inverses and of the smallest eigenvalue}
+\label{sec:8-perturbation}
+
+For invertible $A$ and $A+E$, the resolvent identity $(A+E)^{-1}-A^{-1}=-(A+E)^{-1}EA^{-1}$ and the Neumann series give, when $\norm{A^{-1}E}<1$,
+\[
+\norm{(A+E)^{-1}-A^{-1}}_\op\le\frac{\norm{A^{-1}}^2\norm E}{1-\norm{A^{-1}E}} .
+\]
+For symmetric positive definite $A$ and symmetric $E$ with $\norm E<\lambda_{\min}(A)$, Weyl's inequality gives $\lambda_{\min}(A+E)\ge\lambda_{\min}(A)-\norm E$. The error in an estimated precision matrix $\widehat\Sigma^{-1}$, hence in a Gaussian score $-\widehat\Sigma^{-1}(x-m)$ or a posterior mean, is amplified by $\norm{\Sigma^{-1}}^2=\lambda_{\min}(\Sigma)^{-2}$: small covariance eigenvalues make score estimation unstable.
+
+\section{Principal component analysis}
+\label{sec:8-pca}
+
+Let $X$ be a centered random vector with covariance $\Sigma=\sum_j\lambda_jq_jq_j^\top$, $\lambda_1\ge\cdots\ge\lambda_d$. For an orthogonal projector $P$ of rank $k$,
+\[
+\E|X-PX|^2=\E\,X^\top(I-P)X=\tr\Sigma-\tr(P\Sigma).
+\]
+
+\begin{proposition}[PCA]\label{prop:8-pca}
+$\min_{\rank P=k}\E|X-PX|^2=\sum_{j>k}\lambda_j$, attained by the projector onto $\spn\{q_1,\dots,q_k\}$. If $\widehat P$ is the top-$k$ projector of an estimate $\widehat\Sigma$, then
+\[
+\E|X-\widehat PX|^2-\sum_{j>k}\lambda_j\le2k\norm{\widehat\Sigma-\Sigma}_\op .
+\]
+\end{proposition}
+
+\begin{proof}
+$\tr(P\Sigma)=\sum_j\lambda_j|Pq_j|^2$ with weights $|Pq_j|^2\in[0,1]$ summing to $\tr P=k$, so it is at most $\sum_{j\le k}\lambda_j$, with equality for the top-$k$ projector $P_*$ (also when eigenvalues are tied, in which case the optimal subspace is not unique). For the excess risk,
+\[
+\tr(P_*\Sigma)-\tr(\widehat P\Sigma)=\bigl[\tr(P_*\Sigma)-\tr(P_*\widehat\Sigma)\bigr]+\bigl[\tr(P_*\widehat\Sigma)-\tr(\widehat P\widehat\Sigma)\bigr]+\bigl[\tr(\widehat P\widehat\Sigma)-\tr(\widehat P\Sigma)\bigr].
+\]
+The middle bracket is nonpositive by optimality of $\widehat P$ for $\widehat\Sigma$, and $|\tr(PE)|\le k\norm E_\op$ for every rank-$k$ projector $P$ (sum $q^\top Eq$ over an orthonormal basis of $\Ran P$).
+\end{proof}
+
+The excess reconstruction risk needs no spectral gap: if two eigenvalues are tied, any subspace between them is equally good. A gap becomes necessary only if one wants the subspace itself, as the next section shows.
+
+\section{Eigenvector perturbation: the Davis--Kahan bound}
+\label{sec:8-daviskahan}
+
+\begin{theorem}[Davis--Kahan, top eigenvector]\label{thm:8-daviskahan}
+Let $A$ be symmetric with $\lambda_1>\lambda_2\ge\cdots$, unit top eigenvector $v_1$, and gap $g=\lambda_1-\lambda_2$. Let $\widehat A=A+E$ with $E$ symmetric, $e=\norm E_\op<g$, and let $\widehat v$ be a unit top eigenvector of $\widehat A$. Then
+\[
+\sin\angle(\widehat v,v_1)\le\frac e{g-e}.
+\]
+\end{theorem}
+
+\begin{proof}
+Let $\widehat\lambda$ be the top eigenvalue of $\widehat A$; by Corollary~\ref{cor:4-weyl}, $\widehat\lambda\ge\lambda_1-e$. Let $P=I-v_1v_1^\top$, which commutes with $A$. From $(\widehat\lambda I-A)\widehat v=E\widehat v$ we get $(\widehat\lambda I-A)P\widehat v=PE\widehat v$. On $\Ran P$ the eigenvalues of $A$ are at most $\lambda_2$, so $\widehat\lambda I-A\succeq(\widehat\lambda-\lambda_2)I\succeq(g-e)I$ there. Hence $(g-e)|P\widehat v|\le|PE\widehat v|\le e$, and $|P\widehat v|=\sin\angle(\widehat v,v_1)$.
+\end{proof}
+
+The same argument bounds the angle between invariant subspaces of a cluster of eigenvalues separated from the rest of the spectrum by a gap; with a repeated top eigenvalue no individual eigenvector is identifiable, but the eigenspace is \citep{davis1970}. For a $2\times2$ example the rotation angle can be computed exactly (Exercise~\ref{ex:8-4}).
+
+Finally, a soft count of the directions above a regularization scale is $\tr[C(C+\lambda I)^{-1}]=\sum_j\frac{\eta_j}{\eta_j+\lambda}$; for $C=\diag(9,1,0)$ and $\lambda=1$ it equals $0.9+0.5=1.4$, while the rank is two. In ridge regression with design $B$ and $C=B^\top B$, it is the trace of the hat matrix $B(B^\top B+\lambda I)^{-1}B^\top$, the \emph{effective degrees of freedom}; its infinite-dimensional version is the effective dimension of PRE-04, Section~8.3.
+
+\begin{bridge}{conditioning, posterior sampling and representation learning}
+Gaussian conditioning is the exact solution of every linear-Gaussian special case of conditional generation: inpainting a Gaussian image prior, super-resolving it, or fusing two noisy sensors. It provides ground truth for testing diffusion posterior samplers, whose means and covariances can be compared with $m_{\mathrm{post}}$ and $C_{\mathrm{post}}$ (Chapter~\ref{ch:9}). Precision matrices encode conditional independence, which is what Markov structure in time (Kalman filters, linear SDEs) and in space (Gaussian Markov random fields) means. PCA with the Davis--Kahan bound is the template for analyzing learned representations: subspaces are stable when separated by a gap, individual directions are not.
+\end{bridge}
+
+\begin{caution}
+Do not compute posteriors by forming $(C^{-1}+H^\top R^{-1}H)^{-1}$ explicitly when $C$ is ill-conditioned or large; use the form with the smaller system and Cholesky factors. And do not interpret individual principal directions when the corresponding eigenvalues are close: their sampling variability is controlled by $1/\text{gap}$, not by the size of the eigenvalues.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item Block elimination: $M\succ0$ iff $A\succ0$ and the Schur complement $S\succ0$; $\det M=\det A\det S$; $(M^{-1})_{22}=S^{-1}$.
+\item Woodbury: $(C^{-1}+H^\top R^{-1}H)^{-1}=C-CH^\top(R+HCH^\top)^{-1}HC$.
+\item $X\mid Y$ is Gaussian with mean $m_X+\Sigma_{XY}\Sigma_{YY}^{-1}(y-m_Y)$ and covariance the Schur complement; precisions add under conditioning; $\Theta_{ij}=0$ is conditional independence.
+\item PCA keeps the top eigenvectors, with error $\sum_{j>k}\lambda_j$; estimation adds at most $2k\norm{\widehat\Sigma-\Sigma}$.
+\item Davis--Kahan: $\sin\angle\le e/(g-e)$; eigenvectors need gaps, eigenvalues do not.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Sections~0.7 and~7.7]{horn2013} treat Schur complements and block inversion; \citet[Chapters~2--3]{rasmussen2006} uses these identities for Gaussian process regression; \citet{davis1970} is the source of the $\sin\theta$ theorems.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:8-1}
+\lvl{A} For $X\sim\Gauss(0,4)$ and $Y=2X+\epsilon$ with independent $\epsilon\sim\Gauss(0,1)$, find the conditional law of $X$ given $Y=y$, in covariance and in precision form.\sol{8-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:8-2}
+\lvl{A} For $\Sigma=\diag(9,4,1)$ compute the optimal rank-one mean-square reconstruction error. What is the error if the projector retains the third coordinate instead?\sol{8-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:8-3}
+\lvl{B} Derive the precision form of the posterior in Section~\ref{sec:8-posterior} by completing the square, and show with Proposition~\ref{prop:8-woodbury} that it agrees with the covariance form, both for $C_{\mathrm{post}}$ and for $m_{\mathrm{post}}$.\sol{8-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:8-4}
+\lvl{B} Let $A=\diag(2,1)$ and $E=\begin{pmatrix}0&t\\t&0\end{pmatrix}$. Compute exactly the angle $\alpha$, $|\alpha|<\pi/4$, through which the top eigenvector rotates, and its analogue for $\diag(1+g,1)$. Compare with Theorem~\ref{thm:8-daviskahan}.\sol{8-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:8-5}
+\lvl{B} Show that every Gram matrix $FF^\top$ is positive semidefinite and that every positive semidefinite matrix is a Gram matrix. Verify the sample-side ridge identity, and compare the cost of the two sides when $F\in\R^{n\times p}$ with $n=10^3$, $p=10^6$.\sol{8-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:8-6}
+\lvl{C} (Precision and conditional independence.) Let $X\sim\Gauss(0,\Sigma)$ with $\Theta=\Sigma^{-1}$. Using Theorem~\ref{thm:8-conditioning} with $X_{\{i,j\}}$ against the remaining coordinates, show that $X_i$ and $X_j$ are conditionally independent given the others iff $\Theta_{ij}=0$, and that their conditional correlation is $-\Theta_{ij}/\sqrt{\Theta_{ii}\Theta_{jj}}$. Show that a Gaussian autoregression $X_{t+1}=aX_t+\epsilon_t$ has tridiagonal precision.\sol{8-6}
+\end{exercise}
+
+\chapter{Matrix exponentials, Gaussian dynamics, and Gaussian transport}
+\label{ch:9}
+
+Linear dynamics, linear stochastic differential equations and Gaussian laws form the one setting in generative modelling where everything can be computed exactly. The forward process of a diffusion model is an Ornstein--Uhlenbeck process whose covariance solves a Lyapunov equation; the optimal transport map between two Gaussians is an explicit matrix square root; and the posterior of a linear inverse problem with a Gaussian prior is a ridge filter in whitened coordinates. These computations are the ground truth against which learned samplers are tested. This chapter develops the matrix exponential and the transient growth of non-normal dynamics, the Lyapunov equation, the Gaussian optimal transport map, and the whitened analysis of linear inverse problems.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item compute matrix exponentials, including for Jordan blocks, and bound their growth by spectral and energy arguments;
+\item explain transient growth of non-normal linear systems through the logarithmic norm;
+\item derive and solve the Lyapunov equation for the covariance of a linear stochastic system;
+\item derive the optimal transport map and the Wasserstein distance between Gaussian laws;
+\item solve linear Gaussian inverse problems in whitened coordinates and design tests for conditional generators.
+\end{itemize}
+\end{objectives}
+
+\section{The matrix exponential}
+\label{sec:9-exp}
+
+For $A\in\R^{n\times n}$ the series $e^{A}=\sum_{k\ge0}A^k/k!$ converges absolutely in operator norm, with $\norm{e^A}\le e^{\norm A}$. Uniform convergence on bounded $t$-intervals allows termwise differentiation: $\frac{\mathrm d}{\mathrm dt}e^{tA}=Ae^{tA}=e^{tA}A$, so $x(t)=e^{tA}x_0$ is the unique solution of $\dot x=Ax$, $x(0)=x_0$.
+
+\begin{proposition}\label{prop:9-exp}
+\begin{enumerate}[(a)]
+\item If $AB=BA$, then $e^{A+B}=e^Ae^B$; in general this fails.
+\item $e^{SAS^{-1}}=Se^AS^{-1}$; for diagonalizable $A=S\Lambda S^{-1}$, $\norm{e^{tA}}\le\kappa(S)e^{t\alpha(A)}$, where $\alpha(A)=\max_i\mathrm{Re}\,\lambda_i$ is the spectral abscissa. For symmetric $A$, $\norm{e^{tA}}=e^{t\lambda_{\max}}$.
+\item For a Jordan block $J=\lambda I+N$ with $N^k=0$, $e^{tJ}=e^{t\lambda}\sum_{j<k}\frac{t^j}{j!}N^j$.
+\item $\det e^A=e^{\tr A}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) For commuting matrices the binomial theorem applies to $(A+B)^k$, and the Cauchy product of the two series gives the claim. For $A=\begin{pmatrix}0&1\\0&0\end{pmatrix}$ and $B=A^\top$ it fails (Exercise~\ref{ex:9-3}); for non-commuting drifts the terms $AB$ and $BA$ already differ at second order. (b) $(SAS^{-1})^k=SA^kS^{-1}$; then $e^{tA}=Se^{t\Lambda}S^{-1}$ and $\norm{e^{t\Lambda}}=e^{t\alpha(A)}$. (c) $\lambda I$ and $N$ commute and the series for $e^{tN}$ terminates. (d) Via the Schur form, $\det e^A=\prod_ie^{\lambda_i}=e^{\sum\lambda_i}$; equivalently, Exercise~\ref{ex:5-6} with $v(x)=Ax$.
+\end{proof}
+
+\section{Non-normal transient growth}
+\label{sec:9-transient}
+
+For symmetric $A$ with negative eigenvalues every solution decays monotonically. For non-normal $A$ the eigenvalues govern only the long-time behaviour.
+
+\begin{example}[A non-normal generator]\label{exa:9-nonnormal}
+Let $B=\begin{pmatrix}-1&K\\0&-1\end{pmatrix}$. Both eigenvalues equal $-1$, yet by Proposition~\ref{prop:9-exp}(c)
+\[
+e^{tB}=e^{-t}\begin{pmatrix}1&Kt\\0&1\end{pmatrix},\qquad|e^{tB}e_2|=e^{-t}\sqrt{1+K^2t^2},
+\]
+which at $t=1$ equals $\sqrt{1+K^2}/e$. For large $K$ the system amplifies some initial conditions by a factor of order $K/e$ before they decay.
+\end{example}
+
+\begin{proposition}[Energy estimate]\label{prop:9-lognorm}
+Let $\mu(A)=\lambda_{\max}\bigl(\frac12(A+A^\top)\bigr)$, the \emph{logarithmic norm}. Then $\norm{e^{tA}}_\op\le e^{t\mu(A)}$ for $t\ge0$, and $\mu(A)$ is the smallest constant with this property.
+\end{proposition}
+
+\begin{proof}
+For $x(t)=e^{tA}x_0$, $\frac{\mathrm d}{\mathrm dt}|x|^2=x^\top(A+A^\top)x\le2\mu(A)|x|^2$, so $|x(t)|^2\le e^{2t\mu(A)}|x_0|^2$ by Gr\"onwall's inequality. At $t=0$, $\frac{\mathrm d}{\mathrm dt}|e^{tA}x_0|^2=2x_0^\top Ax_0$, which equals $2\mu(A)$ for a unit top eigenvector $x_0$ of the symmetric part, so no smaller constant works.
+\end{proof}
+
+In Example~\ref{exa:9-nonnormal}, $\mu(B)=-1+K/2>0$ for $K>2$: the energy can increase initially although the spectral abscissa is $-1$. Stability over a finite time horizon, such as the integration interval of a sampler, therefore requires control of an operator norm or an energy, not just of eigenvalues.
+
+\section{Linear stochastic systems and the Lyapunov equation}
+\label{sec:9-lyapunov}
+
+The linear stochastic differential equation $\mathrm dX_t=BX_t\dd t+Q^{1/2}\dd W_t$, with $Q\succeq0$ and $W$ a Brownian motion, has Gaussian marginals whenever $X_0$ is Gaussian. Its mean is $e^{tB}m_0$, and by It\^o's formula (PRE-08) its covariance $\Sigma_t$ solves the \emph{Lyapunov differential equation}
+\begin{equation}\label{eq:9-lyapunov}
+\dot\Sigma_t=B\Sigma_t+\Sigma_tB^\top+Q .
+\end{equation}
+
+\begin{proposition}\label{prop:9-lyapunov}
+The solution of \eqref{eq:9-lyapunov} is
+\[
+\Sigma_t=e^{tB}\Sigma_0e^{tB^\top}+\int_0^te^{sB}Qe^{sB^\top}\dd s .
+\]
+If $\alpha(B)<0$, then $\Sigma_t\to\Sigma_\infty=\int_0^\infty e^{sB}Qe^{sB^\top}\dd s$, which is the unique solution of the algebraic Lyapunov equation $B\Sigma+\Sigma B^\top+Q=0$, and $\Sigma_\infty\succeq0$.
+\end{proposition}
+
+\begin{proof}
+Differentiate: $\frac{\mathrm d}{\mathrm dt}\bigl(e^{tB}\Sigma_0e^{tB^\top}\bigr)=B(\cdot)+(\cdot)B^\top$, and $\frac{\mathrm d}{\mathrm dt}\int_0^te^{sB}Qe^{sB^\top}\dd s=e^{tB}Qe^{tB^\top}=Q+\int_0^t\frac{\mathrm d}{\mathrm ds}\bigl(e^{sB}Qe^{sB^\top}\bigr)\dd s=Q+B\Bigl(\int_0^t\cdots\Bigr)+\Bigl(\int_0^t\cdots\Bigr)B^\top$. The linear ODE has a unique solution. If $\alpha(B)<0$, the continuous-time analogue of Theorem~\ref{thm:7-specradius} gives $\norm{e^{sB}}\le Ce^{-cs}$ for some $c>0$, so the integral converges and $e^{tB}\Sigma_0e^{tB^\top}\to0$. Letting $t\to\infty$ in the integrated equation shows that $\Sigma_\infty$ solves the algebraic equation. If $\Sigma$ and $\Sigma'$ both solve it, $\Delta=\Sigma-\Sigma'$ satisfies $B\Delta+\Delta B^\top=0$, hence $\frac{\mathrm d}{\mathrm ds}(e^{sB}\Delta e^{sB^\top})=0$, so $\Delta=e^{sB}\Delta e^{sB^\top}\to0$. Positivity is clear from the integral.
+\end{proof}
+
+\begin{example}[The variance-preserving forward process]\label{exa:9-vp}
+With $B=-\frac\beta2I$ and $Q=\beta I$, $\Sigma_t=e^{-\beta t}\Sigma_0+(1-e^{-\beta t})I$ and $m_t=e^{-\beta t/2}m_0$. Every Gaussian data law is carried to $\Gauss(0,I)$, and each eigenvalue $\lambda$ of $\Sigma_0$ evolves as $e^{-\beta t}\lambda+1-e^{-\beta t}$, so the score $-\Sigma_t^{-1}(x-m_t)$ is explicit for all $t$. This is the forward noising process of a diffusion model with constant rate \citep{song2021}.
+\end{example}
+
+\section{Optimal transport between Gaussian laws}
+\label{sec:9-gaussot}
+
+Whitening $Z=C^{-1/2}(X-m)$ maps $\Gauss(m,C)$ to $\Gauss(0,I)$, and many linear maps push one Gaussian onto another; the question is which one moves the mass least.
+
+\begin{theorem}[Gaussian optimal transport]\label{thm:9-gaussot}
+Let $C_0,C_1\succ0$ and
+\[
+A=C_0^{-1/2}\bigl(C_0^{1/2}C_1C_0^{1/2}\bigr)^{1/2}C_0^{-1/2}.
+\]
+Then $A$ is symmetric positive definite with $AC_0A=C_1$, the map $T(x)=m_1+A(x-m_0)$ pushes $\Gauss(m_0,C_0)$ to $\Gauss(m_1,C_1)$, and it minimizes $\E|X-Y|^2$ over all couplings of the two laws. The minimal value is
+\[
+W_2^2=|m_0-m_1|^2+\tr\Bigl(C_0+C_1-2\bigl(C_0^{1/2}C_1C_0^{1/2}\bigr)^{1/2}\Bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+With $M=C_0^{1/2}C_1C_0^{1/2}\succ0$, $AC_0A=C_0^{-1/2}M^{1/2}M^{1/2}C_0^{-1/2}=C_1$, so $T(X)$ is Gaussian with the right mean and covariance. The mean contributes $|m_0-m_1|^2$ to every coupling's cost (expand $\E|X-Y|^2$ around the means), so assume $m_0=m_1=0$. For any vectors, $0\le(A^{1/2}x-A^{-1/2}y)^\top(A^{1/2}x-A^{-1/2}y)=x^\top Ax-2x^\top y+y^\top A^{-1}y$, with equality iff $y=Ax$. For any coupling $(X,Y)$,
+\[
+2\E[X^\top Y]\le\E[X^\top AX]+\E[Y^\top A^{-1}Y]=\tr(AC_0)+\tr(A^{-1}C_1),
+\]
+which depends only on the marginals, with equality iff $Y=AX$ almost surely. Since $\E|X-Y|^2=\tr C_0+\tr C_1-2\E[X^\top Y]$, the coupling $(X,AX)$ is optimal. Finally $\tr(AC_0)=\tr(C_0^{1/2}AC_0^{1/2})=\tr M^{1/2}$ and $\tr(A^{-1}C_1)=\tr(A^{-1}AC_0A)=\tr(C_0A)=\tr M^{1/2}$.
+\end{proof}
+
+The proof never used that the laws are Gaussian, only their covariances: for \emph{any} laws with these means and covariances, the cost of every coupling is at least the displayed value (the Gelbrich bound), and Gaussians attain it. The distance between covariance matrices defined by the trace term is the \emph{Bures--Wasserstein} metric \citep{dowson1982,olkin1982}, \citep[Remark~2.31]{peyre2019}. In one dimension the optimal map is multiplication by $\sqrt{b/a}$ between variances $a$ and $b$; for commuting covariances the scalar formula applies along their common eigenbasis. For non-commuting covariances, $C_1^{1/2}C_0^{-1/2}$ also pushes $\Gauss(0,C_0)$ to $\Gauss(0,C_1)$, but it is not symmetric and not optimal (Exercise~\ref{ex:9-5}): matching a covariance is weaker than transporting optimally. The optimal map is the gradient of the convex function $\frac12x^\top Ax$, as Brenier's theorem requires (W34).
+
+\section{Linear Gaussian inverse problems in whitened coordinates}
+\label{sec:9-inverse}
+
+Consider $y=Hx+\epsilon$ with $x\sim\Gauss(m,C)$ and independent $\epsilon\sim\Gauss(0,R)$, $C,R\succ0$. Put $z=C^{-1/2}(x-m)$, $b=R^{-1/2}(y-Hm)$ and $B=R^{-1/2}HC^{1/2}$. In these coordinates the prior and the noise are standard Gaussian, and the negative log-posterior is
+\[
+\tfrac12|z|^2+\tfrac12|Bz-b|^2+\text{const}.
+\]
+Completing the square, the posterior of $z$ has precision $I+B^\top B$ and mean $(I+B^\top B)^{-1}B^\top b$. With the singular value decomposition $Bv_j=s_ju_j$:
+
+\begin{proposition}\label{prop:9-whitened}
+Along a right singular vector $v_j$ with $s_j>0$, the posterior of $v_j^\top z$ is $\Gauss\bigl(\frac{s_j}{1+s_j^2}u_j^\top b,\ \frac1{1+s_j^2}\bigr)$, independently across $j$; along $\Ker B$ the posterior equals the prior $\Gauss(0,1)$. In physical units, $x=m+C^{1/2}z$.
+\end{proposition}
+
+\begin{proof}
+In the orthonormal basis of right singular vectors, $I+B^\top B=\diag(1+s_j^2)$ (with $1$ on $\Ker B$) and $B^\top b=\sum_js_j(u_j^\top b)v_j$.
+\end{proof}
+
+The posterior mean is a ridge filter (Section~\ref{sec:6-filters}) with $\lambda=1$; the posterior variance $\frac1{1+s_j^2}$ is below one half exactly when $s_j>1$, that is, when the whitened measurement is more informative than the prior along that direction.
+
+\begin{example}[Two pixels]\label{exa:9-twopixel}
+Let $C=I$, $m=0$, $H=\frac1{\sqrt2}(1,1)$ and noise variance $\frac14$, so $B=2H$ has the single singular value $s=2$ with $v=\frac1{\sqrt2}(1,1)^\top$, and $\Ker B$ is spanned by $w=\frac1{\sqrt2}(1,-1)^\top$. Observing $y=1$ gives $b=2$; the sum direction $v$ has posterior mean $\frac{2\cdot2}{1+4}=\frac45$ and variance $\frac15$, and the difference direction $w$ keeps mean $0$ and variance $1$ (Figure~\ref{fig:9-twopixel}). The posterior mean image is $\frac45v=\frac4{5\sqrt2}(1,1)^\top$. A sampler that returned only this image would have the correct mean and none of the posterior uncertainty.
+\end{example}
+
+\begin{figure}[htbp]\centering
+\setlength{\unitlength}{1mm}
+\begin{picture}(57.000,54.000)
+\linethickness{0.3pt}
+\polyline(53.000,11.000)(16.000,11.000)(16.000,48.000)
+\polyline(20.269,11.000)(20.269,10.000)
+\put(20.269,9.000){\makebox(0,0)[t]{\footnotesize -1}}
+\polyline(34.500,11.000)(34.500,10.000)
+\put(34.500,9.000){\makebox(0,0)[t]{\footnotesize 0}}
+\polyline(48.731,11.000)(48.731,10.000)
+\put(48.731,9.000){\makebox(0,0)[t]{\footnotesize 1}}
+\polyline(16.000,15.269)(15.000,15.269)
+\put(14.000,15.269){\makebox(0,0)[r]{\footnotesize -1}}
+\polyline(16.000,29.500)(15.000,29.500)
+\put(14.000,29.500){\makebox(0,0)[r]{\footnotesize 0}}
+\polyline(16.000,43.731)(15.000,43.731)
+\put(14.000,43.731){\makebox(0,0)[r]{\footnotesize 1}}
+\put(34.500,1.000){\makebox(0,0)[b]{\footnotesize $x_1$}}
+\put(16.000,50.000){\makebox(0,0)[bl]{\footnotesize $x_2$}}
+{\color{blue!65!black}\linethickness{0.8pt}\polyline(48.731,29.500)(48.703,30.394)(48.619,31.284)(48.479,32.167)(48.284,33.039)(48.034,33.898)(47.731,34.739)(47.376,35.559)(46.971,36.356)(46.515,37.125)(46.013,37.865)(45.465,38.571)(44.874,39.242)(44.242,39.874)(43.571,40.465)(42.865,41.013)(42.125,41.515)(41.356,41.971)(40.559,42.376)(39.739,42.731)(38.898,43.034)(38.039,43.284)(37.167,43.479)(36.284,43.619)(35.394,43.703)(34.500,43.731)(33.606,43.703)(32.716,43.619)(31.833,43.479)(30.961,43.284)(30.102,43.034)(29.261,42.731)(28.441,42.376)(27.644,41.971)(26.875,41.515)(26.135,41.013)(25.429,40.465)(24.758,39.874)(24.126,39.242)(23.535,38.571)(22.987,37.865)(22.485,37.125)(22.029,36.356)(21.624,35.559)(21.269,34.739)(20.966,33.898)(20.716,33.039)(20.521,32.167)(20.381,31.284)(20.297,30.394)(20.269,29.500)(20.297,28.606)(20.381,27.716)(20.521,26.833)(20.716,25.961)(20.966,25.102)(21.269,24.261)(21.624,23.441)(22.029,22.644)(22.485,21.875)(22.987,21.135)(23.535,20.429)(24.126,19.758)(24.758,19.126)(25.429,18.535)(26.135,17.987)(26.875,17.485)(27.644,17.029)(28.441,16.624)(29.261,16.269)(30.102,15.966)(30.961,15.716)(31.833,15.521)(32.716,15.381)(33.606,15.297)(34.500,15.269)(35.394,15.297)(36.284,15.381)(37.167,15.521)(38.039,15.716)(38.898,15.966)(39.739,16.269)(40.559,16.624)(41.356,17.029)(42.125,17.485)(42.865,17.987)(43.571,18.535)(44.242,19.126)(44.874,19.758)(45.465,20.429)(46.013,21.135)(46.515,21.875)(46.971,22.644)(47.376,23.441)(47.731,24.261)(48.034,25.102)(48.284,25.961)(48.479,26.833)(48.619,27.716)(48.703,28.606)(48.731,29.500)}
+{\color{red!70!black}\linethickness{0.8pt}\polyline(39.000,34.000)(39.623,33.359)(40.226,32.703)(40.806,32.035)(41.361,31.356)(41.889,30.670)(42.388,29.980)(42.856,29.287)(43.291,28.596)(43.691,27.908)(44.055,27.226)(44.382,26.553)(44.669,25.892)(44.916,25.245)(45.122,24.615)(45.286,24.004)(45.408,23.415)(45.486,22.850)(45.521,22.311)(45.513,21.801)(45.461,21.320)(45.366,20.873)(45.228,20.459)(45.047,20.081)(44.825,19.740)(44.563,19.437)(44.260,19.175)(43.919,18.953)(43.541,18.772)(43.127,18.634)(42.680,18.539)(42.199,18.487)(41.689,18.479)(41.150,18.514)(40.585,18.592)(39.996,18.714)(39.385,18.878)(38.755,19.084)(38.108,19.331)(37.447,19.618)(36.774,19.945)(36.092,20.309)(35.404,20.709)(34.713,21.144)(34.020,21.612)(33.330,22.111)(32.644,22.639)(31.965,23.194)(31.297,23.774)(30.641,24.377)(30.000,25.000)(29.377,25.641)(28.774,26.297)(28.194,26.965)(27.639,27.644)(27.111,28.330)(26.612,29.020)(26.144,29.713)(25.709,30.404)(25.309,31.092)(24.945,31.774)(24.618,32.447)(24.331,33.108)(24.084,33.755)(23.878,34.385)(23.714,34.996)(23.592,35.585)(23.514,36.150)(23.479,36.689)(23.487,37.199)(23.539,37.680)(23.634,38.127)(23.772,38.541)(23.953,38.919)(24.175,39.260)(24.437,39.563)(24.740,39.825)(25.081,40.047)(25.459,40.228)(25.873,40.366)(26.320,40.461)(26.801,40.513)(27.311,40.521)(27.850,40.486)(28.415,40.408)(29.004,40.286)(29.615,40.122)(30.245,39.916)(30.892,39.669)(31.553,39.382)(32.226,39.055)(32.908,38.691)(33.596,38.291)(34.287,37.856)(34.980,37.388)(35.670,36.889)(36.356,36.361)(37.035,35.806)(37.703,35.226)(38.359,34.623)(39.000,34.000)}
+\end{picture}
+\par{\footnotesize \textcolor{blue!65!black}{\rule{1em}{0.7pt}}\ prior\qquad \textcolor{red!70!black}{\rule{1em}{0.7pt}}\ posterior}
+\caption{One-standard-deviation ellipses of the prior and the posterior in the two-pixel problem, both drawn centred for comparison. Conditioning narrows the sum direction and leaves the difference direction unchanged.}
+\label{fig:9-twopixel}
+\end{figure}
+
+To test a conditional generator on such a problem, project its samples onto the measured directions $v_j$ and the unmeasured directions $\Ker B$ (in whitened coordinates), compare the sample means and variances with Proposition~\ref{prop:9-whitened} separately, and only then reassemble the covariance in pixel coordinates. This is the principle of statistical benchmarks for diffusion posterior sampling \citep{zach2026}.
+
+\begin{bridge}{exact Gaussian baselines for generative models}
+Every component of a diffusion model is explicit for Gaussian data: the forward marginals solve a Lyapunov equation (Example~\ref{exa:9-vp}), the score is $-\Sigma_t^{-1}(x-m_t)$, the probability-flow ODE is linear, and its endpoint map is the composition of matrix exponentials. Flow matching between Gaussians can be compared with the optimal map of Theorem~\ref{thm:9-gaussot}, and conditional sampling with Proposition~\ref{prop:9-whitened}. Non-normal drifts, as in underdamped (kinetic) Langevin dynamics, exhibit the transient growth of Section~\ref{sec:9-transient}, which matters for step-size selection over finite horizons. These closed forms are the first test any new sampler or theory should pass.
+\end{bridge}
+
+\begin{caution}
+Eigenvalues of a non-symmetric drift do not control the size of $e^{tB}$ at finite times; use the logarithmic norm or the singular values of $e^{tB}$. In transport, a map that matches covariances is not automatically optimal, and in inverse problems a posterior mean is not a posterior: reproducing $m_{\mathrm{post}}$ says nothing about the variances along unmeasured directions.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item $e^{tA}$ solves $\dot x=Ax$; $e^{A+B}=e^Ae^B$ only for commuting matrices; Jordan blocks give polynomial factors.
+\item Transient growth is bounded by the logarithmic norm: $\norm{e^{tA}}\le e^{t\lambda_{\max}((A+A^\top)/2)}$.
+\item Covariances of linear SDEs solve $\dot\Sigma=B\Sigma+\Sigma B^\top+Q$; for stable $B$ the stationary covariance is $\int_0^\infty e^{sB}Qe^{sB^\top}\dd s$.
+\item The optimal transport map between Gaussians is $A=C_0^{-1/2}(C_0^{1/2}C_1C_0^{1/2})^{1/2}C_0^{-1/2}$, with the Bures--Wasserstein cost.
+\item In whitened coordinates a linear Gaussian posterior is a ridge filter: mean $\frac{s_j}{1+s_j^2}u_j^\top b$, variance $\frac1{1+s_j^2}$, prior on $\Ker B$.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet{higham2008} is the reference on matrix functions, including the exponential and square root; \citet[Chapter~2]{peyre2019} treats Gaussian optimal transport; the Lyapunov equation and linear SDEs appear in PRE-08 and in the forward processes of \citet{song2021}.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:9-1}
+\lvl{A} For the two-pixel problem of Example~\ref{exa:9-twopixel}, express the posterior covariance in the original pixel coordinates and compute the covariance between the two pixels. Explain its sign.\sol{9-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:9-2}
+\lvl{A} For $B$ of Example~\ref{exa:9-nonnormal}, find $\max_{t\ge0}|e^{tB}e_2|$ for $K=10$, compute $\mu(B)$, and compare the bound of Proposition~\ref{prop:9-lognorm} with the exact behaviour.\sol{9-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:9-3}
+\lvl{B} For $A=\begin{pmatrix}0&1\\0&0\end{pmatrix}$ and $B=A^\top$, compute $e^A$, $e^B$, $e^Ae^B$ and $e^{A+B}$, and show $e^{A+B}\ne e^Ae^B$. Show also that $e^{tK}$ is orthogonal for skew-symmetric $K$.\sol{9-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:9-4}
+\lvl{B} Verify Example~\ref{exa:9-vp} from Proposition~\ref{prop:9-lyapunov}. For $B=\begin{pmatrix}-1&0\\1&-1\end{pmatrix}$ and $Q=\diag(2,0)$, solve the algebraic Lyapunov equation and check that the solution is positive definite although $Q$ is singular.\sol{9-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:9-5}
+\lvl{B} Show that $W_2^2\bigl(\Gauss(0,\diag(a_i)),\Gauss(0,\diag(b_i))\bigr)=\sum_i(\sqrt{a_i}-\sqrt{b_i})^2$. For general $C_0,C_1\succ0$, show that $T=C_1^{1/2}C_0^{-1/2}$ pushes $\Gauss(0,C_0)$ to $\Gauss(0,C_1)$, and that it is the optimal map iff $C_0$ and $C_1$ commute.\sol{9-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:9-6}
+\lvl{C} (Spectral analysis of a blur.) On a periodic grid, let the prior be stationary with covariance diagonal in the Fourier basis, with eigenvalues $\lambda_k$, the measurement a circular blur with Fourier multipliers $h_k$, and the noise white with variance $\sigma^2$. Show that the whitened singular values are $s_k=|h_k|\sqrt{\lambda_k}/\sigma$, compute the posterior mean and variance of each Fourier coefficient, and identify the frequencies that are prior-dominated. Which frequencies must a diffusion posterior sampler get right from its prior alone?\sol{9-6}
+\end{exercise}
+
+\backmatter
+
+\chapter{Worked solutions}
+
+\section*{Chapter \ref{ch:1}: Linear maps, bases, and the four fundamental subspaces}
+
+\solhead{1-1} The row space is $\spn\{v\}$ with $v=(1,2,-1)^\top$; the null space is the plane $v^\perp=\{x:x_1+2x_2-x_3=0\}$, with basis $(2,-1,0)^\top$, $(1,0,1)^\top$. By Corollary~\ref{cor:1-solvability} the least-norm solution lies on the line $\spn\{v\}$: $x=tv$ with $6t=3$, so $x=v/2=(\frac12,1,-\frac12)^\top$. Every other solution adds a null vector and has larger norm.
+
+\solhead{1-2} $D1=0$, $Dx=1$, $Dx^2=2x$, so $A=\begin{pmatrix}0&1&0\\0&0&2\\0&0&0\end{pmatrix}$; since $D(x-1)^2=2(x-1)$, the matrix in the second basis is the same. The new basis has old coordinates $(1,0,0)$, $(-1,1,0)$, $(1,-2,1)$, so $P=\begin{pmatrix}1&-1&1\\0&1&-2\\0&0&1\end{pmatrix}$ and $P^{-1}=\begin{pmatrix}1&1&1\\0&1&2\\0&0&1\end{pmatrix}$. Then $AP=\begin{pmatrix}0&1&-2\\0&0&2\\0&0&0\end{pmatrix}$ and $P^{-1}AP=A$. (Differentiation commutes with translation, which is why the matrix does not change.)
+
+\solhead{1-3} Subtracting $2\times$ row 1 and $4\times$ row 1 gives rows $(0,1,1)$ and $(0,3,5)$; subtracting $3\times$ the new row 2 gives $(0,0,2)$. So $L=\begin{pmatrix}1&0&0\\2&1&0\\4&3&1\end{pmatrix}$, $U=\begin{pmatrix}2&1&1\\0&1&1\\0&0&2\end{pmatrix}$. Forward substitution $Ly=(1,1,1)^\top$ gives $y=(1,-1,0)^\top$, and back substitution $Ux=y$ gives $x=(1,-1,0)^\top$; indeed $Ax=(1,1,1)^\top$. $\det A=\det L\det U=2\cdot1\cdot2=4$, which agrees with cofactor expansion.
+
+\solhead{1-4} $x^\top A^\top Ax=|Ax|^2$, so $\Ker(A^\top A)=\Ker A$, and rank--nullity gives $\rank(A^\top A)=\rank A$. If $A$ has full column rank, $\Ker A=\{0\}$ and the square matrix $A^\top A$ is invertible. Fitted values $A\hat x$ range over $\Ran A$, whose orthogonal complement is $\Ker A^\top$ (Theorem~\ref{thm:1-four}); the normal equations $A^\top(y-A\hat x)=0$ say exactly that the residual lies in $\Ker A^\top$.
+
+\solhead{1-5} Let $S=\{i_1,\dots,i_m\}$. The rows of $A$ are $e_{i_k}^\top$, so $A^\top y$ places $y_k$ in coordinate $i_k$ and zeros elsewhere (zero filling), $AA^\top=I_m$, and $A^\top A=\diag(\ind\{i\in S\})$, the projection onto the observed coordinates. Hence $\Ran A=\R^m$, $\Ker A^\top=\{0\}$ (every datum is attainable), $\Ran A^\top=\spn\{e_i:i\in S\}$ and $\Ker A=\spn\{e_j:j\notin S\}$. The least-norm solution of $Ax=y$ is the zero-filled image $A^\top y$. An inpainting model must supply the components in $\Ker A$, the missing pixels, from its prior, conditionally on the observed ones; the data carry no information about them except through prior correlations.
+
+\solhead{1-6} As $\eps\to0$, $A^\top A\to\begin{pmatrix}1&1\\1&2\end{pmatrix}$ with eigenvalues $\frac{3\pm\sqrt5}2$, so $\sigma_{1,2}\to\frac{\sqrt5\pm1}2$ and $\kappa(A)\to\frac{3+\sqrt5}2\approx2.62$. The exact solution of $Ax=(1,2)^\top$ is $x_1=\frac1{1-\eps}$, $x_2=\frac{1-2\eps}{1-\eps}$, both close to $1$. Without pivoting, $U_{22}=1-1/\eps$ rounds to $-1/\eps$ and the transformed right side $2-1/\eps$ rounds to $-1/\eps$, so $x_2=1$ and then $x_1=(1-x_2)/\eps=0$: an $O(1)$ error. With the row exchange the multiplier is $\eps$, $U_{22}=1-\eps$ and $2\cdot\eps$ are absorbed harmlessly, and back substitution gives $x_2=1$, $x_1=1$, correct to $O(\eps)$. The problem is well conditioned; the unpivoted algorithm is unstable because it creates the huge intermediate quantity $1/\eps$.
+
+\section*{Chapter \ref{ch:2}: Orthogonality, projections, and least squares}
+
+\solhead{2-1} $q_1=(1,1,0)^\top/\sqrt2$. Then $a_2-(q_1^\top a_2)q_1=(1,0,1)^\top-\frac12(1,1,0)^\top=(\frac12,-\frac12,1)^\top$, of norm $\sqrt{3/2}$, so $q_2=(1,-1,2)^\top/\sqrt6$ and $R=\begin{pmatrix}\sqrt2&1/\sqrt2\\0&\sqrt{3/2}\end{pmatrix}$. With $Q^\top y=(\sqrt2,2/\sqrt6)^\top$, back substitution gives $\hat x_2=\frac{2/\sqrt6}{\sqrt{3/2}}=\frac23$ and $\hat x_1=(\sqrt2-\frac23\cdot\frac1{\sqrt2})/\sqrt2=\frac23$. Check: $A^\top A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$, $A^\top y=(2,2)^\top$, and $A^\top A\hat x=(2,2)^\top$. The residual $y-A\hat x=(-\frac13,\frac13,\frac13)^\top$ is orthogonal to both columns.
+
+\solhead{2-2} $P^2=P$, but $P\ne P^\top$. $P^\top P=\begin{pmatrix}1&1\\1&1\end{pmatrix}$ has eigenvalues $2$ and $0$, so $\norm P_\op=\sqrt2>1$: the oblique projection onto $\R e_1$ along $(1,-1)^\top$ lengthens $(1,1)^\top/\sqrt2$. For an orthogonal projector, $|Px|^2=\ip{Px}x\le|Px||x|$ gives $\norm P\le1$, and $P$ fixes its nonzero range, so $\norm P=1$.
+
+\solhead{2-3} The normal equations are $\begin{pmatrix}m&\sum t_i\\\sum t_i&\sum t_i^2\end{pmatrix}\binom ab=\binom{\sum y_i}{\sum t_iy_i}$. Reparametrize as $y\approx\tilde a+b(t-\bar t)$: the columns $\mathbf 1$ and $t-\bar t\mathbf 1$ are orthogonal, so the normal equations decouple into $m\tilde a=\sum y_i$ and $b\sum(t_i-\bar t)^2=\sum(t_i-\bar t)y_i=\sum(t_i-\bar t)(y_i-\bar y)$. Hence $\tilde a=\bar y$, the stated $\hat b$, and $\hat a=\tilde a-\hat b\bar t$. Centering is one step of Gram--Schmidt: it replaces the column $t$ by its residual after projection onto the constants.
+
+\solhead{2-4} $|x|=5$ and $x_1>0$, so $\alpha=-5$, $v=x+5e_1=(8,4)^\top$, $v^\top v=80$, and $H=I-\frac1{40}\begin{pmatrix}64&32\\32&16\end{pmatrix}=\begin{pmatrix}-0.6&-0.8\\-0.8&0.6\end{pmatrix}$, with $Hx=(-5,0)^\top$. For $x=(1,\delta)^\top$, $|x|=\sqrt{1+\delta^2}\approx1+\delta^2/2$. The stable choice gives $v_1=1+|x|\approx2$. The other gives $v_1=1-|x|\approx-\delta^2/2$, computed as a difference of nearly equal numbers; if $\delta^2$ is below the unit roundoff, $|x|$ rounds to $1$, $v=(0,\delta)^\top$, and $H$ becomes the reflection $\diag(1,-1)$, which maps $x$ to $(1,-\delta)^\top$, not to a multiple of $e_1$.
+
+\solhead{2-5} $\E\hat\beta=(A^\top A)^{-1}A^\top A\beta=\beta$, and $\Cov\hat\beta=(A^\top A)^{-1}A^\top(\sigma^2I)A(A^\top A)^{-1}=\sigma^2(A^\top A)^{-1}$. The residual is $(I-P)y=(I-P)\epsilon$, since $(I-P)A=0$. Then $\E|(I-P)\epsilon|^2=\E\,\epsilon^\top(I-P)\epsilon=\E\tr\bigl((I-P)\epsilon\epsilon^\top\bigr)=\sigma^2\tr(I-P)=\sigma^2(m-n)$, using Proposition~\ref{prop:2-projector}. Dividing the residual sum of squares by $m-n$ gives an unbiased estimate of $\sigma^2$.
+
+\solhead{2-6} With $\tilde L=(A^\top\Sigma^{-1}A)^{-1}A^\top\Sigma^{-1}$, $\tilde LA=I$, so $\tilde\beta$ is unbiased, and $\Cov\tilde\beta=\tilde L\Sigma\tilde L^\top=(A^\top\Sigma^{-1}A)^{-1}$. If $LA=I$, put $D=L-\tilde L$, so $DA=0$. Then $\Cov(Ly)=(\tilde L+D)\Sigma(\tilde L+D)^\top$ and the cross term $D\Sigma\tilde L^\top=DA(A^\top\Sigma^{-1}A)^{-1}=0$. Hence $\Cov(Ly)=\Cov\tilde\beta+D\Sigma D^\top\succeq\Cov\tilde\beta$. Generalized least squares is the best linear unbiased estimator; ordinary least squares is the special case $\Sigma=\sigma^2I$.
+
+\section*{Chapter \ref{ch:3}: Eigenvalues and the spectral theorem}
+
+\solhead{3-1} $\det(A-\lambda I)=(2-\lambda)^2-1$, so $\lambda=3,1$ with unit eigenvectors $(1,1)^\top/\sqrt2$ and $(1,-1)^\top/\sqrt2$. Both eigenvalues are positive, so $A\succ0$; $\norm A_\op=3$ and $\norm A_F=\sqrt{4+1+1+4}=\sqrt{10}=\sqrt{3^2+1^2}$. With $Q=\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$, $A^{1/2}=Q\diag(\sqrt3,1)Q^\top=\frac12\begin{pmatrix}\sqrt3+1&\sqrt3-1\\\sqrt3-1&\sqrt3+1\end{pmatrix}$ (its square has diagonal $\frac{(\sqrt3+1)^2+(\sqrt3-1)^2}4=2$ and off-diagonal $\frac{2\cdot2}4=1$), and $A^{-1}=Q\diag(\frac13,1)Q^\top=\frac13\begin{pmatrix}2&-1\\-1&2\end{pmatrix}$.
+
+\solhead{3-2} By induction $J^k=\begin{pmatrix}\lambda^k&k\lambda^{k-1}\\0&\lambda^k\end{pmatrix}$. If $|\lambda|=1$ the off-diagonal entry has modulus $k\to\infty$. If $|\lambda|<1$, $k|\lambda|^{k-1}\to0$. For $\lambda=0.9$, $k\,0.9^{k-1}$ increases while $\frac{k+1}k0.9\ge1$, that is up to $k=9$, and $9\cdot0.9^8=10\cdot0.9^9\approx3.87$; the operator norm peaks near $3.9$ before decaying. A matrix with spectral radius $0.9$ amplifies some vectors almost fourfold first.
+
+\solhead{3-3} For $Av=\lambda v$, $v\in\mathbb C^n\setminus\{0\}$, the number $\bar v^\top Av$ equals its own conjugate when $A$ is real symmetric ($\overline{\bar v^\top Av}=v^\top A\bar v=\bar v^\top A^\top v=\bar v^\top Av$), and equals $\lambda|v|^2$; so $\lambda$ is real. For skew-symmetric $K$ the same computation gives $\overline{\bar v^\top Kv}=-\bar v^\top Kv$, so $\lambda$ is purely imaginary. Since $K$ and $-K=K^\top$ commute, $(e^{tK})^\top e^{tK}=e^{-tK}e^{tK}=I$.
+
+\solhead{3-4} $\tr(AB)=\sum_{i,j}A_{ij}B_{ji}=\tr(BA)$. Hence $\tr(S^{-1}AS)=\tr(ASS^{-1})=\tr A$. The coefficient of $(-\lambda)^{n-1}$ in $\det(A-\lambda I)$ is both $\tr A$ (expanding the determinant) and $\sum_i\lambda_i$ (expanding $\prod_i(\lambda_i-\lambda)$). If $AB-BA=I$, taking traces gives $0=n$, which is impossible; in infinite dimensions $\frac{\mathrm d}{\mathrm dx}x-x\frac{\mathrm d}{\mathrm dx}=I$ on polynomials shows that the obstruction is the trace.
+
+\solhead{3-5} $\tan\angle(x_k,e_1)=\sqrt{0.9^{2k}+0.1^{2k}}\approx0.9^k$, so $k\ge\ln(10^6)/\ln(1/0.9)\approx131.1$: $132$ iterations (the bound of Proposition~\ref{prop:3-power}, with $\tan\angle(x_0,e_1)=\sqrt2$, asks for $135$). With $\lambda_2=0.999$, about $\ln(10^6)/0.0010005\approx1.4\times10^4$ iterations are needed: a hundredfold smaller gap costs a hundredfold more work.
+
+\solhead{3-6} Write $\Sigma=\sum_j\lambda_jq_jq_j^\top$ and $y_j=q_j^\top y$. Then $q_j^\top\E[X\mid Y=y]=\frac{\lambda_j}{\lambda_j+\sigma^2}y_j$; since $Y\sim\Gauss(0,\Sigma+\sigma^2I)$, $q_j^\top\nabla\log p_Y(y)=-\frac{y_j}{\lambda_j+\sigma^2}$; and $\E|X-\E[X\mid Y]|^2=\sum_j\frac{\lambda_j\sigma^2}{\lambda_j+\sigma^2}$. Tweedie: $\frac1{\sigma^2}\bigl(\frac{\lambda_j}{\lambda_j+\sigma^2}-1\bigr)y_j=-\frac{y_j}{\lambda_j+\sigma^2}$. Directions with $\lambda_j\ll\sigma^2$ are erased: the posterior mean is shrunk to the prior mean $0$ and the error equals the full prior variance $\lambda_j$; directions with $\lambda_j\gg\sigma^2$ are recovered with error about $\sigma^2$. As the noise level decreases, a diffusion model reconstructs the eigen-directions of a Gaussian prior in decreasing order of variance.
+
+\section*{Chapter \ref{ch:4}: Quadratic forms and the variational theory of eigenvalues}
+
+\solhead{4-1} If $A_{ii}=0$, then $q(te_i+e_j)=t^2A_{ii}+2tA_{ij}+A_{jj}=2tA_{ij}+A_{jj}$, an affine function of $t$ that stays nonnegative for all $t$ only if $A_{ij}=0$. In covariance terms: a coordinate with zero variance is almost surely constant and uncorrelated with everything.
+
+\solhead{4-2} $B-A=\diag(1,0)\succeq0$; $A^2=\begin{pmatrix}2&2\\2&2\end{pmatrix}$, $B^2=\begin{pmatrix}5&3\\3&2\end{pmatrix}$, and $B^2-A^2=\begin{pmatrix}3&1\\1&0\end{pmatrix}$ has determinant $-1$, so it is indefinite. The diagonal entries of $B-A\succeq0$ are nonnegative, so $\tr A\le\tr B$. By Corollary~\ref{cor:4-weyl} with $E=B-A\succeq0$, $\lambda_k(A)\le\lambda_k(B)$ for all $k$; if $A\succeq0$ all these numbers are nonnegative, and multiplying gives $\det A\le\det B$.
+
+\solhead{4-3} If $0\prec A\preceq B$, the eigenvalue inequalities of Exercise~\ref{ex:4-2} give $\log\det A=\sum_k\log\lambda_k(A)\le\log\det B$. Congruence by $B^{-1/2}$ gives $B^{-1/2}AB^{-1/2}\preceq I$. For $A=\diag(1,2)$ and $B=\begin{pmatrix}2&1\\1&1\end{pmatrix}$, $AB=\begin{pmatrix}2&1\\2&2\end{pmatrix}$ is not symmetric. In general $AB=A^{1/2}\bigl(A^{1/2}BA^{1/2}\bigr)A^{-1/2}$ is similar to the positive definite matrix $A^{1/2}BA^{1/2}$, so its eigenvalues are real and positive: products of positive definite matrices are diagonalizable with positive spectrum, though not symmetric.
+
+\solhead{4-4} The eigenvalues of the tridiagonal matrix are $2+2\cos(k\pi/4)$, $k=1,2,3$: $2+\sqrt2$, $2$, $2-\sqrt2$. The leading block $\begin{pmatrix}2&1\\1&2\end{pmatrix}$ has eigenvalues $3,1$. Indeed $3.414\ge3\ge2\ge1\ge0.586$.
+
+\solhead{4-5} $M^{-1/2}BM^{-1/2}=\diag(1,3)$, so $\mu_1=3$ with $x_1=M^{-1/2}e_2=e_2$, and $\mu_2=1$ with $x_2=M^{-1/2}e_1=\frac12e_1$; both satisfy $x_i^\top Mx_i=1$, and $x_1^\top Mx_2=0$. For a signal $S$ and independent noise $N$, the linear functional $w^\top(S+N)$ has signal-to-noise ratio $w^\top\Sigma_sw/w^\top\Sigma_nw$, maximized by the top generalized eigenvector with value $\mu_1$. This is the matched filter; Fisher's linear discriminant is the same problem with between-class and within-class scatter matrices.
+
+\solhead{4-6} With $L=\begin{pmatrix}I&0\\-AH^{-1}&I\end{pmatrix}$, block elimination gives
+\[
+LKL^\top=\begin{pmatrix}H&0\\0&-AH^{-1}A^\top\end{pmatrix}.
+\]
+ Since $A$ has rank $m$ and $H^{-1}\succ0$, $AH^{-1}A^\top\succ0$, so the block diagonal matrix has $n$ positive and $m$ negative eigenvalues, and by Theorem~\ref{thm:4-sylvester} so does $K$. The optimality system of the constrained quadratic program is $K\binom x\nu=\binom cb$; since $K$ is indefinite, Cholesky factorization fails and conjugate gradients may break down. One uses symmetric indefinite factorizations with pivoting, MINRES, or eliminates the constraints first (null-space or Schur-complement methods).
+
+\section*{Chapter \ref{ch:5}: Determinants, volume, and matrix calculus}
+
+\solhead{5-1} The leading minors are $2>0$ and $\det A(t)=6-t^2$, so $A(t)\succ0$ iff $|t|<\sqrt6$. Directly, $\frac{\mathrm d}{\mathrm dt}\log(6-t^2)=\frac{-2t}{6-t^2}$, which is $0$ at $t=0$, and the second derivative there is $-\frac26=-\frac13$. With Proposition~\ref{prop:5-basic}, $A'=\begin{pmatrix}0&1\\1&0\end{pmatrix}$ and $A(0)^{-1}=\diag(\frac12,\frac13)$: the first derivative is $\tr(A^{-1}A')=0$ and the second is $-\tr(A^{-1}A'A^{-1}A')=-2\cdot\frac12\cdot\frac13=-\frac13$, negative as concavity requires.
+
+\solhead{5-2} The area is $\pi|\det A|=5\pi$. The image of the unit disk is an ellipse whose semi-axes are the singular values of $A$; for the symmetric positive definite $A$ these are its eigenvalues $\frac{5\pm\sqrt5}2\approx3.618$ and $1.382$, whose product is $5$.
+
+\solhead{5-3} $Df(z)=I+h'(w^\top z+b)\,uw^\top$, so $\det Df(z)=1+h'(w^\top z+b)\,w^\top u$, computable in $O(d)$ operations. For $h=\tanh$, $h'$ takes every value in $(0,1]$, so $\det Df(z)\neq0$ for all $z$ iff $1+sw^\top u\neq0$ for all $s\in(0,1]$, that is, iff $w^\top u>-1$. (In practice $u$ is reparametrized to enforce this.) Then $\log|\det Df|$ enters the flow's log-likelihood at the cost of one inner product.
+
+\solhead{5-4} $S=\frac1n\sum_ix_ix_i^\top$ has rank at most $n<d$. If $Sv=0$, $|v|=1$, take $\Sigma_\eps=S+\eps I$: by Proposition~\ref{prop:5-mle} the average negative log-likelihood $L(\Sigma_\eps)\le\frac12\log\eps+\frac{d-1}2\log(\norm S+\eps)+\frac{\rank S}2\to-\infty$, so the likelihood tends to $+\infty$. The penalized objective is $\frac12\log\det\Sigma+\frac12\tr(\Sigma^{-1}(S+\gamma I))$, the same function with $S$ replaced by $S+\gamma I\succ0$, so its unique minimizer is $\Sigma=S+\gamma I$. The penalty acts as a prior pseudo-observation of variance $\gamma$ in every direction.
+
+\solhead{5-5} $\mathrm Dg(\Sigma)[H]=\frac12\tr H-\frac12\tr(\Sigma^{-1}H)$, so $\nabla g=\frac12(I-\Sigma^{-1})$, which vanishes only at $\Sigma=I$. The second derivative is $\frac12\tr(\Sigma^{-1}H\Sigma^{-1}H)>0$ for $H\ne0$ (Proposition~\ref{prop:5-basic}(d)), so $g$ is strictly convex. In eigenvalues, $g=\frac12\sum_i\varphi(\mu_i-1)$ with $\varphi(t)=t-\log(1+t)$. For $-1<t<0$, $\log(1+t)\le t-\frac{t^2}2$ gives $\varphi(t)\ge\frac{t^2}2$; for $0\le t\le1$, $\log(1+t)\le t-\frac{t^2}2+\frac{t^3}3$ gives $\varphi(t)\ge\frac{t^2}6$; for $t\ge1$, $\varphi(t)/t$ is increasing and equals $1-\log2>\frac16$ at $t=1$. So $\varphi(t)\ge\frac16\min\{t^2,|t|\}$ and the bound follows. Relative entropy between centered Gaussians is quadratic in small spectral deviations and linear in large ones.
+
+\solhead{5-6} By Proposition~\ref{prop:5-basic}(c) and the chain rule, $\frac{\mathrm d}{\mathrm dt}\log|\det J_t|=\tr(J_t^{-1}\dot J_t)=\tr(J_t^{-1}Dv\,J_t)=\tr Dv=\Div v(\Phi_t(x),t)$; $J_t$ stays invertible because $\det J_t=\exp\int_0^t\Div v\ne0$. The change-of-variables formula gives $p_t(\Phi_t(x))\,|\det J_t|=p_0(x)$, hence $\log p_t(\Phi_t(x))=\log p_0(x)-\log|\det J_t|$ and $\frac{\mathrm d}{\mathrm dt}\log p_t(\Phi_t(x))=-\Div v(\Phi_t(x),t)$. Integrating the divergence along a trajectory is how continuous normalizing flows and probability-flow ODEs evaluate exact log-likelihoods.
+
+\section*{Chapter \ref{ch:6}: The singular value decomposition}
+
+\solhead{6-1} $A^\top A=\begin{pmatrix}1&1\\1&1\end{pmatrix}$ has eigenvalues $2,0$, so $\sigma_1=\sqrt2$, $\sigma_2=0$, $v_1=(1,1)^\top/\sqrt2$, $v_2=(1,-1)^\top/\sqrt2$, $u_1=Av_1/\sqrt2=(1,0)^\top$, $u_2=(0,1)^\top$. Hence $A^\dagger=\sigma_1^{-1}v_1u_1^\top=\frac12\begin{pmatrix}1&0\\1&0\end{pmatrix}$. Check: $AA^\dagger=\diag(1,0)$ projects onto $\Ran A=\R e_1$, and $A^\dagger A=\frac12\begin{pmatrix}1&1\\1&1\end{pmatrix}$ projects onto $\Ran A^\top=\spn\{(1,1)\}$.
+
+\solhead{6-2} $b=(1,\eps)^\top$. The least-squares solution is $x=A^{-1}b$, and increasing $b_2$ by $\delta$ increases $x_2$ by $\delta/\eps$. The ridge solution has $x_2=\frac{\eps b_2}{\eps^2+\lambda}$, which changes by $\frac{\eps\delta}{\eps^2+\lambda}$, at most $\frac{|\delta|}{2\sqrt\lambda}$ because $\eps^2+\lambda\ge2\eps\sqrt\lambda$. The price is bias: the noise-free coefficient $1$ is estimated as $\frac{\eps^2}{\eps^2+\lambda}$, nearly zero when $\eps^2\ll\lambda$.
+
+\solhead{6-3} Operator error after rank-$k$ truncation is $\sigma_{k+1}$: $4$ for $k=1$, $2$ for $k=2$, so rank two suffices. Frobenius error is $(\sum_{i>k}\sigma_i^2)^{1/2}$: $\sqrt5>2$ for $k=2$ and $1$ for $k=3$, so rank three is needed. The inverse on the retained directions has norm $1/\sigma_k$: $\frac14$ for rank two and $\frac12$ for rank three. Retaining one more direction halves the Frobenius approximation error but doubles the worst-case amplification of observation noise.
+
+\solhead{6-4} For $i\le r$, $\begin{pmatrix}0&A\\A^\top&0\end{pmatrix}\binom{u_i}{\pm v_i}=\binom{\pm Av_i}{A^\top u_i}=\pm\sigma_i\binom{u_i}{\pm v_i}$, and the remaining eigenvectors, built from $\Ker A^\top$ and $\Ker A$, have eigenvalue $0$. The dilation of $E$ has operator norm $\norm E_\op$, so Corollary~\ref{cor:4-weyl} gives $|\sigma_i(A+E)-\sigma_i(A)|\le\norm E_\op$ (the positive eigenvalues of the dilation, in decreasing order, are the singular values). If every singular value of $A$ is at distance more than $\norm E_\op$ from $\eps$, none can cross the threshold, and the numerical rank at tolerance $\eps$ is unchanged.
+
+\solhead{6-5} With $A=U\Sigma V^\top$ and $A^\dagger=V\Sigma^\dagger U^\top$, where $\Sigma^\dagger$ inverts the nonzero diagonal entries, the four conditions reduce to $\Sigma\Sigma^\dagger\Sigma=\Sigma$, $\Sigma^\dagger\Sigma\Sigma^\dagger=\Sigma^\dagger$ and symmetry of the diagonal matrices $\Sigma\Sigma^\dagger$, $\Sigma^\dagger\Sigma$. If $X$ and $Y$ both satisfy them, then
+\[
+X=XAX=X(AX)^\top=XX^\top A^\top=XX^\top(AYA)^\top=X(AX)^\top(AY)^\top=XAXAY=XAY,
+\]
+and symmetrically $Y=YAY=(YA)^\top Y=A^\top Y^\top Y=(AXA)^\top Y^\top Y=(XA)^\top(YA)^\top Y=XAYAY=XAY$. Hence $X=Y$.
+
+\solhead{6-6} $\frac1m(V^\top V)_{jk}=\frac1m\sum_it_i^{j+k-2}\to\int_0^1t^{j+k-2}\dd t=\frac1{j+k-1}$, a Riemann sum. The monomials $1,t,\dots,t^p$ become nearly linearly dependent on $[0,1]$ (high powers look alike), so the Gram matrix has exponentially small eigenvalues and $\kappa(H)$ grows roughly like $e^{3.5p}$; then $\kappa(V)=\kappa(V^\top V)^{1/2}\approx\kappa(H)^{1/2}$ is also large. QR on $V$ avoids squaring $\kappa(V)$ but cannot remove it: the ill-conditioning is in the choice of basis. An orthogonal polynomial basis (shifted Legendre polynomials for equispaced data) makes the Gram matrix close to diagonal and the problem well conditioned. The fitted function, which is basis-independent, is the same.
+
+\section*{Chapter \ref{ch:7}: Factorizations and iterative solvers}
+
+\solhead{7-1} The first pivot gives $L_{11}=2$, $L_{21}=2/2=1$; the Schur complement is $2-1=1$, so $L_{22}=1$ and $L=\begin{pmatrix}2&0\\1&1\end{pmatrix}$, $\det C=(2\cdot1)^2=4$. The conditional variance of $X_2$ given $X_1$ is the Schur complement $C_{22}-C_{21}^2/C_{11}=2-1=1$ (Chapter~\ref{ch:8}). With independent standard normal $U,V$, $X=L\binom UV$, that is $X_1=2U$ and $X_2=U+V$; given $X_1=x$, $X_2=\frac x2+V$ has variance one, which is why the triangular factor exposes conditional laws.
+
+\solhead{7-2} $\nabla f(x)=Mx$ and $M^{-1}\nabla f(x)=x$, so $x-M^{-1}\nabla f(x)=0$, the minimizer. The ordinary step gives $(I-M)x=(0,-99x_2)^\top$: the second coordinate grows in modulus by a factor $99$ and flips sign. Constant-step gradient descent multiplies the coordinates by $1-\eta$ and $1-100\eta$, so it converges iff $0<\eta<0.02$, and the best rate, $\frac{99}{101}$, is attained at $\eta=\frac2{101}$ (Proposition~\ref{prop:7-richardson}).
+
+\solhead{7-3} $\det\begin{pmatrix}1&2\\2&1\end{pmatrix}=-3<0$: not positive definite. For the tridiagonal matrix the leading minors are $2,3,4>0$: positive definite. Its Cholesky factor has $L_{11}=\sqrt2$, $L_{21}=-1/\sqrt2$, $L_{22}=\sqrt{3/2}$, $L_{31}=0$, $L_{32}=-\sqrt{2/3}$, $L_{33}=2/\sqrt3$, and $\prod_iL_{ii}^2=2\cdot\frac32\cdot\frac43=4=\det A$. The pivots $2,\frac32,\frac43$ are the ratios of consecutive leading minors.
+
+\solhead{7-4} Richardson: $(\frac{99}{101})^k\le10^{-6}$ requires $k\ge\ln(10^6)/\ln(\frac{101}{99})\approx691$. CG: $2(\frac{9}{11})^k\le10^{-6}$ requires $k\ge\ln(2\times10^6)/\ln(\frac{11}9)\approx73$. The square root of the condition number makes a tenfold difference at $\kappa=100$, and the gap widens with $\kappa$.
+
+\solhead{7-5} $UU^\top$ has rank at most $r$, so $A=I+UU^\top$ has the eigenvalue $1$ with multiplicity at least $n-r$ and at most $r$ further eigenvalues $1+\sigma_i(U)^2$: at most $r+1$ distinct eigenvalues, hence termination in at most $r+1$ steps (Theorem~\ref{thm:7-cg}). Such matrices are the covariances of low-rank factor models with isotropic noise (probabilistic PCA), the posterior precisions $I+B^\top B$ of Gaussian inverse problems with few observations (Chapter~\ref{ch:9}), and the matrices handled by the Woodbury identity (Chapter~\ref{ch:8}).
+
+\solhead{7-6} By induction $B^k=\begin{pmatrix}0.5^k&kK\,0.5^{k-1}\\0&0.5^k\end{pmatrix}$, so $\norm{B^k}_\op\approx kK\,0.5^{k-1}$ for large $K$, maximal (about $K$) at $k=1,2$, and decaying only afterwards, although $\rho(B)=0.5$. $D_\delta^{-1}BD_\delta=\begin{pmatrix}0.5&K\delta\\0&0.5\end{pmatrix}$ has maximal row sum $0.5+K\delta\le0.75$ for $\delta\le\frac1{4K}$. The iteration contracts by $0.75$ per step in the norm $\max(|x_1|,4K|x_2|)$, which weights the second coordinate heavily; in the Euclidean norm the error can first grow by a factor of order $K$. Contraction always holds in some norm when $\rho<1$, but that norm may be badly distorted.
+
+\section*{Chapter \ref{ch:8}: Block matrices, Gaussian conditioning, and principal components}
+
+\solhead{8-1} $\Sigma_{XY}=\Cov(X,2X+\epsilon)=8$ and $\Sigma_{YY}=16+1=17$, so $X\mid Y=y\sim\Gauss(\frac{8y}{17},4-\frac{64}{17})=\Gauss(\frac{8y}{17},\frac4{17})$. In precision form, $C^{-1}+H^\top R^{-1}H=\frac14+4=\frac{17}4$, so the posterior variance is $\frac4{17}$ and the mean is $\frac4{17}(0+2y)=\frac{8y}{17}$.
+
+\solhead{8-2} The best rank-one projector keeps the top eigenvector $e_1$ and leaves $\tr\Sigma-9=4+1=5$. Retaining the third coordinate leaves $9+4=13$: the reconstruction error is the sum of the discarded variances.
+
+\solhead{8-3} The negative log-posterior is, up to constants, $\frac12(x-m)^\top C^{-1}(x-m)+\frac12(y-Hx)^\top R^{-1}(y-Hx)=\frac12x^\top Px-x^\top(C^{-1}m+H^\top R^{-1}y)+\text{const}$ with $P=C^{-1}+H^\top R^{-1}H$; completing the square gives covariance $P^{-1}$ and mean $P^{-1}(C^{-1}m+H^\top R^{-1}y)$. With $S=R+HCH^\top$ and $G=CH^\top S^{-1}$, Woodbury gives $P^{-1}=C-GHC$. Also $P^{-1}H^\top R^{-1}=(C-CH^\top S^{-1}HC)H^\top R^{-1}=CH^\top S^{-1}(S-HCH^\top)R^{-1}=G$. Hence the mean is $(C-GHC)C^{-1}m+Gy=m+G(y-Hm)$, the covariance form.
+
+\solhead{8-4} The top eigenvector of $\begin{pmatrix}a&t\\t&b\end{pmatrix}$, $a-b=g>0$, is $(\cos\alpha,\sin\alpha)^\top$ with $\tan2\alpha=\frac{2t}g$ (the rotation by $\alpha$ removes the off-diagonal entry, which after rotation equals $t\cos2\alpha-\frac g2\sin2\alpha$). For $g=1$, $\alpha=\frac12\arctan(2t)$. For small $t/g$, $\sin\alpha\approx t/g$, while Theorem~\ref{thm:8-daviskahan} gives $\sin\alpha\le\frac{|t|}{g-|t|}$, sharp to first order. As $g\to0$ with $t$ fixed, $\alpha\to\pi/4$: an arbitrarily small perturbation mixes the two eigenvectors completely.
+
+\solhead{8-5} $c^\top FF^\top c=|F^\top c|^2\ge0$. Conversely, $C=Q\Lambda Q^\top\succeq0$ equals $FF^\top$ with $F=Q\Lambda^{1/2}$, whose rows are the required vectors. For the ridge identity, $(F^\top F+\lambda I_p)F^\top=F^\top F F^\top+\lambda F^\top=F^\top(FF^\top+\lambda I_n)$; multiply by the two inverses. With $n=10^3$ and $p=10^6$, the parameter side needs a $10^6\times10^6$ matrix ($10^{12}$ entries, an $O(p^3)$ solve), while the sample side needs the $10^3\times10^3$ Gram matrix (about $n^2p=10^{12}$ operations to form, $10^9$ to solve). Kernel methods always work on the sample side.
+
+\solhead{8-6} By Theorem~\ref{thm:8-conditioning}, the conditional precision of $(X_i,X_j)$ given the other coordinates is the block $\begin{pmatrix}\Theta_{ii}&\Theta_{ij}\\\Theta_{ij}&\Theta_{jj}\end{pmatrix}$ of $\Theta$, so the conditional covariance is its inverse, $\frac1{\Theta_{ii}\Theta_{jj}-\Theta_{ij}^2}\begin{pmatrix}\Theta_{jj}&-\Theta_{ij}\\-\Theta_{ij}&\Theta_{ii}\end{pmatrix}$, and the conditional correlation is $-\Theta_{ij}/\sqrt{\Theta_{ii}\Theta_{jj}}$. For a Gaussian pair, zero correlation is independence, so conditional independence holds iff $\Theta_{ij}=0$. For the autoregression the joint density is proportional to $\exp\bigl(-\frac{x_1^2}{2s_0^2}-\sum_t\frac{(x_{t+1}-ax_t)^2}{2\sigma^2}\bigr)$, whose quadratic form only couples consecutive times, so $\Theta$ is tridiagonal: the Markov property is sparsity of the precision, not of the covariance (which is dense, with entries decaying like $a^{|s-t|}$).
+
+\section*{Chapter \ref{ch:9}: Matrix exponentials, Gaussian dynamics, and Gaussian transport}
+
+\solhead{9-1} Here $C=I$ and $m=0$, so $x=z$ and the posterior covariance is $\frac15vv^\top+ww^\top$ with $v=\frac1{\sqrt2}(1,1)^\top$, $w=\frac1{\sqrt2}(1,-1)^\top$:
+\[
+C_{\mathrm{post}}=\frac1{10}\begin{pmatrix}1&1\\1&1\end{pmatrix}+\frac12\begin{pmatrix}1&-1\\-1&1\end{pmatrix}=\begin{pmatrix}3/5&-2/5\\-2/5&3/5\end{pmatrix}.
+\]
+The pixels have posterior covariance $-\frac25$ although they were independent a priori: once their sum is known accurately, a larger first pixel forces a smaller second one. A conditional generator that sampled the pixels independently would get both variances right and the image statistics wrong.
+
+\solhead{9-2} $|e^{tB}e_2|^2=e^{-2t}(1+K^2t^2)$; setting the derivative of its logarithm to zero gives $K^2t^2-K^2t+1=0$, with the maximizing root $t=\frac12(1+\sqrt{1-4/K^2})$. For $K=10$, $t\approx0.990$ and the maximum is about $e^{-0.990}\sqrt{1+97.99}\approx3.70$. The symmetric part of $B$ has eigenvalues $-1\pm K/2$, so $\mu(B)=4$ and Proposition~\ref{prop:9-lognorm} gives $|e^{tB}x_0|\le e^{4t}|x_0|$: correct and sharp at $t=0$, but far too pessimistic later ($e^4\approx55$ at $t=1$). The logarithmic norm controls the initial growth rate; the exact transient needs the full matrix exponential.
+
+\solhead{9-3} $A^2=0$, so $e^A=I+A=\begin{pmatrix}1&1\\0&1\end{pmatrix}$ and $e^B=\begin{pmatrix}1&0\\1&1\end{pmatrix}$, with $e^Ae^B=\begin{pmatrix}2&1\\1&1\end{pmatrix}$. But $A+B=\begin{pmatrix}0&1\\1&0\end{pmatrix}$ has $(A+B)^2=I$, so $e^{A+B}=\cosh1\,I+\sinh1\,(A+B)\approx\begin{pmatrix}1.543&1.175\\1.175&1.543\end{pmatrix}$. For skew-symmetric $K$, $K$ and $K^\top=-K$ commute, so $(e^{tK})^\top e^{tK}=e^{-tK}e^{tK}=I$.
+
+\solhead{9-4} With $B=-\frac\beta2I$, $e^{tB}=e^{-\beta t/2}I$, so $\Sigma_t=e^{-\beta t}\Sigma_0+\int_0^t\beta e^{-\beta s}\dd s\,I=e^{-\beta t}\Sigma_0+(1-e^{-\beta t})I$. For the second system write $\Sigma=\begin{pmatrix}a&b\\b&c\end{pmatrix}$; then $B\Sigma+\Sigma B^\top+Q=\begin{pmatrix}2-2a&a-2b\\a-2b&2b-2c\end{pmatrix}=0$ gives $a=1$, $b=c=\frac12$, and $\det\Sigma=\frac14>0$. Noise enters only the first coordinate, but the drift couples it into the second: the pair $(B,Q^{1/2})$ is controllable, and the stationary law is non-degenerate. (This is the mechanism by which kinetic Langevin dynamics, with noise only in the velocity, has a non-degenerate position marginal.)
+
+\solhead{9-5} For diagonal covariances, $C_0^{1/2}C_1C_0^{1/2}=\diag(a_ib_i)$, so the trace term is $\sum_i(a_i+b_i-2\sqrt{a_ib_i})=\sum_i(\sqrt{a_i}-\sqrt{b_i})^2$. For $T=C_1^{1/2}C_0^{-1/2}$, $TC_0T^\top=C_1^{1/2}C_0^{-1/2}C_0C_0^{-1/2}C_1^{1/2}=C_1$. In the proof of Theorem~\ref{thm:9-gaussot}, equality forces $Y=AX$ almost surely; since $X$ has full support, a linear optimal map must equal $A$, which is symmetric. So $T$ is optimal iff $T$ is symmetric, iff $C_1^{1/2}C_0^{-1/2}=C_0^{-1/2}C_1^{1/2}$, iff $C_0$ and $C_1$ commute (commuting positive definite matrices are simultaneously diagonalizable, so their powers commute; conversely, commuting square roots have commuting squares). In that case $T$ is symmetric positive definite with $TC_0T=C_1$, and it equals $A$ because this equation has a unique symmetric positive definite solution.
+
+\solhead{9-6} In the Fourier basis, $C$, $H$ and $R$ are all diagonal, so the problem decouples into scalar problems $\hat y_k=h_k\hat x_k+\hat\epsilon_k$ with prior variance $\lambda_k$ and noise variance $\sigma^2$. The whitened operator is $s_k=|h_k|\sqrt{\lambda_k}/\sigma$. The posterior of $\hat x_k$ has mean $\frac{\lambda_k\bar h_k}{|h_k|^2\lambda_k+\sigma^2}\hat y_k$ (the Wiener filter) and variance $\frac{\lambda_k}{1+s_k^2}=\frac{\lambda_k\sigma^2}{|h_k|^2\lambda_k+\sigma^2}$. Frequencies with $s_k<1$, that is $|h_k|^2\lambda_k<\sigma^2$, are prior-dominated: their posterior variance exceeds half the prior variance and their posterior mean is shrunk towards zero. For a blur these are the high frequencies. A posterior sampler receives almost no likelihood information there and must reproduce the prior's high-frequency statistics on its own; benchmarks should therefore test those frequencies separately.
+
+\chapter{Reading guide}
+
+\section*{Textbooks}
+\begin{itemize}
+\item \citet{strang2016}: the companion text for MIT 18.06; Chapters~1--7 cover Chapters~\ref{ch:1}--\ref{ch:6} of these notes at an introductory level.
+\item \citet{axler2024}: a proof-based account of eigenvalues, inner product spaces, the spectral theorems and determinants (Chapters~\ref{ch:3}--\ref{ch:5}).
+\item \citet{trefethen1997}: numerical linear algebra in forty lectures; read Lectures~4--11 with Chapters~\ref{ch:2} and~\ref{ch:6}, and Lectures~32--38 with Chapter~\ref{ch:7}.
+\item \citet{golub2013}: the reference for algorithms, perturbation theory and iterative methods.
+\item \citet{horn2013} and \citet{bhatia1997}: matrix inequalities, Schur complements and variational principles (Chapters~\ref{ch:4} and~\ref{ch:8}).
+\item \citet{higham2008}: matrix functions, including exponentials and square roots (Chapter~\ref{ch:9}); \citet{petersen2012} for matrix derivatives.
+\end{itemize}
+
+\section*{Papers connected to this course}
+\begin{itemize}
+\item \citet{zach2026}: identify the forward observation operators used in the benchmark. For a linear Gaussian prior, work out which singular directions of the whitened measurement have posterior variance below one half; by Proposition~\ref{prop:9-whitened} these are the directions with $s_j>1$.
+\item \citet{chung2023}: diffusion posterior sampling. Compute the exact posterior of Section~\ref{sec:8-posterior} for a Gaussian prior and a masking operator, and compare it with what the likelihood-gradient step can see ($\Ran H^\top$, Section~\ref{sec:1-four}).
+\item \citet{dowson1982} and \citet{olkin1982}: the Fr\'echet--Wasserstein distance between Gaussian laws; compare with Theorem~\ref{thm:9-gaussot} and its proof.
+\item \citet{davis1970}: the $\sin\theta$ theorems behind Theorem~\ref{thm:8-daviskahan}.
+\item \citet{song2021}: the variance-preserving and variance-exploding forward processes as linear SDEs; derive their covariances from Proposition~\ref{prop:9-lyapunov}.
+\end{itemize}
+
+\section*{Scope and further study}
+The deterministic perturbation bounds of Chapters~\ref{ch:4}, \ref{ch:6} and~\ref{ch:8} isolate where a probabilistic estimate must enter: for covariance matrices estimated from data in high dimensions one needs matrix concentration inequalities and random matrix theory, developed with PRE-09. The infinite-dimensional versions of the spectral theorem, the singular value decomposition and spectral regularization are in PRE-04. Linear SDEs and the Lyapunov equation are derived from It\^o calculus in PRE-08, and Gaussian optimal transport is the starting point of W33--W36.
+
+\chapter{Self-assessment}
+
+Closed-book, about three hours; aligned with the Gaussian computations of gate G1.
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item Describe the four fundamental subspaces of $A=\begin{pmatrix}1&2\\2&4\\3&6\end{pmatrix}$ and find the least-norm least-squares solution of $Ax\approx(1,0,0)^\top$.
+\item For $A=\begin{pmatrix}3&1\\1&3\end{pmatrix}$, compute $A^{1/2}$, $e^A$ and $\kappa(A)$.
+\item Let $X\sim\Gauss(0,\Sigma)$ with $\Sigma=\begin{pmatrix}2&1&0\\1&2&1\\0&1&2\end{pmatrix}$. Find the conditional laws of $X_1$ given $X_3$, given $X_2$, and given $(X_2,X_3)$. Are $X_1$ and $X_3$ independent? Conditionally independent given $X_2$? Check with $\Sigma^{-1}$.
+\item Let $X\sim\Gauss(0,I_2)$ and observe $Y=X_1+X_2+\epsilon$, $\epsilon\sim\Gauss(0,1)$ independent. Compute the posterior mean and covariance in Kalman and in information form.
+\item Compute $\nabla_\Sigma\bigl(\log\det\Sigma+\tr(\Sigma^{-1}S)\bigr)$ and $\frac{\mathrm d}{\mathrm dt}\log\det(I+tB)\big|_{t=0}$.
+\item For $A=\begin{pmatrix}3&0\\4&5\end{pmatrix}$, compute the singular values, the best rank-one approximation errors in operator and Frobenius norm, and $\kappa(A)$.
+\item Compute $W_2\bigl(\Gauss(0,\diag(4,1)),\Gauss(0,I)\bigr)$ and $W_2\bigl(\Gauss(0,\Sigma_1),\Gauss(0,I)\bigr)$ for $\Sigma_1=\begin{pmatrix}2&1\\1&2\end{pmatrix}$.
+\item Find the stationary covariance of $\mathrm dX=BX\dd t+\sqrt2\dd W$ in $\R^2$ for $B=\begin{pmatrix}-1&1\\0&-1\end{pmatrix}$.
+\end{enumerate}
+
+\paragraph{Answers.}
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item Rank one: $\Ran A=\spn\{(1,2,3)\}$, $\Ker A^\top=(1,2,3)^\perp$, $\Ran A^\top=\spn\{(1,2)\}$, $\Ker A=\spn\{(2,-1)\}$. Since $Ax=(x_1+2x_2)(1,2,3)^\top$, the least-squares solutions satisfy $x_1+2x_2=\frac1{14}$, and the least-norm one is $x=\frac1{70}(1,2)^\top$.
+\item Eigenvalues $4,2$ with eigenvectors $(1,\pm1)/\sqrt2$: $A^{1/2}=\frac12\begin{pmatrix}2+\sqrt2&2-\sqrt2\\2-\sqrt2&2+\sqrt2\end{pmatrix}$, $e^A=\frac12\begin{pmatrix}e^4+e^2&e^4-e^2\\e^4-e^2&e^4+e^2\end{pmatrix}$, $\kappa(A)=2$.
+\item $X_1\mid X_3\sim\Gauss(0,2)$ ($\Sigma_{13}=0$, so they are independent); $X_1\mid X_2=y\sim\Gauss(\frac y2,\frac32)$; $X_1\mid(X_2,X_3)=(y,z)\sim\Gauss(\frac{2y-z}3,\frac43)$. With $\Sigma^{-1}=\frac14\begin{pmatrix}3&-2&1\\-2&4&-2\\1&-2&3\end{pmatrix}$, $\Theta_{13}=\frac14\ne0$: $X_1$ and $X_3$ are independent but not conditionally independent given $X_2$; and $1/\Theta_{11}=\frac43$ is the conditional variance given the other two.
+\item $H=(1,1)$, $R+HCH^\top=3$, $G=\frac13(1,1)^\top$: $m_{\mathrm{post}}=\frac y3(1,1)^\top$, $C_{\mathrm{post}}=\begin{pmatrix}2/3&-1/3\\-1/3&2/3\end{pmatrix}$. In information form, $C_{\mathrm{post}}^{-1}=I+\begin{pmatrix}1&1\\1&1\end{pmatrix}$, whose inverse is the same matrix, and $m_{\mathrm{post}}=C_{\mathrm{post}}(y,y)^\top$.
+\item $\Sigma^{-1}-\Sigma^{-1}S\Sigma^{-1}$ (zero at $\Sigma=S$), and $\tr B$.
+\item $A^\top A=\begin{pmatrix}25&20\\20&25\end{pmatrix}$ has eigenvalues $45$ and $5$, so $\sigma_1=3\sqrt5$, $\sigma_2=\sqrt5$; both rank-one errors equal $\sqrt5$; $\kappa(A)=3$.
+\item $1$; and with eigenvalues $3,1$ of $\Sigma_1$ (commuting with $I$), $W_2^2=(\sqrt3-1)^2=4-2\sqrt3$.
+\item Solving $B\Sigma+\Sigma B^\top+2I=0$ gives $\Sigma_\infty=\begin{pmatrix}3/2&1/2\\1/2&1\end{pmatrix}$, positive definite.
+\end{enumerate}
+
+\cleardoublepage\phantomsection\addcontentsline{toc}{chapter}{Bibliography}
+\begin{thebibliography}{99}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+
+\bibitem[Axler(2024)]{axler2024}
+Sheldon Axler.
+\newblock \emph{Linear Algebra Done Right}.
+\newblock Springer, fourth edition, 2024.
+\newblock \doi{10.1007/978-3-031-41026-0}.
+
+\bibitem[Bhatia(1997)]{bhatia1997}
+Rajendra Bhatia.
+\newblock \emph{Matrix Analysis}.
+\newblock Springer, 1997.
+
+\bibitem[Chung et~al.(2023)Chung, Kim, Mccann, Klasky, and Ye]{chung2023}
+Hyungjin Chung, Jeongsol Kim, Michael~T. Mccann, Marc~L. Klasky, and Jong~Chul Ye.
+\newblock Diffusion posterior sampling for general noisy inverse problems.
+\newblock In \emph{International Conference on Learning Representations}, 2023.
+
+\bibitem[Davis and Kahan(1970)]{davis1970}
+Chandler Davis and William~M. Kahan.
+\newblock The rotation of eigenvectors by a perturbation. {III}.
+\newblock \emph{SIAM Journal on Numerical Analysis}, 7\penalty0 (1):\penalty0 1--46, 1970.
+
+\bibitem[Dowson and Landau(1982)]{dowson1982}
+D.~C. Dowson and B.~V. Landau.
+\newblock The {F}r{\'e}chet distance between multivariate normal distributions.
+\newblock \emph{Journal of Multivariate Analysis}, 12\penalty0 (3):\penalty0 450--455, 1982.
+
+\bibitem[Golub and Van~Loan(2013)]{golub2013}
+Gene~H. Golub and Charles~F. Van~Loan.
+\newblock \emph{Matrix Computations}.
+\newblock Johns Hopkins University Press, fourth edition, 2013.
+
+\bibitem[Higham(2008)]{higham2008}
+Nicholas~J. Higham.
+\newblock \emph{Functions of Matrices: Theory and Computation}.
+\newblock SIAM, 2008.
+
+\bibitem[Horn and Johnson(2013)]{horn2013}
+Roger~A. Horn and Charles~R. Johnson.
+\newblock \emph{Matrix Analysis}.
+\newblock Cambridge University Press, second edition, 2013.
+
+\bibitem[Olkin and Pukelsheim(1982)]{olkin1982}
+Ingram Olkin and Friedrich Pukelsheim.
+\newblock The distance between two random vectors with given dispersion matrices.
+\newblock \emph{Linear Algebra and its Applications}, 48:\penalty0 257--263, 1982.
+
+\bibitem[Petersen and Pedersen(2012)]{petersen2012}
+Kaare~Brandt Petersen and Michael~Syskind Pedersen.
+\newblock The matrix cookbook, 2012.
+\newblock URL \url{https://www2.imm.dtu.dk/pubdb/pubs/3274-full.html}.
+\newblock Version of November 15, 2012.
+
+\bibitem[Peyr{\'e} and Cuturi(2019)]{peyre2019}
+Gabriel Peyr{\'e} and Marco Cuturi.
+\newblock Computational optimal transport.
+\newblock \emph{Foundations and Trends in Machine Learning}, 11\penalty0 (5--6):\penalty0 355--607, 2019.
+\newblock \doi{10.1561/2200000073}.
+
+\bibitem[Rasmussen and Williams(2006)]{rasmussen2006}
+Carl~Edward Rasmussen and Christopher K.~I. Williams.
+\newblock \emph{Gaussian Processes for Machine Learning}.
+\newblock MIT Press, 2006.
+
+\bibitem[Song et~al.(2021)Song, Sohl-Dickstein, Kingma, Kumar, Ermon, and Poole]{song2021}
+Yang Song, Jascha Sohl-Dickstein, Diederik~P. Kingma, Abhishek Kumar, Stefano Ermon, and Ben Poole.
+\newblock Score-based generative modeling through stochastic differential equations.
+\newblock In \emph{International Conference on Learning Representations}, 2021.
+\newblock URL \url{https://openreview.net/forum?id=PxTIG12RRHS}.
+
+\bibitem[Strang(2016)]{strang2016}
+Gilbert Strang.
+\newblock \emph{Introduction to Linear Algebra}.
+\newblock Wellesley-Cambridge Press, fifth edition, 2016.
+
+\bibitem[Trefethen and Bau(1997)]{trefethen1997}
+Lloyd~N. Trefethen and David Bau.
+\newblock \emph{Numerical Linear Algebra}.
+\newblock SIAM, 1997.
+
+\bibitem[Zach et~al.(2026)Zach, Haouchat, and Unser]{zach2026}
+Martin Zach, Youssef Haouchat, and Michael Unser.
+\newblock A statistical benchmark for diffusion-posterior-sampling algorithms.
+\newblock In \emph{International Conference on Learning Representations}, 2026.
+\newblock URL \url{https://proceedings.iclr.cc/paper_files/paper/2026/hash/b1449228e8841aa6844e516e043d107c-Abstract-Conference.html}.
+
+\end{thebibliography}
+
+\end{document}

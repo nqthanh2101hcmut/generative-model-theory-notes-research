@@ -1,0 +1,2082 @@
+% !TeX program = pdflatex
+% PRE-09. Mathematical Statistics and Statistical Learning
+% Graduate preparatory lecture notes for the roadmap
+% "Mathematical Foundations for Continuous-Time Generative Modeling".
+% Compile with pdflatex at least twice (contents, cross-references, citations).
+% The file is self-contained: packages, environments, notation and the
+% bibliography are all defined in it.
+\documentclass[11pt,a4paper,oneside,openany]{book}
+% ---------------------------------------------------------------------
+%  Packages
+% ---------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,hmargin=27mm,top=26mm,bottom=27mm,headheight=14pt,headsep=7mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage[shortlabels]{enumitem}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{pict2e}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage[round,authoryear]{natbib}
+\usepackage[pdfencoding=auto,bookmarksnumbered,colorlinks=true,
+  linkcolor=blue!45!black,citecolor=green!35!black,urlcolor=blue!55!black]{hyperref}
+
+% ---------------------------------------------------------------------
+%  Layout
+% ---------------------------------------------------------------------
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{2}
+\setlength{\emergencystretch}{2.5em}
+\allowdisplaybreaks[1]
+\linespread{1.05}
+\raggedbottom
+\setlist{itemsep=1.5pt,topsep=3pt}
+\definecolor{coursecolor}{rgb}{0.12,0.22,0.45}
+\titleformat{\chapter}[display]{\normalfont\bfseries\raggedright}
+  {\large\color{coursecolor}\chaptertitlename\ \thechapter}{.4em}{\huge}
+\titlespacing*{\chapter}{0pt}{0pt}{1.3em}
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{.8em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{.7em}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\nouppercase{\leftmark}}
+\fancyhead[R]{\small\coursecode}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\makeatletter
+\renewcommand{\chaptermark}[1]{\markboth{\if@mainmatter\@chapapp\ \thechapter.\ \fi #1}{}}
+\makeatother
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}%
+  \renewcommand{\headrulewidth}{0pt}}
+
+% ---------------------------------------------------------------------
+%  Theorem-like environments (one counter per chapter)
+% ---------------------------------------------------------------------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{exercise}{Exercise}[chapter]
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newenvironment{solution}{\begin{proof}[Solution]}{\end{proof}}
+
+% ---------------------------------------------------------------------
+%  Teaching boxes
+% ---------------------------------------------------------------------
+\tcbset{notesbox/.style={enhanced,breakable,boxrule=0.5pt,arc=1.2mm,
+  left=2.5mm,right=2.5mm,top=1.2mm,bottom=1.2mm,fonttitle=\small\bfseries,
+  before skip=8pt,after skip=10pt}}
+\newtcolorbox{objectives}{notesbox,colback=blue!3!white,colframe=coursecolor,
+  title={Learning objectives}}
+\newtcolorbox{keypoints}{notesbox,colback=green!3!white,colframe=green!35!black,
+  title={Key points of the chapter}}
+\newtcolorbox{bridge}[1]{notesbox,colback=orange!4!white,colframe=orange!65!black,
+  title={Research bridge: #1}}
+\newtcolorbox{caution}{notesbox,colback=red!3!white,colframe=red!55!black,
+  title={Common pitfall}}
+% Exercise level tag: [A] routine, [B] proof, [C] extended or computational
+\newcommand{\lvl}[1]{\textsf{\footnotesize[#1]}\ }
+% Link from an exercise to its solution, and solution headings
+\newcommand{\sol}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfill{\normalfont\small\hyperref[ans:#1]{Solution}}}
+\newcommand{\solhead}[1]{\par\medskip\noindent\phantomsection\label{ans:#1}%
+  \textbf{\hyperref[ex:#1]{Exercise~\ref*{ex:#1}}.}\quad}
+
+% ---------------------------------------------------------------------
+%  Notation
+% ---------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\ip}[2]{\left\langle #1,#2\right\rangle}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\push}{_{\#}}
+\newcommand{\Gauss}{\mathcal{N}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\Id}{\mathrm{I}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\DeclareMathOperator{\KL}{KL}
+\DeclareMathOperator{\Div}{div}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\spn}{span}
+\DeclareMathOperator{\Ran}{ran}
+\DeclareMathOperator{\Ker}{ker}
+\DeclareMathOperator{\Law}{Law}
+\DeclareMathOperator{\dom}{dom}
+\DeclareMathOperator{\prox}{prox}
+\DeclareMathOperator{\osc}{osc}
+\DeclareMathOperator{\Lip}{Lip}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\esssup}{ess\,sup}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+% Title page (uses \coursecode, \coursetitle, \courseweeks)
+\newcommand{\coursetitlepage}{%
+\begin{titlepage}
+\centering
+\vspace*{28mm}
+{\large\scshape Mathematical Foundations for\\[2pt] Continuous-Time Generative Modeling\par}
+\vspace{7mm}
+{\color{coursecolor}\rule{\linewidth}{0.9pt}\par}
+\vspace{9mm}
+{\Huge\bfseries \coursetitle\par}
+\vspace{7mm}
+{\Large \coursecode\quad\textperiodcentered\quad Graduate Preparatory Lecture Notes\par}
+\vspace{9mm}
+{\color{coursecolor}\rule{\linewidth}{0.9pt}\par}
+\vfill
+{\large Prerequisite course of the 64-week PhD research roadmap\par}
+\vspace{2mm}
+{Roadmap placement: \courseweeks\par}
+\vspace{18mm}
+{\small Version of December 2026\par}
+\end{titlepage}}
+\lstset{language=Python,basicstyle=\small\ttfamily,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,breaklines=true,frame=lines,
+  numbers=left,numberstyle=\tiny\color{gray},xleftmargin=1.5em}
+
+\newcommand{\coursecode}{PRE-09}
+\newcommand{\coursetitle}{Mathematical Statistics and Statistical Learning}
+\newcommand{\courseweeks}{W16--W19 and W21--W24 (Common Core: estimation, learning theory and evaluation)}
+\hypersetup{pdftitle={PRE-09. Mathematical Statistics and Statistical Learning},
+  pdfsubject={Graduate preparatory lecture notes}}
+
+\begin{document}
+
+\frontmatter
+\coursetitlepage
+
+\chapter{Course information}
+
+\section*{Course description}
+A generative model is a statistical estimator: it is fitted to a finite sample, its output is random, and claims about its quality are statistical claims. This course develops the mathematical statistics needed to make such claims precisely. It covers statistical experiments and sufficiency, risk and the Cram\'er--Rao bound, hypothesis tests and confidence sets, consistency and asymptotic normality of estimators (including under misspecification), regularized linear models, uniform deviation bounds and Rademacher complexity, nonparametric estimation of densities and their derivatives with minimax lower bounds, Bayesian decision theory, and the statistics of simulation: self-normalized importance sampling, denoising score matching as regression, and the calibration of conditional generators. A recurring theme is the identification of the \emph{replication unit}: training samples, generated particles, sampler runs and evaluation observations carry different kinds of uncertainty, and error bars are valid only for the experiment they describe.
+
+\section*{Aims}
+\begin{enumerate}[(i)]
+\item To give a rigorous working knowledge of classical estimation, testing and asymptotic theory at the level of a first graduate course.
+\item To provide the learning-theoretic tools (uniform laws, symmetrization, Rademacher complexity, minimax lower bounds) used in statistical analyses of score estimation.
+\item To prepare the design and analysis of numerical experiments on generative models: sample sizes, paired comparisons, multiple testing, bootstrap, and calibration of conditional samplers.
+\end{enumerate}
+
+\section*{Intended learning outcomes}
+On completing the course the student should be able to:
+\begin{enumerate}[label=\textbf{LO\arabic*}, leftmargin=3.2em]
+\item formulate a statistical experiment, its estimand and loss, decide identifiability, and use sufficiency and Rao--Blackwellization;
+\item compute risks, Fisher information and Cram\'er--Rao bounds, and recognize nonregular models;
+\item construct most powerful tests, power calculations and confidence sets, and control error rates over many tests;
+\item prove consistency of empirical minimizers and derive asymptotic distributions by the delta method and estimating equations, including sandwich variances under misspecification, and judge when the bootstrap applies;
+\item analyze ridge regression through its bias--variance decomposition and connect it to Bayesian and kernel methods;
+\item derive excess-risk bounds for empirical risk minimization through uniform deviations, symmetrization and Rademacher complexity;
+\item derive bias and variance of kernel estimators of densities and their derivatives, and prove two-point minimax lower bounds;
+\item derive Bayes decisions and predictive distributions, and design statistically valid evaluations of importance samplers, score estimators and conditional generators.
+\end{enumerate}
+
+\section*{Prerequisites}
+PRE-05 (linear algebra: spectral decomposition, Gaussian conditioning) and PRE-08 (measure-theoretic probability: modes of convergence, laws of large numbers, the CLT, concentration inequalities, conditional expectation, importance sampling). PRE-04 is used in the remarks on kernel methods.
+
+\section*{Place in the roadmap}
+The course runs over weeks W16--W19 and W21--W24 and, with PRE-10, prepares readiness gate G4 (week 20). Chapters~\ref{ch:1}--\ref{ch:4} supply the language of estimation and asymptotics used in every statistical analysis of a generative model; Chapters~\ref{ch:6} and~\ref{ch:7} are the tools of score-estimation theory (capacity bounds, nonparametric rates, minimax lower bounds); Chapters~\ref{ch:8} and~\ref{ch:9} support the design and evaluation of experiments with conditional samplers. Companion online courses: MIT 18.655 (Mathematical Statistics) and CMU 36-700 (Probability and Mathematical Statistics), as listed in the roadmap.
+
+\section*{Course plan}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}c X c@{}}
+\toprule
+Ch. & Topics & Hours (lecture + exercises)\\
+\midrule
+\ref{ch:1} & Experiments, identifiability, sufficiency, exponential families, empirical measures & 2 + 2\\
+\ref{ch:2} & Risk, bias and variance, Fisher information, the Cram\'er--Rao bound & 2 + 2\\
+\ref{ch:3} & Tests, power, multiple testing, confidence sets, likelihood ratio tests & 2 + 2\\
+\ref{ch:4} & Consistency, asymptotic normality, delta method, bootstrap, sandwich variances & 3 + 2\\
+\ref{ch:5} & Linear models, ridge regression, Bayesian and kernel interpretations & 2 + 2\\
+\ref{ch:6} & Empirical risk minimization, uniform deviations, Rademacher complexity, validation & 3 + 2\\
+\ref{ch:7} & Kernel density and density-derivative estimation, minimax lower bounds & 2 + 2\\
+\ref{ch:8} & Bayesian inference, predictive distributions, Bayes decisions & 2 + 2\\
+\ref{ch:9} & Statistics of simulation: importance sampling, score matching, calibration & 2 + 2\\
+\midrule
+ & Total (W16--W19, W21--W24) & 20 + 18\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section*{How to use these notes}
+Each chapter opens with learning objectives and closes with key points, further reading and graded exercises: \lvl{A} routine, \lvl{B} proofs, \lvl{C} extended problems connected to research. Every exercise links to a worked solution. \emph{Research bridge} boxes connect results to the roadmap; \emph{Common pitfall} boxes record frequent errors. Before computing any standard error, write down the independent replication unit.
+
+\section*{Assessment and self-check}
+The chapter \emph{Self-assessment} contains a closed-book problem set aligned with gate G4. Aim to solve it in three hours.
+
+\section*{Notation and conventions}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+Symbol & Meaning\\
+\midrule
+$\{P_\theta:\theta\in\Theta\}$, $p_\theta$ & statistical model and its densities\\
+$\widehat P_n$, $P_nf$, $Pf$ & empirical measure, empirical and population averages of $f$\\
+$\ell_n(\theta)$, $U_\theta$, $I(\theta)$ & log likelihood, score $\nabla_\theta\log p_\theta$, Fisher information\\
+$R(\theta,\delta)$, $r(\pi,\delta)$ & frequentist risk and Bayes risk of a decision rule\\
+$O_P(a_n)$, $o_P(a_n)$ & bounded in probability, and tending to zero in probability, after division by $a_n$\\
+$\rightsquigarrow$ & convergence in distribution\\
+$z_q$, $t_{k,q}$, $\Phi$ & standard normal and Student quantiles; standard normal distribution function\\
+$\mathfrak R_n(\mathcal F)$ & Rademacher complexity of a function class\\
+$\TV$, $\KL$ & total variation distance and relative entropy\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Observations are i.i.d.\ unless stated otherwise. For a sample, $\overline X=\frac1n\sum_iX_i$ and $S_n^2=\frac1{n-1}\sum_i(X_i-\overline X)^2$.
+
+\tableofcontents
+
+\mainmatter
+
+\chapter{Statistical experiments, sufficiency, and empirical measures}
+\label{ch:1}
+
+An inference problem is defined by four objects: an observation model, an unknown quantity to be learned (the estimand), the data, and a loss that says how errors are measured. Different choices give different problems on the same data: estimating a mean, a density, or the gradient of a log density from one sample lead to different error criteria and different rates. This chapter sets up this language, discusses identifiability and the meaning of an estimand under misspecification, shows how sufficient statistics compress data without losing information and how conditioning on them improves estimators, studies exponential families, and introduces the empirical measure, the basic object of nonparametric statistics and of every training set.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item specify a statistical experiment, an estimand and a loss, and use the $O_P$, $o_P$ notation;
+\item decide identifiability and identify the KL projection targeted by maximum likelihood under misspecification;
+\item prove the factorization criterion in the discrete case and apply the Rao--Blackwell theorem;
+\item compute moments and maximum likelihood estimators in exponential families, including boundary cases;
+\item state and prove the Glivenko--Cantelli theorem and explain why the empirical measure is far from a continuous law in total variation.
+\end{itemize}
+\end{objectives}
+
+\section{Experiments, estimands and losses}
+\label{sec:1-experiments}
+
+\begin{definition}[Statistical experiment]\label{def:1-experiment}
+A \emph{statistical model} is a family $\mathcal P$ of probability laws on a sample space $\mathcal X$; it is \emph{parametric} if $\mathcal P=\{P_\theta:\theta\in\Theta\}$ with $\Theta\subseteq\R^k$. Data $X_1,\dots,X_n$ are i.i.d.\ from an unknown $P\in\mathcal P$. An \emph{estimand} is a functional $\psi:\mathcal P\to\Psi$, an \emph{estimator} is a measurable function $\hat\psi_n$ of the data, and a \emph{loss} $L:\Psi\times\Psi\to[0,\infty)$ measures errors. The \emph{risk} is $\E_P L(\hat\psi_n,\psi(P))$.
+\end{definition}
+
+Before analyzing a procedure, specify the experiment, the unknown object, the observations, the quantity to estimate and the loss. For i.i.d.\ $X_i\sim P$ the estimand might be $P$ itself, a mean $Pf=\int f\dd P$, a density $p$, or its score $\nabla\log p$; each choice leads to a different error criterion even on the same sample. Unbiasedness is a property of a specified statistic and estimand: the empirical measure gives an unbiased estimate of every bounded test integral $Pf$, and yet it has total variation distance one from any continuous $P$ (Section~\ref{sec:1-empirical}).
+
+\paragraph{Stochastic order notation.} For random $Z_n$ and deterministic $a_n>0$, write $Z_n=O_P(a_n)$ if $Z_n/a_n$ is bounded in probability (for every $\eps>0$ there is $M$ with $\sup_n\Prob(|Z_n/a_n|>M)<\eps$), and $Z_n=o_P(a_n)$ if $Z_n/a_n\to0$ in probability. Then $O_P(1)o_P(1)=o_P(1)$, $o_P(1)+o_P(1)=o_P(1)$, and a sequence converging in distribution is $O_P(1)$. For an i.i.d.\ sample with finite variance, Chebyshev gives $\overline X-\E X=O_P(n^{-1/2})$. A confidence interval needs more: a sampling law or a valid tail bound. If $0<\Var X<\infty$, the CLT and Slutsky's lemma (PRE-08, Proposition~1.15) give $\sqrt n(\overline X-\E X)/S_n\rightsquigarrow\Gauss(0,1)$.
+
+Different replication schemes quantify different uncertainties. Replicates generated by resampling the same training data, by rerunning a sampler with new random seeds, or by retraining on independent datasets answer different questions, and an error bar is meaningful only together with its replication unit.
+
+\section{Identifiability and misspecification}
+\label{sec:1-identifiability}
+
+\begin{definition}[Identifiability]\label{def:1-ident}
+A parametric model is \emph{identifiable} if $P_\theta=P_{\theta'}$ implies $\theta=\theta'$.
+\end{definition}
+
+In the model $X\sim\Gauss(\theta^2,1)$, $\theta$ and $-\theta$ give the same law and cannot be distinguished from any sample size. Restricting $\theta$ to $[0,\infty)$ identifies the parameter, but estimation near zero is still nonregular (Section~\ref{sec:4-delta}). In a mixture model the labels of the components are never identifiable, and only the unordered set of components can be estimated.
+
+The data-generating law rarely belongs to the fitted family. The estimand of a fitting procedure is then the population version of its objective.
+
+\begin{proposition}[Maximum likelihood targets a KL projection]\label{prop:1-klproj}
+Let $P$ have density $p$ with finite entropy and let $\{p_\theta\}$ be a model with $\E_P|\log p_\theta(X)|<\infty$. Then
+\[
+\E_P\log p_\theta(X)=-\KL(P\|P_\theta)+\E_P\log p(X),
+\]
+so maximizing the expected log likelihood over $\theta$ is equivalent to minimizing $\KL(P\|P_\theta)$. If $P=P_{\theta_0}$ belongs to an identifiable model, $\theta_0$ is the unique maximizer.
+\end{proposition}
+
+\begin{proof}
+$\log p_\theta=\log p-\log(p/p_\theta)$; take expectations under $P$. If $P=P_{\theta_0}$, then $\KL(P_{\theta_0}\|P_\theta)\ge0$ with equality iff $P_\theta=P_{\theta_0}$ (PRE-08, Proposition~3.9), and identifiability gives $\theta=\theta_0$.
+\end{proof}
+
+Stating the projection target $\theta_*=\argmin_\theta\KL(P\|P_\theta)$ gives an estimand even when the model is wrong; for a Gaussian family it is the mean and covariance of $P$ (Exercise~\ref{ex:1-5}). Score matching targets a different projection, minimizing the \emph{Fisher divergence} $\E_P|\nabla_x\log p(X)-\nabla_x\log p_\theta(X)|^2$ \citep{hyvarinen2005}. Under misspecification the KL and Fisher projections differ in general, so ``the'' best model in a family depends on the loss.
+
+\section{Likelihood, sufficiency and Rao--Blackwellization}
+\label{sec:1-sufficiency}
+
+For a dominated model with densities $p_\theta$ (with respect to Lebesgue or counting measure), the \emph{likelihood} is $L(\theta;x)=p_\theta(x)$ viewed as a function of $\theta$ for fixed data; it need not integrate to one over $\Theta$.
+
+\begin{definition}[Sufficiency]\label{def:1-sufficient}
+A statistic $T(X)$ is \emph{sufficient} for $\{P_\theta\}$ if the conditional law of $X$ given $T(X)$ can be chosen not to depend on $\theta$.
+\end{definition}
+
+Once $T$ is known, the remaining randomness in $X$ carries no information about $\theta$: anyone holding $T$ can simulate a copy of $X$ with the right joint law without knowing $\theta$.
+
+\begin{theorem}[Factorization criterion]\label{thm:1-factor}
+In a dominated model, $T$ is sufficient if and only if $p_\theta(x)=g_\theta(T(x))h(x)$ for nonnegative functions $g_\theta$ and $h$.
+\end{theorem}
+
+\begin{proof}[Proof for countable $\mathcal X$]
+If the factorization holds and $P_\theta(T=t)>0$, then for $x$ with $T(x)=t$,
+\[
+P_\theta(X=x\mid T=t)=\frac{g_\theta(t)h(x)}{\sum_{x':T(x')=t}g_\theta(t)h(x')}=\frac{h(x)}{\sum_{x':T(x')=t}h(x')} ,
+\]
+which does not depend on $\theta$: the factor $g_\theta(t)$ cancels. Conversely, if $T$ is sufficient with conditional probabilities $k(x)=P(X=x\mid T=T(x))$ free of $\theta$, then $p_\theta(x)=P_\theta(T=T(x))\,k(x)$, a factorization with $g_\theta(t)=P_\theta(T=t)$. The general dominated case is in \citet[Section~1.6]{lehmann1998}.
+\end{proof}
+
+\begin{example}[Bernoulli and Gaussian samples]\label{exa:1-suff}
+For $n$ i.i.d.\ Bernoulli($p$) trials, the probability of a particular vector with $s$ ones is $p^s(1-p)^{n-s}$, a function of $S=\sum_iX_i$ alone, so $S$ is sufficient; conditional on $S=s$ the vector is uniform over the $\binom ns$ arrangements. For i.i.d.\ $\Gauss(\mu,\sigma^2)$ observations, $\prod_ip(x_i)=(2\pi\sigma^2)^{-n/2}\exp(-\frac1{2\sigma^2}[\sum_ix_i^2-2\mu\sum_ix_i+n\mu^2])$, so $(\sum_iX_i,\sum_iX_i^2)$, equivalently $(\overline X,S_n^2)$, is sufficient.
+\end{example}
+
+\begin{theorem}[Rao--Blackwell]\label{thm:1-rb}
+Let $T$ be sufficient and $\delta$ an estimator of $g(\theta)$ with $\E_\theta\delta^2<\infty$. Then $\eta=\E[\delta\mid T]$ is an estimator (it does not depend on $\theta$), $\E_\theta\eta=\E_\theta\delta$, and $\E_\theta(\eta-g(\theta))^2\le\E_\theta(\delta-g(\theta))^2$ for all $\theta$, with strict inequality unless $\delta$ is a function of $T$. More generally $\E_\theta L(\eta,g(\theta))\le\E_\theta L(\delta,g(\theta))$ for any loss convex in its first argument.
+\end{theorem}
+
+\begin{proof}
+By sufficiency the conditional law of $X$ given $T$, hence $\E[\delta(X)\mid T]$, is the same under every $P_\theta$, so $\eta$ is a statistic. The tower property gives equal means, and the law of total variance (PRE-08, Section~4.3) gives $\Var_\theta\delta=\Var_\theta\eta+\E_\theta\Var(\delta\mid T)\ge\Var_\theta\eta$, with equality iff $\delta=\eta$ a.s. For convex losses use conditional Jensen: $L(\E[\delta\mid T],g)\le\E[L(\delta,g)\mid T]$.
+\end{proof}
+
+Start with the unbiased estimator $X_1$ of $p$ in a Bernoulli sample and condition on $S$. Exchangeability gives $\E[X_1\mid S]=S/n$; direct calculation gives variance $p(1-p)/n$ versus $p(1-p)$. Conditional averaging improves accuracy while preserving the mean. If moreover the family of laws of $T$ is \emph{complete} (only the zero function has zero mean under every $\theta$), the Rao--Blackwellized unbiased estimator is the unique minimum-variance unbiased estimator (Lehmann--Scheff\'e theorem, \citealp[Section~2.1]{lehmann1998}). In a latent-variable simulation, the same identity justifies replacing a randomly sampled substep by its analytic conditional expectation.
+
+\section{Exponential families}
+\label{sec:1-expfam}
+
+\begin{definition}[Exponential family]\label{def:1-expfam}
+A (canonical) exponential family has densities $p_\eta(x)=h(x)\exp(\ip\eta{T(x)}-A(\eta))$ with respect to a reference measure, where $T:\mathcal X\to\R^k$ is the sufficient statistic, $\eta\in\R^k$ the natural parameter, and $A(\eta)=\log\int h(x)e^{\ip\eta{T(x)}}\dd x$ the log-partition function, finite on the natural parameter space $\mathcal N$.
+\end{definition}
+
+\begin{proposition}[Moments and maximum likelihood]\label{prop:1-expfam}
+$\mathcal N$ is convex and $A$ is convex on it. At interior points $A$ is $C^\infty$, $\nabla A(\eta)=\E_\eta T$ and $\nabla^2A(\eta)=\Cov_\eta T$. For i.i.d.\ data the log likelihood is $\ell_n(\eta)=n(\ip\eta{\overline T}-A(\eta))+\text{const}$, with $\overline T=\frac1n\sum_iT(X_i)$, and an interior maximizer solves the moment equation $\E_\eta T=\overline T$. If $\Cov_\eta T$ is nonsingular, $\ell_n$ is strictly concave and the maximizer is unique when it exists.
+\end{proposition}
+
+\begin{proof}
+Convexity of $A$ follows from H\"older's inequality:
+\[
+\int he^{\ip{\lambda\eta+(1-\lambda)\eta'}T}\le\Bigl(\int he^{\ip\eta T}\Bigr)^\lambda\Bigl(\int he^{\ip{\eta'}T}\Bigr)^{1-\lambda}.
+\] At an interior $\eta$, a cube $\{v:|v-\eta|_\infty\le2\delta\}$ lies in $\mathcal N$; for $|u|_\infty\le\delta$ and every $m$, $|T|^me^{\ip{\eta+u}T}\le C_{m,\delta}e^{\ip{\eta+u}T+\delta|T|_1}$ is dominated by $C_{m,\delta}$ times the sum of $e^{\ip vT}$ over the vertices $v$ of the cube, which is $h$-integrable. So differentiation under the integral (PRE-01, Theorem~8.6) is justified to all orders. Differentiating $e^{A}=\int he^{\ip\eta T}$ gives $\nabla A=\int Th e^{\ip\eta T-A}=\E_\eta T$, and differentiating again gives $\nabla^2A=\E_\eta TT^\top-\E_\eta T\E_\eta T^\top$. The likelihood formula is immediate, and $\nabla\ell_n=n(\overline T-\nabla A)$.
+\end{proof}
+
+An interior maximizer therefore matches empirical and model moments, and the MLE is the solution of the maximum-entropy problem with these moment constraints (the duality of PRE-07, Chapter~5). Existence can fail at the boundary. For Bernoulli observations $\eta=\log\frac p{1-p}$, $T(x)=x$ and $A(\eta)=\log(1+e^\eta)$. If every datum is a success, $\overline T=1$ is not in the range $(0,1)$ of $A'$, and the supremum of $\ell_n$ is approached as $\eta\to+\infty$: strict concavity at finite $\eta$ does not ensure a finite maximizer. Boundary cases matter when invoking asymptotic normal approximations.
+
+\section{The empirical measure}
+\label{sec:1-empirical}
+
+\begin{definition}[Empirical measure]\label{def:1-empirical}
+For i.i.d.\ observations $X_1,\dots,X_n$ with law $P$, the \emph{empirical measure} is $\widehat P_n=\frac1n\sum_i\delta_{X_i}$, so that $P_nf:=\widehat P_nf=\frac1n\sum_if(X_i)$. In one dimension the \emph{empirical distribution function} is $\widehat F_n(x)=\widehat P_n((-\infty,x])$.
+\end{definition}
+
+For $f\in L^2(P)$, $\E P_nf=Pf$ and $\Var(P_nf)=\Var_P(f)/n$. The law of large numbers gives $P_nf\to Pf$ for each fixed $f\in L^1(P)$, and the CLT gives $\sqrt n(P_nf-Pf)\rightsquigarrow\Gauss(0,\Var_P f)$ for finite variance. If $f(X)\in[a,b]$, Hoeffding's inequality (PRE-08, Theorem~2.13) gives
+\[
+\Prob\{|P_nf-Pf|\ge\eps\}\le2\exp\Bigl(-\frac{2n\eps^2}{(b-a)^2}\Bigr),
+\]
+and a union bound over $M$ fixed functions multiplies the bound by $M$. These are statements about fixed test functions. A function chosen after seeing the data, or a supremum over a class, needs a uniform law of large numbers, complexity control or a separate validation sample (Chapter~\ref{ch:6}). The first uniform law is classical.
+
+\begin{theorem}[Glivenko--Cantelli]\label{thm:1-gc}
+For i.i.d.\ real observations with distribution function $F$, $\sup_x|\widehat F_n(x)-F(x)|\to0$ almost surely.
+\end{theorem}
+
+\begin{proof}
+Fix $\eps>0$ and choose $-\infty=x_0<x_1<\dots<x_k=+\infty$ with $F(x_j-)-F(x_{j-1})\le\eps$ for each $j$, where $F(x-)$ is the left limit; this is possible because $F$ is nondecreasing with range in $[0,1]$. For $x\in[x_{j-1},x_j)$, monotonicity gives
+\[
+\widehat F_n(x)-F(x)\le\widehat F_n(x_j-)-F(x_{j-1})\le\widehat F_n(x_j-)-F(x_j-)+\eps,
+\]
+and similarly $\widehat F_n(x)-F(x)\ge\widehat F_n(x_{j-1})-F(x_{j-1})-\eps$. By the strong law, applied to the finitely many indicators $\ind\{X\le x_j\}$ and $\ind\{X<x_j\}$, almost surely $\limsup_n\sup_x|\widehat F_n(x)-F(x)|\le\eps$. Intersect over $\eps=1/m$.
+\end{proof}
+
+The Dvoretzky--Kiefer--Wolfowitz inequality makes this quantitative: $\Prob(\sup_x|\widehat F_n-F|>\eps)\le2e^{-2n\eps^2}$ for all $\eps>0$, with the sharp constant due to \citet{massart1990}. Uniform convergence over all half-lines does not extend to all Borel sets: if $P$ has no atoms, the finite support of $\widehat P_n$ has mass one under $\widehat P_n$ and zero under $P$, so $\TV(\widehat P_n,P)=1$ for every $n$. Weaker metrics, such as Wasserstein distances (PRE-03, Chapter~9), do converge, but at rates that deteriorate with dimension.
+
+\begin{bridge}{the training set is an empirical measure}
+A generative model is trained on $\widehat P_n$ but is meant to approximate $P$. A model that reproduced $\widehat P_n$ exactly would memorize the training data and stay at total variation distance one from $P$. For diffusion models this is concrete: the exact score of the Gaussian-smoothed empirical measure produces, at small noise, the training points themselves (Exercise~\ref{ex:1-6}); generalization comes from the restriction and regularization of the estimated score. The statistical questions of the following chapters (which estimand, which risk, which rate) are therefore questions about how a learned score interpolates between $\widehat P_n$ and $P$.
+\end{bridge}
+
+\begin{caution}
+Unbiasedness and consistency are properties of an estimator for a stated estimand. ``The empirical measure is unbiased'' is true for each fixed test integral and false for any statement involving the supremum over test functions or the total variation distance. Similarly, an MLE in a misspecified model is consistent for the KL projection, not for a ``true parameter''.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item An inference problem is an experiment, an estimand and a loss; misspecified procedures still have well-defined population targets.
+\item Maximum likelihood targets the KL projection; score matching targets the Fisher-divergence projection.
+\item Sufficient statistics are characterized by factorization; conditioning an estimator on them (Rao--Blackwell) never increases convex risk.
+\item In exponential families, $\nabla A=\E T$, $\nabla^2A=\Cov T$, and the MLE matches moments when it exists.
+\item The empirical distribution function converges uniformly (Glivenko--Cantelli, DKW), but the empirical measure stays at total variation distance one from a continuous law.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Chapters~6--9]{wasserman2004} and \citet[Chapters~1--2]{bickel2015} cover experiments, sufficiency and exponential families at the level of MIT 18.655 and CMU 36-700; \citet[Chapter~1]{lehmann1998} proves the general factorization theorem; \citet[Chapter~19]{vandervaart1998} treats empirical processes and Glivenko--Cantelli classes.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:1-1}
+\lvl{A} In a Bernoulli sample of size three an observer keeps only the number of successes $S$. Compute the conditional probability of the ordering $(1,0,1)$ given $S=2$ and explain why $S$ suffices for estimating $p$.\sol{1-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:1-2}
+\lvl{A} Let $X_1,\dots,X_n$ be i.i.d.\ Poisson($\lambda$). Show that $S=\sum_iX_i$ is sufficient and that the conditional law of $(X_1,\dots,X_n)$ given $S=s$ is multinomial with $s$ trials and equal cell probabilities.\sol{1-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:1-3}
+\lvl{A} Write the Poisson($\lambda$) and $\Gauss(\mu,\sigma^2)$ families in canonical exponential form, identify $T$, $\eta$ and $A$, and verify $\nabla A=\E T$ and $\nabla^2A=\Cov T$.\sol{1-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:1-4}
+\lvl{B} In the Poisson model, $\delta=\ind\{X_1=0\}$ is unbiased for $e^{-\lambda}$. Compute its Rao--Blackwellization $\E[\delta\mid S]$ and its variance, and compare with $\Var\delta$.\sol{1-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:1-5}
+\lvl{B} Let $P$ on $\R^d$ have finite second moments, mean $m$ and nonsingular covariance $\Sigma$, but not necessarily be Gaussian. Show that the KL projection of $P$ onto the Gaussian family is $\Gauss(m,\Sigma)$, i.e.\ that $\E_P\log\Gauss(X;\mu,S)$ is uniquely maximized at $(\mu,S)=(m,\Sigma)$.\sol{1-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:1-6}
+\lvl{C} \emph{Memorization by the empirical score.} Let $\widehat p_\sigma=\widehat P_n*\Gauss(0,\sigma^2I)$ be the Gaussian-smoothed empirical measure of distinct points $x_1,\dots,x_n\in\R^d$. (a) Show that $\nabla\log\widehat p_\sigma(y)=\sigma^{-2}\bigl(\sum_iw_i(y)x_i-y\bigr)$ with softmax weights $w_i(y)\propto e^{-|y-x_i|^2/(2\sigma^2)}$, and interpret $\sum_iw_i(y)x_i$ as a posterior mean. (b) Show that as $\sigma\to0$ this denoiser converges to the nearest training point for every $y$ off the boundaries of the Voronoi cells. (c) Explain why minimizing the empirical denoising score-matching loss over \emph{all} measurable functions yields this score, and what this implies for the role of the function class.\sol{1-6}
+\end{exercise}
+
+\chapter{Risk, Fisher information, and the Cram\'er--Rao bound}
+\label{ch:2}
+
+How should two estimators be compared? Their errors are random, so one compares expected losses, and the expected squared error splits into a systematic part (bias) and a random part (variance). No estimator is best at every parameter, so comparisons need either a restriction (unbiasedness) or a summary (worst case, average over a prior). Under unbiasedness and regularity, the Fisher information gives a lower bound on the variance, the Cram\'er--Rao bound, attained in exponential families and asymptotically by maximum likelihood. This chapter develops these ideas, shows where regularity fails, and connects the parameter Fisher information with the spatial Fisher information that underlies score matching.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item decompose squared-error risk and prediction error into bias, variance and noise, and analyze shrinkage;
+\item state Stein's lemma and use it to compute risks of nonlinear estimators of a Gaussian mean;
+\item derive the score identities and the Fisher information of standard models, and transform it under reparametrization;
+\item prove the scalar and multivariate Cram\'er--Rao bounds and identify when they are attained;
+\item recognize nonregular models and relate parameter and spatial Fisher information.
+\end{itemize}
+\end{objectives}
+
+\section{Risk, bias and variance}
+\label{sec:2-risk}
+
+For an estimator $\hat\theta$ of $\theta\in\R$ with $\E\hat\theta^2<\infty$, expanding around $\E\hat\theta$ gives
+\[
+\E(\hat\theta-\theta)^2=(\E\hat\theta-\theta)^2+\Var(\hat\theta)=\mathrm{bias}^2+\mathrm{variance}.
+\]
+For a vector and squared Euclidean loss the variance term is the trace of the covariance. The same decomposition applies to prediction.
+
+\begin{proposition}[Prediction error decomposition]\label{prop:2-prediction}
+Let $Y=f(X)+\eps$ with $\E[\eps\mid X]=0$ and $\E[\eps^2\mid X=x]=\sigma^2(x)$, and let $\hat f$ be fitted on training data independent of a new pair $(X,Y)$. Then, at a fixed $x$,
+\[
+\E\bigl[(Y-\hat f(x))^2\mid X=x\bigr]=\bigl(\E\hat f(x)-f(x)\bigr)^2+\Var\hat f(x)+\sigma^2(x),
+\]
+the sum of squared bias, variance over training samples, and irreducible noise.
+\end{proposition}
+
+\begin{proof}
+Write $Y-\hat f(x)=\eps+(f(x)-\E\hat f(x))+(\E\hat f(x)-\hat f(x))$. The three terms are uncorrelated given $X=x$: $\eps$ has conditional mean zero and is independent of the training data, and the last term has mean zero. Square and take expectations.
+\end{proof}
+
+\begin{example}[Shrinkage of a normal mean]\label{exa:2-shrink}
+For $X_i\sim\Gauss(\theta,\sigma^2)$ and $\hat\theta_a=a\overline X$, the risk is $(1-a)^2\theta^2+a^2\sigma^2/n$. It is minimized by the oracle $a_*=\theta^2/(\theta^2+\sigma^2/n)$, which depends on the unknown parameter, and at $a_*$ the risk is $\frac{\theta^2\sigma^2/n}{\theta^2+\sigma^2/n}<\frac{\sigma^2}n$. Shrinkage helps at small $|\theta|$ and hurts at large $|\theta|$. This example distinguishes risk improvement at a specified parameter from a data-driven guarantee.
+\end{example}
+
+\begin{definition}[Admissibility and minimaxity]\label{def:2-admissible}
+The \emph{risk function} of an estimator $\delta$ is $R(\theta,\delta)=\E_\theta L(\delta(X),\theta)$. An estimator $\delta'$ \emph{dominates} $\delta$ if $R(\theta,\delta')\le R(\theta,\delta)$ for all $\theta$, with strict inequality for some $\theta$; $\delta$ is \emph{admissible} if no estimator dominates it. It is \emph{minimax} if it minimizes $\sup_\theta R(\theta,\delta)$.
+\end{definition}
+
+Risk functions typically cross, as in Example~\ref{exa:2-shrink}. A striking consequence of the next lemma is that in dimension $d\ge3$ the natural estimator of a Gaussian mean is inadmissible.
+
+\begin{lemma}[Stein's lemma]\label{lem:2-stein}
+Let $X\sim\Gauss(\theta,\sigma^2I_d)$ and $g:\R^d\to\R^d$ be weakly differentiable with $\E|\partial_ig_i(X)|<\infty$. Then $\E[(X-\theta)\cdot g(X)]=\sigma^2\E[\Div g(X)]$.
+\end{lemma}
+
+\begin{proof}
+For the Gaussian density $\varphi$, $(x_i-\theta_i)\varphi(x)=-\sigma^2\partial_i\varphi(x)$. Hence $\E[(X_i-\theta_i)g_i(X)]=-\sigma^2\int g_i\partial_i\varphi=\sigma^2\int\partial_ig_i\,\varphi$ by integration by parts, the boundary terms vanishing because $\varphi$ decays faster than any polynomial (first for compactly supported smooth $g$, then by approximation). Sum over $i$.
+\end{proof}
+
+For $\delta(X)=X+g(X)$, Stein's lemma gives an unbiased estimate of the risk: $\E|\delta(X)-\theta|^2=d\sigma^2+\E[|g(X)|^2+2\sigma^2\Div g(X)]$. With $g(x)=-(d-2)\sigma^2x/|x|^2$ this yields the James--Stein estimator, whose risk $d\sigma^2-(d-2)^2\sigma^4\E|X|^{-2}$ is strictly below $d\sigma^2$ for every $\theta$ when $d\ge3$ (Exercise~\ref{ex:2-5}). The same integration by parts turns an unknown score into derivatives of a model in Hyv\"arinen's score matching \citep{hyvarinen2005}.
+
+\section{Fisher information}
+\label{sec:2-fisher}
+
+Let $\{p_\theta:\theta\in\Theta\}$, $\Theta\subseteq\R^k$ open, be a dominated model. Its \emph{score} is $U_\theta(x)=\nabla_\theta\log p_\theta(x)$.
+
+\begin{definition}[Regular model, Fisher information]\label{def:2-regular}
+The model is \emph{regular} if the support $\{p_\theta>0\}$ does not depend on $\theta$, $\theta\mapsto p_\theta(x)$ is twice continuously differentiable, and the first two derivatives of $\int p_\theta\dd x=1$ may be taken under the integral sign. The \emph{Fisher information} is $I(\theta)=\E_\theta[U_\theta U_\theta^\top]$.
+\end{definition}
+
+\begin{proposition}[Score identities]\label{prop:2-score}
+In a regular model, $\E_\theta U_\theta=0$ and $I(\theta)=-\E_\theta[\nabla^2_\theta\log p_\theta(X)]$. For $n$ i.i.d.\ observations the information is $nI(\theta)$. Under a smooth reparametrization $\theta=\theta(\eta)$ with Jacobian $J=\partial\theta/\partial\eta$, the information about $\eta$ is $J^\top I(\theta(\eta))J$.
+\end{proposition}
+
+\begin{proof}
+Differentiating $\int p_\theta=1$ gives $0=\int\nabla p_\theta=\int p_\theta U_\theta=\E_\theta U_\theta$. Next, $\nabla^2p_\theta=p_\theta(\nabla^2\log p_\theta+U_\theta U_\theta^\top)$; integrating and using $\int\nabla^2p_\theta=0$ gives the second identity. The scores of independent observations add and are independent with mean zero, so their covariances add. By the chain rule the score for $\eta$ is $J^\top U_\theta$, with covariance $J^\top IJ$.
+\end{proof}
+
+\begin{example}[Fisher information of standard models]\label{exa:2-fisher}
+For $\Gauss(\theta,\sigma^2)$ with known $\sigma$, $U_\theta=(x-\theta)/\sigma^2$ and $I=1/\sigma^2$. For Bernoulli($p$), $U_p=\frac{x-p}{p(1-p)}$ and $I(p)=\frac1{p(1-p)}$ (Exercise~\ref{ex:2-2}). For a canonical exponential family, $U_\eta=T(x)-\nabla A(\eta)$ and $I(\eta)=\nabla^2A(\eta)=\Cov_\eta T$ (Proposition~\ref{prop:1-expfam}).
+\end{example}
+
+The assumptions matter. For the uniform law on $(0,\theta)$, the support moves with $\theta$; formally differentiating $\log p_\theta(x)=-\log\theta$ gives $U_\theta=-1/\theta$, whose mean is not zero, because the movement of the boundary is omitted. In this model the maximum $X_{(n)}$ estimates $\theta$ with error of order $1/n$ rather than $1/\sqrt n$ (Exercise~\ref{ex:2-6}).
+
+\section{The Cram\'er--Rao bound}
+\label{sec:2-cr}
+
+\begin{theorem}[Cram\'er--Rao]\label{thm:2-cr}
+In a regular model with $n$ i.i.d.\ observations, let $T$ be an estimator with $\E_\theta|T|^2<\infty$ and mean $g(\theta)=\E_\theta T\in\R^m$, and assume that $\nabla g(\theta)=\int T\nabla_\theta\prod_ip_\theta(x_i)\dd x$ (differentiation under the integral). If $I(\theta)$ is nonsingular, then
+\[
+\Cov_\theta(T)\succeq\frac1n\,Dg(\theta)\,I(\theta)^{-1}Dg(\theta)^\top .
+\]
+In particular, an unbiased estimator of a scalar $g(\theta)$ has $\Var_\theta T\ge g'(\theta)^2/(nI(\theta))$.
+\end{theorem}
+
+\begin{proof}
+Let $U^{(n)}=\sum_iU_\theta(X_i)$ be the total score, with mean zero and covariance $nI(\theta)$. The differentiation assumption gives $Dg(\theta)=\E_\theta[TU^{(n)\top}]=\Cov_\theta(T,U^{(n)})$, since $U^{(n)}$ has mean zero. For any vector $a\in\R^m$, let $b=\frac1nI^{-1}Dg^\top a$. Then
+\[
+0\le\Var(a^\top T-b^\top U^{(n)})=a^\top\Cov(T)a-2a^\top Dg\,b+nb^\top Ib=a^\top\Cov(T)a-\tfrac1na^\top Dg\,I^{-1}Dg^\top a .
+\]
+This is the matrix inequality. In the scalar unbiased case $g'(\theta)=\Cov(T,U^{(n)})$, and Cauchy--Schwarz gives the same conclusion.
+\end{proof}
+
+Equality in the scalar case requires $T-g(\theta)$ to be proportional to the total score for every $\theta$, which happens exactly in exponential families for $T=\overline{T(X)}$ estimating its mean. For a normal mean with known variance, the MLE is $\overline X$, $I(\theta)=1/\sigma^2$, and the bound $\sigma^2/n$ is attained. The bound concerns unbiased estimators; biased estimators can have smaller risk (Example~\ref{exa:2-shrink}). Its asymptotic counterpart is more robust: under regularity, any estimator that is asymptotically normal and unbiased in a locally uniform sense has asymptotic covariance at least $I(\theta)^{-1}$, and the MLE attains it (Theorem~\ref{thm:4-mle}; \citealp[Chapter~8]{vandervaart1998}).
+
+\section{Parameter and spatial Fisher information}
+\label{sec:2-spatial}
+
+It is useful to distinguish the parameter Fisher information from the spatial quantities of score-based modelling. For a positive density $p$ on $\R^d$ with weakly differentiable $\sqrt p$, the \emph{spatial Fisher information} is $J(p)=\E_p|\nabla_x\log p(X)|^2$, and for two positive densities the \emph{relative Fisher information} or Fisher divergence is
+\[
+\mathcal I(p\|q)=\E_p\bigl|\nabla_x\log p(X)-\nabla_x\log q(X)\bigr|^2 ,
+\]
+which compares spatial scores; it is the score-matching discrepancy of PRE-02 up to the conventional factor $\frac12$ \citep{hyvarinen2005,sriperumbudur2017}. The two notions meet in location models: if $p_\theta(x)=p(x-\theta)$, then $U_\theta(x)=-\nabla_x\log p(x-\theta)$ and the parameter Fisher information equals the spatial one, $I(\theta)=\E_p[\nabla\log p\,\nabla\log p^\top]$, whose trace is $J(p)$. Among laws with a given variance, the Gaussian has the smallest Fisher information (Exercise~\ref{ex:2-4}), so in a location model the Gaussian is the hardest noise to estimate in.
+
+\begin{bridge}{Fisher information in score-based models}
+Two different ``Fisher informations'' appear in the literature on generative models. The parameter information $I(\theta)$ governs the statistical efficiency of fitting a parametric model by maximum likelihood, while the spatial quantities $J(p)$ and $\mathcal I(p\|q)$ govern score matching, the de Bruijn identity $\frac{\dd}{\dd t}H(p_t)=\frac12J(p_t)$ along the heat flow, and the dissipation of KL along Fokker--Planck flows (PRE-06, Theorem~8.9). Stein's lemma links them: it converts expectations involving an unknown score into expectations of derivatives.
+\end{bridge}
+
+\begin{caution}
+The Cram\'er--Rao bound applies to unbiased estimators in regular models. It does not bound the risk of biased estimators, and in nonregular models such as the uniform scale family estimators can beat the ``bound'' by a full order of magnitude. Check that the support does not depend on the parameter before using the information identity.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item Mean squared error is squared bias plus variance; prediction error adds irreducible noise.
+\item Stein's lemma gives unbiased risk estimates; in $d\ge3$ shrinkage dominates the sample mean.
+\item The score has mean zero and covariance $I(\theta)=-\E\nabla^2\log p_\theta$; information adds over i.i.d.\ observations and transforms as $J^\top IJ$.
+\item Cram\'er--Rao: $\Cov T\succeq\frac1nDg\,I^{-1}Dg^\top$ for estimators with mean $g$; attained in exponential families.
+\item In location models parameter information equals spatial Fisher information.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Chapters~2 and~5]{lehmann1998} treat unbiased estimation, information inequalities and James--Stein estimation in depth; \citet[Chapter~3]{bickel2015} and \citet[Chapter~9]{wasserman2004} cover risk and Fisher information at the course level; \citet[Chapter~8]{vandervaart1998} gives the asymptotic efficiency theory.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:2-1}
+\lvl{A} Compute the MLE and its bias for the variance in $\Gauss(\mu,\sigma^2)$ when $\mu$ is unknown. Compare the mean squared errors of $\frac1{n-1}\sum_i(X_i-\overline X)^2$ and $\frac1n\sum_i(X_i-\overline X)^2$.\sol{2-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:2-2}
+\lvl{A} For independent $X_i\sim\operatorname{Bernoulli}(p)$, $0<p<1$, find the Fisher information per observation and compare the variance of $\overline X$ with the Cram\'er--Rao lower bound. What is the information about the log-odds $\eta=\log\frac p{1-p}$?\sol{2-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:2-3}
+\lvl{A} An unbiased estimator has variance $4/N$. A biased alternative has bias $0.1$ and variance $1/N$ for the same cost. For what $N$ does the second have smaller squared-error risk?\sol{2-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:2-4}
+\lvl{B} Let $p$ be a positive smooth density on $\R$ with variance $v$ and $J(p)<\infty$, with enough decay for integration by parts. Show $\E_p[(X-m)\,(\log p)'(X)]=-1$ and deduce $J(p)\ge1/v$, with equality if and only if $p$ is Gaussian.\sol{2-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:2-5}
+\lvl{B} \emph{James--Stein.} Let $X\sim\Gauss(\theta,I_d)$, $d\ge3$, and $\delta(X)=(1-\frac{d-2}{|X|^2})X$. Use Stein's lemma to show $\E|\delta(X)-\theta|^2=d-(d-2)^2\E|X|^{-2}<d$. Evaluate the risk at $\theta=0$.\sol{2-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:2-6}
+\lvl{B} Let $X_i$ be i.i.d.\ uniform on $(0,\theta)$. Show that $X_{(n)}=\max_iX_i$ is the MLE, compute its bias, and show that $\frac{n+1}nX_{(n)}$ is unbiased with variance $\frac{\theta^2}{n(n+2)}$. Why does this not contradict the Cram\'er--Rao bound?\sol{2-6}
+\end{exercise}
+
+\chapter{Hypothesis tests and confidence sets}
+\label{ch:3}
+
+A point estimate, a test and a confidence set answer different questions and have different operating characteristics. A test decides between hypotheses with controlled error probabilities; a confidence set is a random set that contains the fixed unknown parameter with a prescribed probability; a $p$-value summarizes the evidence against a null. In the normal model these quantities can be computed exactly, which makes it the reference case for sample-size planning in numerical experiments. This chapter proves the Neyman--Pearson lemma, derives power and sample-size formulas, treats multiple testing, constructs confidence sets by inverting tests, and states the large-sample likelihood-ratio theory.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item define size, power and $p$-values, and prove the Neyman--Pearson lemma;
+\item compute the power of normal tests and the number of replications needed to detect a given effect;
+\item control the familywise error rate over many tests, and state the false discovery rate procedure;
+\item construct confidence sets by inverting tests, and distinguish exact, asymptotic and prediction intervals;
+\item state Wilks' theorem and prove it in a one-parameter exponential family.
+\end{itemize}
+\end{objectives}
+
+\section{Tests and the Neyman--Pearson lemma}
+\label{sec:3-np}
+
+\begin{definition}[Test, size, power]\label{def:3-test}
+Given hypotheses $H_0:\theta\in\Theta_0$ and $H_1:\theta\in\Theta_1$, a (randomized) \emph{test} is a measurable $\varphi:\mathcal X\to[0,1]$, the probability of rejecting $H_0$ at observation $x$. Its \emph{size} is $\sup_{\theta\in\Theta_0}\E_\theta\varphi$ and its \emph{power function} is $\theta\mapsto\E_\theta\varphi$ on $\Theta_1$. A test has \emph{level} $\alpha$ if its size is at most $\alpha$. Rejecting a true null is a type~I error, accepting a false null a type~II error.
+\end{definition}
+
+\begin{theorem}[Neyman--Pearson lemma]\label{thm:3-np}
+Let $P_0,P_1$ have densities $p_0,p_1$ with respect to a common measure, and $\alpha\in(0,1)$. There are $c\ge0$ and $\gamma\in[0,1]$ such that the test
+\[
+\varphi_*(x)=\begin{cases}1,&p_1(x)>cp_0(x),\\ \gamma,&p_1(x)=cp_0(x),\\ 0,&p_1(x)<cp_0(x),\end{cases}
+\]
+has size $P_0\varphi_*=\alpha$. Every test $\varphi$ with $P_0\varphi\le\alpha$ has $P_1\varphi\le P_1\varphi_*$: the likelihood-ratio test is most powerful.
+\end{theorem}
+
+\begin{proof}
+\emph{Existence.} Let $\Lambda=p_1(X)/p_0(X)$ under $P_0$ (finite $P_0$-a.s.) and $G(c)=P_0(\Lambda>c)$, nonincreasing and right-continuous with $G(0-)=1$. Choose $c=\inf\{c':G(c')\le\alpha\}$, so that $G(c)\le\alpha\le G(c-)=P_0(\Lambda\ge c)$, and set $\gamma=(\alpha-G(c))/P_0(\Lambda=c)$ if $P_0(\Lambda=c)>0$ (any $\gamma$ otherwise). Then $P_0\varphi_*=G(c)+\gamma P_0(\Lambda=c)=\alpha$.
+
+\emph{Optimality.} For any test $\varphi$ with values in $[0,1]$, pointwise $(p_1-cp_0)(\varphi_*-\varphi)\ge0$: where $p_1>cp_0$, $\varphi_*=1\ge\varphi$; where $p_1<cp_0$, $\varphi_*=0\le\varphi$. Integrating, $P_1(\varphi_*-\varphi)\ge c\,P_0(\varphi_*-\varphi)=c(\alpha-P_0\varphi)\ge0$.
+\end{proof}
+
+Randomization on the equality set is needed only to use the size budget exactly for discrete data. If the likelihood ratio $p_{\theta_1}/p_{\theta_0}$ is increasing in a statistic $T$ for every $\theta_1>\theta_0$ (a \emph{monotone likelihood ratio}, as in one-parameter exponential families with increasing natural parameter), the same test rejects for large $T$ whatever $\theta_1>\theta_0$ is, and is therefore \emph{uniformly most powerful} for $H_0:\theta\le\theta_0$ against $H_1:\theta>\theta_0$ \citep[Chapter~3]{lehmann2005}.
+
+\section{Power and sample size in the normal model}
+\label{sec:3-power}
+
+Take $n$ i.i.d.\ $\Gauss(\mu,\sigma^2)$ observations with known variance. To test $\mu=0$ against $\mu=\Delta>0$, the log likelihood ratio is $n\Delta\overline X/\sigma^2-n\Delta^2/(2\sigma^2)$, increasing in $\overline X$. At level $\alpha$ the most powerful test rejects when $\sqrt n\,\overline X/\sigma>z_{1-\alpha}$. Under $\mu=\Delta$, $\sqrt n\,\overline X/\sigma\sim\Gauss(\sqrt n\Delta/\sigma,1)$, so the power is
+\[
+1-\Phi\bigl(z_{1-\alpha}-\sqrt n\Delta/\sigma\bigr).
+\]
+
+\begin{proposition}[Sample size]\label{prop:3-samplesize}
+For $0<\alpha,\beta<\frac12$, the one-sided normal test has power at least $1-\beta$ at $\mu=\Delta$ if and only if
+\[
+n\ge\frac{\sigma^2(z_{1-\alpha}+z_{1-\beta})^2}{\Delta^2}.
+\]
+\end{proposition}
+
+\begin{proof}
+Power at least $1-\beta$ means $\Phi(z_{1-\alpha}-\sqrt n\Delta/\sigma)\le\beta$, i.e.\ $z_{1-\alpha}-\sqrt n\Delta/\sigma\le z_\beta=-z_{1-\beta}$.
+\end{proof}
+
+Thus detecting half the effect requires four times as many independent observations at the same operating point, and the relevant $\sigma^2$ is the variance of one \emph{independent replication}. When two methods are compared on the same random seeds, the replication unit is the seed and the relevant variance is that of the paired difference (Exercise~\ref{ex:3-1}).
+
+\section{\texorpdfstring{$p$}{p}-values and multiple testing}
+\label{sec:3-multiple}
+
+For a family of tests rejecting for large values of a statistic $T$, the \emph{$p$-value} is the smallest level at which the observed data would be rejected; for a simple null with continuous null distribution function $F_0$ of $T$, $p=1-F_0(T)$. Under the null $p$ is uniform on $(0,1)$, because $\Prob_0(1-F_0(T)\le u)=\Prob_0(F_0(T)\ge1-u)=u$ by the probability integral transform. A $p$-value is not the probability that the null is true, and a large $p$-value is not evidence for the null without a power calculation.
+
+When $m$ hypotheses are tested, the probability of at least one false rejection, the \emph{familywise error rate} (FWER), can be much larger than $\alpha$. By the union bound, rejecting hypothesis $j$ when $p_j\le\alpha/m$ (\emph{Bonferroni}) gives
+\[
+\Prob(\text{some true null rejected})\le\sum_{j\text{ true}}\Prob(p_j\le\alpha/m)\le\alpha,
+\]
+without any independence assumption. Holm's step-down procedure is uniformly more powerful with the same guarantee. When many hypotheses are screened and some false rejections are tolerable, the \emph{false discovery rate} (expected proportion of false rejections among rejections) is the appropriate criterion; the Benjamini--Hochberg procedure, which rejects the $k$ smallest $p$-values for the largest $k$ with $p_{(k)}\le k\alpha/m$, controls it at level $\alpha$ for independent $p$-values \citep{benjamini1995}.
+
+\section{Confidence sets}
+\label{sec:3-ci}
+
+\begin{definition}[Confidence set]\label{def:3-ci}
+A \emph{confidence set} of level $1-\alpha$ for $\psi(\theta)$ is a random set $C(X)$ with $\Prob_\theta(\psi(\theta)\in C(X))\ge1-\alpha$ for every $\theta$. It is \emph{asymptotic} if this holds in the limit $n\to\infty$.
+\end{definition}
+
+\begin{theorem}[Duality of tests and confidence sets]\label{thm:3-duality}
+For each $\theta_0$ let $\varphi_{\theta_0}$ be a nonrandomized level-$\alpha$ test of $H_0:\theta=\theta_0$, with acceptance region $A(\theta_0)$. Then $C(x)=\{\theta_0:x\in A(\theta_0)\}$ is a level-$(1-\alpha)$ confidence set. Conversely, a confidence set yields tests by rejecting $\theta_0$ when $\theta_0\notin C(X)$.
+\end{theorem}
+
+\begin{proof}
+$\Prob_\theta(\theta\in C(X))=\Prob_\theta(X\in A(\theta))\ge1-\alpha$ for every $\theta$. The converse is the same identity read backwards.
+\end{proof}
+
+Inverting the equal-tailed normal test gives $\overline X\pm z_{1-\alpha/2}\sigma/\sqrt n$. The unknown $\mu$ is fixed; the data make the interval random, and the $1-\alpha$ refers to repetitions of the whole experiment. With unknown variance and exactly normal data, $\overline X$ and $S_n^2$ are independent and $(n-1)S_n^2/\sigma^2\sim\chi^2_{n-1}$ (apply an orthogonal transformation whose first row is $(1,\dots,1)/\sqrt n$: the first coordinate is $\sqrt n\,\overline X$ and the other $n-1$ independent coordinates have squared norm $(n-1)S_n^2$), so $\sqrt n(\overline X-\mu)/S_n$ has a Student $t_{n-1}$ law and $\overline X\pm t_{n-1,1-\alpha/2}S_n/\sqrt n$ has exact coverage for $n\ge2$. For general finite-variance i.i.d.\ data the studentized normal interval is asymptotic.
+
+Neither interval describes the spread of a new observation. A \emph{prediction interval} for an independent new draw $X_{n+1}$ uses $X_{n+1}-\overline X\sim\Gauss(0,\sigma^2(1+1/n))$, so it is wider by a factor of order $\sqrt n$. A confidence interval for a posterior mean computed from sampler output likewise says nothing about the conditional spread of the posterior.
+
+\section{Likelihood ratio, Wald and score tests}
+\label{sec:3-wilks}
+
+For composite hypotheses $H_0:\theta\in\Theta_0$ in a regular parametric model, the \emph{likelihood ratio statistic} is
+\[
+\lambda_n=2\Bigl(\sup_{\theta\in\Theta}\ell_n(\theta)-\sup_{\theta\in\Theta_0}\ell_n(\theta)\Bigr).
+\]
+
+\begin{theorem}[Wilks]\label{thm:3-wilks}
+In a regular model with $\Theta\subseteq\R^k$ open, if $\Theta_0$ is a smooth $(k-r)$-dimensional submanifold and $\theta_0\in\Theta_0$ is the true parameter, then under conditions ensuring asymptotic normality of the MLE (Theorem~\ref{thm:4-mle}), $\lambda_n\rightsquigarrow\chi^2_r$.
+\end{theorem}
+
+The Wald statistic $n(\hat\theta-\theta_0)^\top I(\hat\theta)(\hat\theta-\theta_0)$ and the score statistic $\frac1nU^{(n)\top}I(\theta_0)^{-1}U^{(n)}$ have the same limit for a simple null; all three are asymptotically equivalent under the null and local alternatives \citep[Chapter~16]{vandervaart1998}. Exercise~\ref{ex:3-6} proves the one-parameter case. Inverting the likelihood ratio test gives likelihood-based confidence regions $\{\theta:2(\ell_n(\hat\theta)-\ell_n(\theta))\le\chi^2_{k,1-\alpha}\}$, which respect the shape of the likelihood better than Wald ellipsoids.
+
+\begin{bridge}{testing claims about samplers}
+Claims such as ``method A has lower error than method B'' or ``this discretization has no detectable bias'' are hypothesis tests. Proposition~\ref{prop:3-samplesize} gives the number of independent runs needed to detect a specified effect, pairing on common random numbers reduces the variance of a comparison, and comparing many methods, datasets or noise levels requires multiplicity control. Failing to reject ``no bias'' bounds the bias only through a power calculation.
+\end{bridge}
+
+\begin{caution}
+The variance in a test or interval must be the variance across independent replications of the experiment. Using the spread of particles within one run, or of correlated outputs on shared seeds treated as independent, invalidates the stated size and coverage.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item The likelihood-ratio test is most powerful for simple hypotheses (Neyman--Pearson); with monotone likelihood ratio it is uniformly most powerful one-sided.
+\item Normal power: $1-\Phi(z_{1-\alpha}-\sqrt n\Delta/\sigma)$; sample size $n\ge\sigma^2(z_{1-\alpha}+z_{1-\beta})^2/\Delta^2$.
+\item $p$-values are uniform under a continuous null; Bonferroni controls the FWER without independence; Benjamini--Hochberg controls the FDR.
+\item Confidence sets are inverted tests; $t$ intervals are exact for normal data, studentized intervals asymptotic; prediction intervals are wider.
+\item Wilks: $2(\ell_n(\hat\theta)-\ell_n(\hat\theta_0))\rightsquigarrow\chi^2_r$ in regular models.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Chapters~3--5]{lehmann2005} is the standard reference for optimal tests and confidence sets; \citet[Chapter~10]{wasserman2004} and \citet[Chapter~4]{bickel2015} cover testing at the course level; \citet[Chapters~15--16]{vandervaart1998} treats asymptotic tests and Wilks' theorem.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:3-1}
+\lvl{A} A benchmark compares two solvers using $J$ independent seeds. Within each seed the two outputs $A_j,B_j$ have covariance $c$. Derive a large-sample confidence interval for their mean difference and identify when pairing improves precision.\sol{3-1}
+\end{exercise}
+
+\begin{exercise}[Likelihood ratio for a numerical bias]\label{ex:3-2}
+\lvl{A} Independently repeating an experiment gives $D_j\sim\Gauss(b,0.2^2)$. Derive the one-sided most powerful test of $b=0$ against $b=0.1$ at level $0.05$ and the minimum replication count for power at least $0.8$. How would a variance estimated across individual particles affect the argument?\sol{3-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:3-3}
+\lvl{A} Twenty independent comparisons are made, each with a test of level $0.05$, and all nulls are true. What is the probability of at least one rejection? What per-test level does Bonferroni prescribe for a FWER of $0.05$, and what is the resulting FWER exactly?\sol{3-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:3-4}
+\lvl{B} Let $X_1,\dots,X_n$ be i.i.d.\ exponential with rate $\lambda$. Find the most powerful level-$\alpha$ test of $\lambda=\lambda_0$ against $\lambda=\lambda_1>\lambda_0$, using that $2\lambda\sum_iX_i\sim\chi^2_{2n}$, and invert the family of tests to obtain an exact confidence interval for $\lambda$.\sol{3-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:3-5}
+\lvl{B} For i.i.d.\ $\Gauss(\mu,\sigma^2)$ data with known $\sigma$, compute the probability that a new independent observation $X_{n+1}$ falls in the $95\%$ confidence interval $\overline X\pm1.96\sigma/\sqrt n$, and give the $95\%$ prediction interval. Evaluate both for $n=100$.\sol{3-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:3-6}
+\lvl{C} \emph{Wilks in one dimension.} In a one-parameter canonical exponential family with $A''>0$, let $\eta_0$ be interior and true, and let $\hat\eta$ be the MLE (which exists with probability tending to one). Show that $\lambda_n=2n[(\hat\eta-\eta_0)\overline T-A(\hat\eta)+A(\eta_0)]$ satisfies $\lambda_n=n A''(\eta_0)(\hat\eta-\eta_0)^2+o_P(1)$ and deduce $\lambda_n\rightsquigarrow\chi^2_1$.\sol{3-6}
+\end{exercise}
+
+\chapter{Consistency, asymptotic normality, and the bootstrap}
+\label{ch:4}
+
+Most estimators in machine learning are defined by optimizing an empirical objective, and most uncertainty statements come from a normal approximation. This chapter makes both steps rigorous. Pointwise convergence of an empirical risk does not control a minimizer chosen after seeing the data; a uniform law of large numbers and a separation condition do. Linearizing the estimating equation at the target then gives asymptotic normality with a ``sandwich'' covariance, which reduces to the inverse Fisher information only for a correctly specified likelihood. The delta method transfers normality to smooth functions, fails at critical points, and the bootstrap approximates sampling distributions by resampling, with known failures for nonsmooth functionals.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item prove consistency of approximate minimizers from a uniform law of large numbers and a separation condition;
+\item prove a uniform law of large numbers for continuous, dominated parametric classes on compact sets;
+\item derive asymptotic normality of $Z$-estimators with sandwich covariance, and of the MLE with inverse Fisher information;
+\item apply the first- and second-order delta method;
+\item compute bootstrap quantities, state when the bootstrap is consistent, and exhibit a failure.
+\end{itemize}
+\end{objectives}
+
+\section{Consistency of empirical minimizers}
+\label{sec:4-consistency}
+
+Let $m_\theta(x)$ be a loss, $R(\theta)=Pm_\theta$ the population risk and $R_n(\theta)=P_nm_\theta$ the empirical risk on a parameter space $(\Theta,d)$.
+
+\begin{theorem}[Consistency of approximate minimizers]\label{thm:4-consistency}
+Suppose $R$ has a minimizer $\theta_0$ that is \emph{well separated}: $d_\eps:=\inf_{d(\theta,\theta_0)\ge\eps}[R(\theta)-R(\theta_0)]>0$ for every $\eps>0$. If $\sup_\theta|R_n(\theta)-R(\theta)|\to0$ in probability and $R_n(\hat\theta_n)\le\inf_\theta R_n(\theta)+o_P(1)$, then $\hat\theta_n\to\theta_0$ in probability.
+\end{theorem}
+
+\begin{proof}
+Inserting the empirical objective at $\hat\theta_n$ and $\theta_0$,
+\[
+\begin{aligned}0\le R(\hat\theta_n)-R(\theta_0)&=[R(\hat\theta_n)-R_n(\hat\theta_n)]+[R_n(\hat\theta_n)-R_n(\theta_0)]+[R_n(\theta_0)-R(\theta_0)]\\&\le2\sup_\theta|R_n-R|+o_P(1).\end{aligned}
+\]
+On the event $d(\hat\theta_n,\theta_0)\ge\eps$ the left side is at least $d_\eps$, so that event has probability tending to zero.
+\end{proof}
+
+Uniqueness of a minimizer on a noncompact space need not imply separation (the risk may approach its minimum at infinity). Compactness of $\Theta$ together with continuity of $R$ and uniqueness of the minimizer do imply it. The uniform law is supplied by the following lemma.
+
+\begin{lemma}[Uniform law of large numbers]\label{lem:4-ulln}
+Let $\Theta$ be compact, $\theta\mapsto m_\theta(x)$ continuous for every $x$, and $\sup_\theta|m_\theta(x)|\le H(x)$ with $PH<\infty$. Then $R$ is continuous and $\sup_{\theta\in\Theta}|P_nm_\theta-Pm_\theta|\to0$ almost surely.
+\end{lemma}
+
+\begin{proof}
+For $\theta\in\Theta$ and $\delta>0$ let $u_{\theta,\delta}=\sup_{d(\theta',\theta)<\delta}m_{\theta'}$ and $l_{\theta,\delta}=\inf_{d(\theta',\theta)<\delta}m_{\theta'}$ (measurable after restricting to a countable dense set, by continuity). As $\delta\downarrow0$, $u_{\theta,\delta}-l_{\theta,\delta}\downarrow0$ pointwise by continuity, and it is dominated by $2H$, so $P(u_{\theta,\delta}-l_{\theta,\delta})\to0$. Given $\eps>0$, choose for each $\theta$ a $\delta_\theta$ with $P(u-l)<\eps$, and cover $\Theta$ by finitely many such balls $B_1,\dots,B_k$ with envelopes $u_j,l_j$. For $\theta\in B_j$,
+\[
+P_nm_\theta-Pm_\theta\le P_nu_j-Pl_j\le(P_nu_j-Pu_j)+\eps,\qquad P_nm_\theta-Pm_\theta\ge(P_nl_j-Pl_j)-\eps .
+\]
+By the strong law applied to the $2k$ integrable functions $u_j,l_j$, $\limsup_n\sup_\theta|P_nm_\theta-Pm_\theta|\le\eps$ a.s. Continuity of $R$ follows from dominated convergence.
+\end{proof}
+
+\begin{example}[Consistency of the sample median]\label{exa:4-median}
+For $m_\theta(x)=|x-\theta|$ on a compact interval of parameters, $|m_\theta-m_{\theta'}|\le|\theta-\theta'|$, so a finite grid of mesh $\delta$ controls off-grid points up to $2\delta$; this is the mechanism of Lemma~\ref{lem:4-ulln}. Subtracting $|x|$, which does not change minimizers, gives the bounded envelope $\big||x-\theta|-|x|\big|\le|\theta|$, so no moment assumption is needed. A population median minimizes $R$, and if it is unique in the parameter region, Theorem~\ref{thm:4-consistency} gives consistency of any sample median. This simple proof displays the mechanism later replaced by covering numbers or Rademacher complexity for a function class (Chapter~\ref{ch:6}).
+\end{example}
+
+Applying the theorem with $m_\theta=-\log p_\theta$ gives consistency of the MLE (Wald's theorem) in compact, continuous, dominated and identifiable models, by Proposition~\ref{prop:1-klproj}; under misspecification the limit is the KL projection.
+
+\section{Asymptotic normality of \texorpdfstring{$Z$}{Z}-estimators}
+\label{sec:4-normality}
+
+For a differentiable criterion, an interior optimum solves an \emph{estimating equation} $P_n\psi(\cdot,\hat\theta)=0$ with $\psi=\nabla_\theta m_\theta$. The target $\theta_*$ is defined by $P\psi(\cdot,\theta_*)=0$, even under misspecification.
+
+\begin{theorem}[Asymptotic normality and the sandwich]\label{thm:4-mle}
+Let $\Theta\subseteq\R^k$ and assume: (i) $P_n\psi(\cdot,\hat\theta_n)=o_P(n^{-1/2})$ and $\hat\theta_n\to\theta_*$ in probability; (ii) $P\psi(\cdot,\theta_*)=0$ and $B=P[\psi(\cdot,\theta_*)\psi(\cdot,\theta_*)^\top]$ is finite; (iii) on a closed ball $\bar B_\delta(\theta_*)$, $\theta\mapsto\psi(x,\theta)$ is continuously differentiable with $\sup_{\theta\in\bar B_\delta}\norm{D_\theta\psi(x,\theta)}\le H(x)$, $PH<\infty$, and $A=P\,D_\theta\psi(\cdot,\theta_*)$ is nonsingular. Then
+\[
+\sqrt n(\hat\theta_n-\theta_*)=-A^{-1}\sqrt n\,P_n\psi(\cdot,\theta_*)+o_P(1)\ \rightsquigarrow\ \Gauss\bigl(0,A^{-1}BA^{-\top}\bigr).
+\]
+For a correctly specified regular likelihood, $\psi=U_\theta$, $A=-I(\theta_0)$, $B=I(\theta_0)$, and $\sqrt n(\hat\theta_n-\theta_0)\rightsquigarrow\Gauss(0,I(\theta_0)^{-1})$.
+\end{theorem}
+
+\begin{proof}
+On the event $\hat\theta_n\in\bar B_\delta$, whose probability tends to one, integrate the derivative along the segment:
+\[
+P_n\psi(\cdot,\hat\theta_n)-P_n\psi(\cdot,\theta_*)=\widehat A_n(\hat\theta_n-\theta_*),\qquad\widehat A_n=\int_0^1P_nD_\theta\psi\bigl(\cdot,\theta_*+t(\hat\theta_n-\theta_*)\bigr)\dd t .
+\]
+By Lemma~\ref{lem:4-ulln} applied to the entries of $D_\theta\psi$ on $\bar B_\delta$, $\sup_{\bar B_\delta}\norm{P_nD_\theta\psi-PD_\theta\psi}\to0$ a.s., and $\theta\mapsto PD_\theta\psi(\cdot,\theta)$ is continuous; with consistency this gives $\widehat A_n\to A$ in probability, so $\widehat A_n$ is invertible with probability tending to one and $\widehat A_n^{-1}\to A^{-1}$. Multiplying by $\sqrt n$, using (i), $\sqrt n(\hat\theta_n-\theta_*)=-\widehat A_n^{-1}\sqrt n\,P_n\psi(\cdot,\theta_*)+o_P(1)$. The multivariate CLT gives $\sqrt nP_n\psi(\cdot,\theta_*)\rightsquigarrow\Gauss(0,B)$, and Slutsky's lemma concludes. For the likelihood, Proposition~\ref{prop:2-score} gives $A=-I$ and $B=I$.
+\end{proof}
+
+The random linearization and its invertibility are the steps requiring uniform local control. In practice $A$ and $B$ are replaced by their empirical versions $\widehat A=P_nD_\theta\psi(\cdot,\hat\theta)$ and $\widehat B=P_n\psi\psi^\top(\cdot,\hat\theta)$, giving the \emph{sandwich} (robust) covariance estimate $\widehat A^{-1}\widehat B\widehat A^{-\top}/n$. Under correct specification the information identity collapses the sandwich to $I^{-1}$; under misspecification the two matrices need not agree, and using $I^{-1}$ gives wrong standard errors even when the point estimate is consistent for its projection target \citep[Chapter~5]{vandervaart1998}.
+
+\begin{example}[A working likelihood with the wrong variance]\label{exa:4-working}
+Fit a normal mean with working variance one, so $\psi=X-\theta$, $A=-1$, and $B=\Var X$ under the actual law. The estimator is still the sample mean, consistent for $\E X$, but its asymptotic variance is $\Var X$, not the working value $1$. In a score model the analogous curvature and variance matrices involve spatial derivative features and their dependence through the same training example. Normalizing by the number of generated particles in place of the number of independent training examples changes the experiment.
+\end{example}
+
+\section{The delta method}
+\label{sec:4-delta}
+
+\begin{proposition}[Delta method]\label{prop:4-delta}
+If $\sqrt n(T_n-\theta)\rightsquigarrow Z$ in $\R^k$ and $g:\R^k\to\R^m$ is differentiable at $\theta$, then $\sqrt n(g(T_n)-g(\theta))\rightsquigarrow Dg(\theta)Z$. If $k=m=1$, $g'(\theta)=0$ and $g$ is twice differentiable at $\theta$, then $n(g(T_n)-g(\theta))\rightsquigarrow\frac12g''(\theta)Z^2$.
+\end{proposition}
+
+\begin{proof}
+Write $g(T_n)-g(\theta)=Dg(\theta)(T_n-\theta)+r(T_n-\theta)|T_n-\theta|$ with $r(h)\to0=r(0)$ as $h\to0$. Since $\sqrt n|T_n-\theta|=O_P(1)$ and $T_n\to\theta$ in probability, the remainder times $\sqrt n$ is $o_P(1)O_P(1)=o_P(1)$; apply the continuous mapping theorem and Slutsky's lemma. The second-order statement is the same argument with a second-order Taylor expansion and the scaling $n$.
+\end{proof}
+
+For the ratio of empirical means $g(a,b)=a/b$, $b\ne0$, the gradient is $(1/b,-a/b^2)$; this explains the covariance terms in the asymptotic variance of self-normalized importance sampling (Exercise~\ref{ex:4-4}). At a critical point the first-order law collapses. For $\Gauss(\mu,1)$ data and $g(\mu)=\mu^2$: at $\mu\ne0$, $\sqrt n(\overline X^2-\mu^2)\rightsquigarrow\Gauss(0,4\mu^2)$, while at $\mu=0$, $n\overline X^2\sim\chi^2_1$ exactly and $\sqrt n\,\overline X^2\to0$ in probability. A variance formula derived away from zero misrepresents uncertainty near the singular point.
+
+\section{The bootstrap}
+\label{sec:4-bootstrap}
+
+The nonparametric bootstrap approximates the sampling distribution of a statistic $T_n=T(X_1,\dots,X_n)$ by drawing $X_1^*,\dots,X_n^*$ with replacement from the empirical measure $\widehat P_n$ and recomputing $T_n^*=T(X_1^*,\dots,X_n^*)$. The asterisk denotes randomness of resampling conditional on the observed data; the conditional law of $T_n^*-T(\widehat P_n)$ estimates the law of $T_n-T(P)$. For a mean, $\E^*\overline X^*=\overline X$ and $\Var^*(\overline X^*)=n^{-2}\sum_i(X_i-\overline X)^2$, the plug-in estimate of $\Var(\overline X)$.
+
+For smooth (Hadamard-differentiable) functionals of the empirical measure with finite second moments, the bootstrap is consistent: the conditional law of $\sqrt n(T_n^*-T_n)$ converges to the same normal limit as $\sqrt n(T_n-T(P))$, in probability \citep[Chapter~23]{vandervaart1998}. Percentile intervals, bootstrap standard errors and studentized (bootstrap-$t$) intervals follow. Consistency can fail for nonsmooth functionals.
+
+\begin{proposition}[Bootstrap failure for the maximum]\label{prop:4-bootfail}
+Let $X_i$ be i.i.d.\ uniform on $[0,1]$ with maximum $M_n$. Then $n(1-M_n)\rightsquigarrow\mathrm{Exp}(1)$, but the bootstrap maximum satisfies $\Prob^*(M_n^*=M_n)=1-(1-\frac1n)^n\to1-e^{-1}$, so the bootstrap law of $n(M_n-M_n^*)$ has an atom of mass about $0.632$ at zero and does not converge to $\mathrm{Exp}(1)$.
+\end{proposition}
+
+\begin{proof}
+$\Prob(n(1-M_n)>t)=\Prob(M_n<1-t/n)=(1-t/n)^n\to e^{-t}$. Given the data (with no ties, which holds a.s.), $M_n^*=M_n$ unless all $n$ draws avoid the index of the maximum, which has conditional probability $(1-\frac1n)^n$.
+\end{proof}
+
+Resampling the right unit and checking regularity are both necessary. If the data are clusters (sampler runs, training seeds) rather than independent observations, resample whole clusters.
+
+\begin{bridge}{uncertainty for learned estimators}
+A score network is an $M$-estimator of the minimizer of a population denoising loss; under misspecification (every finite network class is misspecified) its target is a projection and its fluctuations are governed by a sandwich, not by an inverse information. Bootstrap and sandwich standard errors for reported metrics must resample the independent unit (training examples or seeds), not generated particles, and functionals such as maxima, minima over noise levels, or quantiles near the boundary of the support may need special treatment.
+\end{bridge}
+
+\begin{caution}
+A standard error computed from the inverse Fisher information is valid only under correct specification and regularity. Near a critical point of a transformation, the delta method gives a degenerate first-order limit; at the boundary of the parameter space, normal approximations fail.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item Uniform convergence of empirical risks plus a well-separated minimum gives consistency of approximate minimizers.
+\item Continuity and an integrable envelope on a compact parameter set give a uniform law of large numbers.
+\item $Z$-estimators: $\sqrt n(\hat\theta-\theta_*)\rightsquigarrow\Gauss(0,A^{-1}BA^{-\top})$; for a correct likelihood the sandwich is $I^{-1}$.
+\item Delta method: $\sqrt n(g(T_n)-g(\theta))\rightsquigarrow Dg\,Z$; at critical points the scaling and the limit change.
+\item The bootstrap is consistent for smooth functionals and can fail for extremes.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Chapters~3, 5 and~23]{vandervaart1998} prove the delta method, the consistency and asymptotic normality of $M$- and $Z$-estimators, and bootstrap consistency; \citet[Chapters~8--9]{wasserman2004} gives the bootstrap and parametric asymptotics at course level; \citet{efron1993} is a practical introduction to the bootstrap.
+
+\section*{Exercises}
+
+\begin{exercise}[Exact coverage can fail under a working variance]\label{ex:4-1}
+\lvl{A} Draw $n$ i.i.d.\ $\Gauss(\mu,4)$ data and fit a Gaussian mean model whose working variance is fixed at one. Compute the MLE of $\mu$, its true sampling variance, and the actual coverage of the nominal interval using $1.96/\sqrt n$. Construct an asymptotically valid replacement when the true variance is unknown.\sol{4-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:4-2}
+\lvl{A} For i.i.d.\ exponential data with rate $\lambda$, find the MLE, its asymptotic variance from the Fisher information, and an asymptotic $95\%$ confidence interval. Use the delta method to obtain the asymptotic law of the MLE of the mean $1/\lambda$.\sol{4-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:4-3}
+\lvl{A} In a bootstrap resample of size $n$, what is the probability that a given observation is not selected? What is the expected number of distinct observations in a resample, and its limit fraction as $n\to\infty$?\sol{4-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:4-4}
+\lvl{B} Let $(W_i,F_i)$ be i.i.d.\ with $\E W=\mu_W>0$, finite second moments, and $\mu=\E[WF]/\E W$. Use the delta method to show $\sqrt n\Bigl(\frac{\sum_iW_iF_i}{\sum_iW_i}-\mu\Bigr)\rightsquigarrow\Gauss\Bigl(0,\frac{\Var(W(F-\mu))}{\mu_W^2}\Bigr)$.\sol{4-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:4-5}
+\lvl{B} Let $X_i$ be i.i.d.\ with distribution function $F$, a unique median $m$, and a density $f$ continuous and positive at $m$. Show that a sample median $\hat m_n$ satisfies $\sqrt n(\hat m_n-m)\rightsquigarrow\Gauss\bigl(0,\frac1{4f(m)^2}\bigr)$, by computing $\Prob(\hat m_n\le m+t/\sqrt n)$ through a binomial CLT. Compare with the sample mean for Gaussian and Laplace data.\sol{4-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:4-6}
+\lvl{C} \emph{Heteroscedastic regression.} Let $(X_i,Y_i)$ be i.i.d.\ with $Y=X^\top\beta+\eps$, $\E[\eps\mid X]=0$, $\E[\eps^2\mid X]=\sigma^2(X)$, and $\Sigma=\E XX^\top$ nonsingular. Show that the least-squares estimator satisfies $\sqrt n(\hat\beta-\beta)\rightsquigarrow\Gauss(0,\Sigma^{-1}\Omega\Sigma^{-1})$ with $\Omega=\E[\sigma^2(X)XX^\top]$, give the sandwich estimator, and construct a one-dimensional example in which the homoscedastic formula $\bar\sigma^2\Sigma^{-1}$, $\bar\sigma^2=\E\sigma^2(X)$, underestimates the variance.\sol{4-6}
+\end{exercise}
+
+\chapter{Linear models and ridge regularization}
+\label{ch:5}
+
+The linear model is the one setting in which estimation, prediction and regularization can be analyzed exactly, and its lessons carry over to kernel methods and to linearized neural networks. Least squares is unbiased and, among linear unbiased estimators, has the smallest variance; but in directions where the design carries little information its variance explodes. Ridge regression trades a controlled bias for a reduction of variance, filter by filter in the eigenbasis of the design, and this trade-off is the template for all spectral regularization. This chapter analyzes least squares and ridge, measures model complexity by effective degrees of freedom, interprets ridge as a Bayesian posterior mean, and passes to kernel ridge regression.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item derive the least-squares estimator, its covariance and the Gauss--Markov theorem;
+\item compute the bias and variance of ridge regression in the eigenbasis of the design and prove that some $\lambda>0$ beats least squares;
+\item compute effective degrees of freedom and the optimism of the training error;
+\item identify ridge with a Gaussian posterior mean;
+\item write kernel ridge regression in dual form and connect it to Tikhonov regularization and kernel score matching.
+\end{itemize}
+\end{objectives}
+
+\section{Least squares and the Gauss--Markov theorem}
+\label{sec:5-ols}
+
+In the fixed-design linear model $Y=X\beta+\eps$ with $X\in\R^{n\times p}$ of rank $p$, $\E\eps=0$ and $\Cov(\eps)=\sigma^2I_n$, the least-squares estimator minimizes $\norm{Y-Xb}^2$ and solves the normal equations $X^\top X\hat\beta=X^\top Y$:
+\[
+\hat\beta=(X^\top X)^{-1}X^\top Y,\qquad\E\hat\beta=\beta,\qquad\Cov\hat\beta=\sigma^2(X^\top X)^{-1}.
+\]
+The fitted values $\hat Y=HY$ use the \emph{hat matrix} $H=X(X^\top X)^{-1}X^\top$, the orthogonal projection onto the column space of $X$ (PRE-05, Chapter~2).
+
+\begin{theorem}[Gauss--Markov]\label{thm:5-gm}
+For every linear unbiased estimator $\tilde\beta=CY$ of $\beta$, $\Cov\tilde\beta\succeq\Cov\hat\beta$.
+\end{theorem}
+
+\begin{proof}
+Unbiasedness for all $\beta$ means $CX=I$. Write $C=(X^\top X)^{-1}X^\top+D$; then $DX=0$, and $\Cov\tilde\beta=\sigma^2CC^\top=\sigma^2(X^\top X)^{-1}+\sigma^2DD^\top$, since the cross terms $(X^\top X)^{-1}X^\top D^\top=(X^\top X)^{-1}(DX)^\top$ vanish.
+\end{proof}
+
+If the errors are Gaussian, $\hat\beta\sim\Gauss(\beta,\sigma^2(X^\top X)^{-1})$, the residual sum of squares $\norm{Y-\hat Y}^2/\sigma^2\sim\chi^2_{n-p}$ independently of $\hat\beta$, and exact $t$ and $F$ inference follows. The in-sample prediction risk is $\frac1n\E\norm{X\hat\beta-X\beta}^2=\frac1n\sigma^2\tr H=\sigma^2p/n$: each parameter costs $\sigma^2/n$.
+
+\section{Ridge regression: bias and variance}
+\label{sec:5-ridge}
+
+For $\lambda>0$, \emph{ridge regression} minimizes $\norm{Y-Xb}^2+\lambda\norm b^2$; the solution exists and is unique even if $X^\top X$ is singular:
+\[
+\hat\beta_\lambda=(X^\top X+\lambda I)^{-1}X^\top Y .
+\]
+Let $X^\top X=\sum_j\eta_jv_jv_j^\top$ be an eigendecomposition with $\eta_j\ge0$ and orthonormal $v_j$, and write $\beta_j=\ip\beta{v_j}$.
+
+\begin{proposition}[Bias and variance of ridge]\label{prop:5-ridge}
+In the eigenbasis, the components of $\hat\beta_\lambda$ are uncorrelated with
+\[
+\E\ip{\hat\beta_\lambda}{v_j}-\beta_j=-\frac{\lambda}{\eta_j+\lambda}\beta_j,\qquad\Var\ip{\hat\beta_\lambda}{v_j}=\sigma^2\frac{\eta_j}{(\eta_j+\lambda)^2},
+\]
+so $\E\norm{\hat\beta_\lambda-\beta}^2=\sum_j\frac{\lambda^2\beta_j^2+\sigma^2\eta_j}{(\eta_j+\lambda)^2}$.
+\end{proposition}
+
+\begin{proof}
+$\E\hat\beta_\lambda=(X^\top X+\lambda I)^{-1}X^\top X\beta$, whose $j$th component is $\frac{\eta_j}{\eta_j+\lambda}\beta_j$. The covariance is $\sigma^2(X^\top X+\lambda I)^{-1}X^\top X(X^\top X+\lambda I)^{-1}$, diagonal in the eigenbasis with entries $\sigma^2\eta_j/(\eta_j+\lambda)^2$.
+\end{proof}
+
+Ridge acts as a \emph{spectral filter} $\eta\mapsto\eta/(\eta+\lambda)$: well-determined directions ($\eta_j\gg\lambda$) are barely changed, poorly determined ones are shrunk to zero. Null-space components ($\eta_j=0$) have bias $-\beta_j$ and variance zero: no amount of data along the existing design can recover them. If the loss is scaled by $1/n$, the coefficient in the inverse becomes $n\lambda$. The operator version of this filter is Tikhonov regularization (PRE-04, Proposition~5.18).
+
+\begin{theorem}[Ridge beats least squares for small $\lambda$]\label{thm:5-hk}
+If $X^\top X$ is nonsingular and $\beta\ne0$, then $\lambda\mapsto\E\norm{\hat\beta_\lambda-\beta}^2$ has negative derivative at $\lambda=0$; hence some $\lambda>0$ has strictly smaller mean squared error than least squares.
+\end{theorem}
+
+\begin{proof}
+Differentiate each term of Proposition~\ref{prop:5-ridge}: $\frac{\dd}{\dd\lambda}\frac{\lambda^2\beta_j^2+\sigma^2\eta_j}{(\eta_j+\lambda)^2}=\frac{2\eta_j(\lambda\beta_j^2-\sigma^2)}{(\eta_j+\lambda)^3}$, which at $\lambda=0$ equals $-2\sigma^2/\eta_j^2<0$.
+\end{proof}
+
+The optimal $\lambda$ depends on the unknown $\beta$, as in Example~\ref{exa:2-shrink}; with an orthogonal design $X^\top X=nI$ it is $\lambda_*=p\sigma^2/\norm\beta^2$ (Exercise~\ref{ex:5-3}).
+
+\section{Effective degrees of freedom and the choice of \texorpdfstring{$\lambda$}{lambda}}
+\label{sec:5-df}
+
+Ridge fitted values are $\hat Y_\lambda=H_\lambda Y$ with the \emph{smoother matrix} $H_\lambda=X(X^\top X+\lambda I)^{-1}X^\top$. Its \emph{effective degrees of freedom} are
+\[
+\mathrm{df}(\lambda)=\tr H_\lambda=\sum_j\frac{\eta_j}{\eta_j+\lambda},
+\]
+decreasing from $\rank X$ at $\lambda=0$ to $0$ as $\lambda\to\infty$.
+
+\begin{proposition}[Optimism of the training error]\label{prop:5-optimism}
+For a linear smoother $\hat Y=SY$ in the model $Y=\mu+\eps$, $\Cov\eps=\sigma^2I$, and an independent copy $Y'=\mu+\eps'$,
+\[
+\E\norm{Y'-\hat Y}^2=\E\norm{Y-\hat Y}^2+2\sigma^2\tr S .
+\]
+\end{proposition}
+
+\begin{proof}
+$\E\norm{Y'-\hat Y}^2-\E\norm{Y-\hat Y}^2=\E\norm{\eps'}^2-\E\norm\eps^2+2\E\ip{\eps-\eps'}{\hat Y}=2\E\ip\eps{S\eps}=2\sigma^2\tr S$, using independence of $\eps'$ and $\hat Y$.
+\end{proof}
+
+The training error underestimates the prediction error by $2\sigma^2\mathrm{df}/n$ per observation. Mallows' $C_p$ corrects for this, generalized cross-validation replaces it by a multiplicative factor, and leave-one-out cross-validation has the closed form $\frac1n\sum_i\bigl(\frac{Y_i-\hat Y_i}{1-(H_\lambda)_{ii}}\bigr)^2$ for linear smoothers. Choosing $\lambda$ on the same data used to report error requires the corrections of Chapter~\ref{ch:6}.
+
+\section{Ridge as a posterior mean}
+\label{sec:5-bayes}
+
+\begin{proposition}[Bayesian interpretation]\label{prop:5-bayesridge}
+If $\eps\sim\Gauss(0,\sigma^2I)$ and $\beta\sim\Gauss(0,\tau^2I)$ independently, then
+\[
+\beta\mid Y\sim\Gauss\bigl(\hat\beta_\lambda,\ \sigma^2(X^\top X+\lambda I)^{-1}\bigr),\qquad\lambda=\sigma^2/\tau^2 .
+\]
+\end{proposition}
+
+\begin{proof}
+The log posterior density is $-\frac1{2\sigma^2}\norm{Y-X\beta}^2-\frac1{2\tau^2}\norm\beta^2+\text{const}=-\frac1{2\sigma^2}\bigl(\beta^\top(X^\top X+\lambda I)\beta-2\beta^\top X^\top Y\bigr)+\text{const}$. Completing the square identifies a Gaussian with precision $(X^\top X+\lambda I)/\sigma^2$ and mean $(X^\top X+\lambda I)^{-1}X^\top Y$.
+\end{proof}
+
+The ridge penalty encodes a prior belief that coefficients are small; the posterior mean is the Bayes estimator under squared loss (Chapter~\ref{ch:8}), and the posterior covariance quantifies the remaining uncertainty, which is largest in poorly determined directions. Frequentist and Bayesian views agree on the estimator and differ in the interpretation of its spread.
+
+\section{Kernel ridge regression}
+\label{sec:5-kernel}
+
+Replace $x\mapsto x$ by a feature map $\phi:\mathcal X\to\mathcal H$ into a Hilbert space with kernel $k(x,x')=\ip{\phi(x)}{\phi(x')}$, and minimize $\sum_i(Y_i-\ip w{\phi(X_i)})^2+\lambda\norm w^2$. The minimizer lies in the span of the $\phi(X_i)$ (the representer theorem): any component orthogonal to the span increases the penalty without changing the fit. With $w=\sum_i\alpha_i\phi(X_i)$ and the Gram matrix $K_{ij}=k(X_i,X_j)$,
+\[
+\alpha=(K+\lambda I)^{-1}Y,\qquad\hat f(x)=\sum_i\alpha_ik(x,X_i),
+\]
+which follows from the \emph{push-through identity} $(\Phi^\top\Phi+\lambda I)^{-1}\Phi^\top=\Phi^\top(\Phi\Phi^\top+\lambda I)^{-1}$ (Exercise~\ref{ex:5-4}). The eigenvalues of $K/n$ approximate those of the integral operator of $k$, and the bias--variance analysis of Proposition~\ref{prop:5-ridge} becomes a spectral analysis in which the decay of the eigenvalues and the smoothness of the target (\emph{source conditions}) determine the rate (PRE-04, Chapter~9).
+
+\begin{bridge}{score estimation as regularized least squares}
+Score matching with a model that is linear in its parameters, such as an exponential family $\log p_\theta=\ip\theta{T}-A(\theta)$ or a kernel exponential family, has a quadratic objective $\frac12\theta^\top G\theta+\theta^\top b$, where $G$ and $b$ are expectations of derivatives of the features (Exercise~\ref{ex:5-6}). Its empirical version is a ridge-type linear system, and its error analysis follows the filter calculus of this chapter, with derivative features in place of plain features \citep{sriperumbudur2017}; PRE-04, Chapter~9 carries this out in a reproducing kernel Hilbert space.
+\end{bridge}
+
+\begin{caution}
+Ridge is not scale invariant: rescaling a column of $X$ changes how strongly its coefficient is penalized. Standardize features, or use a penalty adapted to the problem, before interpreting $\lambda$. And the in-sample prediction risk is not the out-of-sample risk under a different covariate distribution.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item Least squares is unbiased with covariance $\sigma^2(X^\top X)^{-1}$ and is best among linear unbiased estimators.
+\item Ridge applies the filter $\eta/(\eta+\lambda)$: bias $-\frac\lambda{\eta+\lambda}\beta_j$, variance $\sigma^2\frac{\eta_j}{(\eta_j+\lambda)^2}$; small $\lambda>0$ always helps.
+\item Effective degrees of freedom $\sum_j\eta_j/(\eta_j+\lambda)$ measure complexity; training error is optimistic by $2\sigma^2\mathrm{df}$.
+\item Ridge is the posterior mean under a Gaussian prior with $\lambda=\sigma^2/\tau^2$.
+\item Kernel ridge regression solves $(K+\lambda I)\alpha=Y$; score matching in linear-in-parameter models has the same structure.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Chapter~3]{hastie2009} treats least squares, ridge and degrees of freedom; \citet[Chapters~12--13]{wainwright2019} analyzes kernel ridge regression and reproducing kernel Hilbert spaces nonasymptotically; \citet{sriperumbudur2017} develops score matching for kernel exponential families.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:5-1}
+\lvl{A} For fixed $X^\top X=\diag(4,0)$, find the two expected ridge coefficients and their variances.\sol{5-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:5-2}
+\lvl{A} For $X^\top X$ with eigenvalues $(100,10,1,0.1)$, compute $\mathrm{df}(\lambda)$ for $\lambda\in\{0,1,10\}$ and identify which directions are effectively removed at $\lambda=10$.\sol{5-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:5-3}
+\lvl{B} For an orthogonal design $X^\top X=nI_p$, show that the ridge mean squared error is minimized at $\lambda_*=p\sigma^2/\norm\beta^2$, and compute the minimal risk. Compare it with the least-squares risk $p\sigma^2/n$.\sol{5-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:5-4}
+\lvl{B} Prove the push-through identity $(\Phi^\top\Phi+\lambda I)^{-1}\Phi^\top=\Phi^\top(\Phi\Phi^\top+\lambda I)^{-1}$ for a matrix $\Phi$ and $\lambda>0$, and use it to derive the dual form of kernel ridge regression for a finite-dimensional feature map. Which form is cheaper when $n\ll p$?\sol{5-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:5-5}
+\lvl{B} Show that the leave-one-out residual of a linear smoother $S=H_\lambda$ obtained by ridge regression equals $(Y_i-\hat Y_i)/(1-S_{ii})$.\sol{5-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:5-6}
+\lvl{C} \emph{Score matching in a quadratic exponential family.} Let $\log p_\theta(x)=\theta_1x+\theta_2x^2-A(\theta)$ on $\R$ with $\theta_2<0$, and let the Hyv\"arinen objective be $J(\theta)=\E_P[\frac12(\partial_x\log p_\theta(X))^2+\partial_x^2\log p_\theta(X)]$. (a) Show that $J$ is a quadratic function $\frac12\theta^\top G\theta+\theta^\top b$ and find $G,b$ in terms of the first two moments of $P$. (b) Show that the minimizer is the Gaussian with the mean and variance of $P$, and that the empirical minimizer coincides with the Gaussian MLE. (c) Explain why the empirical $G$ is singular for $n=1$ and how a ridge penalty $\frac\lambda2\norm\theta^2$ resolves this.\sol{5-6}
+\end{exercise}
+
+\chapter{Empirical risk minimization and uniform deviation bounds}
+\label{ch:6}
+
+An estimator chosen by minimizing an empirical risk over a class of functions is evaluated at a data-dependent point, so the law of large numbers for a fixed function does not apply to it. What controls its population risk is the largest deviation between empirical and population risks over the whole class. This chapter decomposes the excess risk into sampling, optimization and approximation errors, bounds the sampling term for finite classes by a union bound and for infinite classes by symmetrization and Rademacher complexity, upgrades expectation bounds to high-probability bounds with McDiarmid's inequality, and treats the statistics of validation after model selection.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item decompose the excess risk of an approximate empirical risk minimizer into sampling, optimization and approximation terms;
+\item bound uniform deviations over finite classes by Hoeffding's inequality and a union bound;
+\item prove the symmetrization inequality and compute Rademacher complexities of linear classes, including classes of derivative features;
+\item prove McDiarmid's bounded differences inequality and apply the contraction lemma;
+\item bound the error of model selection on an independent validation sample, and explain why reusing the same sample invalidates it.
+\end{itemize}
+\end{objectives}
+
+\section{Excess risk decomposition}
+\label{sec:6-erm}
+
+Let $\ell_f(z)\ge0$ be the loss of a candidate $f$ at observation $z$, $R(f)=P\ell_f$ the population risk and $R_n(f)=P_n\ell_f$ the empirical risk over a class $\mathcal F$.
+
+\begin{proposition}[Excess risk decomposition]\label{prop:6-decomp}
+If $R_n(\hat f)\le\inf_{\mathcal F}R_n+\eta$, then for any reference $f_0$ with finite risk,
+\[
+R(\hat f)-R(f_0)\le2\sup_{f\in\mathcal F}|R_n(f)-R(f)|+\eta+\Bigl(\inf_{f\in\mathcal F}R(f)-R(f_0)\Bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+For any $f\in\mathcal F$, $R(\hat f)\le R_n(\hat f)+\sup|R_n-R|\le R_n(f)+\eta+\sup|R_n-R|\le R(f)+\eta+2\sup|R_n-R|$. Subtract $R(f_0)$ and take the infimum over $f\in\mathcal F$.
+\end{proof}
+
+The three terms are the \emph{sampling} (estimation) error, the \emph{optimization} error and the \emph{approximation} error. Enlarging $\mathcal F$ decreases the last and increases the first; the rest of this chapter bounds the first.
+
+\begin{corollary}[Finite classes]\label{cor:6-finite}
+If $\ell_f\in[0,1]$ and $\mathcal F=\{f_1,\dots,f_M\}$ is fixed in advance, then with probability at least $1-\delta$,
+\[
+\sup_{f\in\mathcal F}|R_n(f)-R(f)|\le\sqrt{\frac{\log(2M/\delta)}{2n}} .
+\]
+\end{corollary}
+
+\begin{proof}
+Hoeffding's inequality (PRE-08, Theorem~2.13) gives $\Prob(|R_n(f_j)-R(f_j)|>u)\le2e^{-2nu^2}$ for each $j$; apply a union bound and solve $2Me^{-2nu^2}=\delta$.
+\end{proof}
+
+The price of choosing among $M$ candidates is only logarithmic in $M$. Squared score and divergence losses are unbounded, and require envelope or tail estimates before a concentration bound applies \citep{wainwright2019}.
+
+\section{Symmetrization and Rademacher complexity}
+\label{sec:6-rademacher}
+
+\begin{definition}[Rademacher complexity]\label{def:6-rademacher}
+Let $\eps_1,\dots,\eps_n$ be independent uniform signs, independent of the data. The \emph{empirical Rademacher complexity} of a class $\mathcal G$ of functions at $x_{1:n}$ and the \emph{Rademacher complexity} are
+\[
+\widehat{\mathfrak R}_n(\mathcal G)=\E_\eps\sup_{g\in\mathcal G}\frac1n\sum_{i=1}^n\eps_ig(x_i),\qquad\mathfrak R_n(\mathcal G)=\E\,\widehat{\mathfrak R}_n(\mathcal G)\big|_{x_{1:n}=X_{1:n}} .
+\]
+\end{definition}
+
+It measures how well the class can correlate with pure noise on the sample. We assume the suprema are measurable, as for finite or suitably separable classes.
+
+\begin{theorem}[Symmetrization]\label{thm:6-symm}
+For a class $\mathcal G$ with an integrable envelope, $\E\sup_g(P_ng-Pg)\le2\mathfrak R_n(\mathcal G)$ and $\E\sup_g(Pg-P_ng)\le2\mathfrak R_n(\mathcal G)$.
+\end{theorem}
+
+\begin{proof}
+Introduce an independent ghost sample $X'_1,\dots,X'_n$ with empirical measure $P_n'$, so that $Pg=\E'[P_n'g]$. Since a supremum of expectations is at most the expectation of the supremum,
+\[
+\E\sup_g(P_ng-Pg)=\E\sup_g\E'[P_ng-P_n'g]\le\E\sup_g\frac1n\sum_i\bigl(g(X_i)-g(X'_i)\bigr).
+\]
+Independently swapping each pair $(X_i,X'_i)$ with probability one half leaves the joint law unchanged and multiplies the $i$th difference by an independent uniform sign $\eps_i$. Hence the right side equals $\E\sup_g\frac1n\sum_i\eps_i(g(X_i)-g(X'_i))\le\E\sup_g\frac1n\sum_i\eps_ig(X_i)+\E\sup_g\frac1n\sum_i(-\eps_i)g(X'_i)=2\mathfrak R_n(\mathcal G)$, since $-\eps$ has the same law as $\eps$ and $X'$ as $X$. The second inequality follows by applying the first to $-\mathcal G$, whose Rademacher complexity is the same.
+\end{proof}
+
+This explains why independent signs appear in capacity estimates: the deviation of a class from its mean is controlled by its ability to fit random labels.
+
+\begin{proposition}[Linear classes]\label{prop:6-linear}
+Let $\phi:\mathcal X\to\mathcal H$ map into a Hilbert space and $\mathcal G_B=\{x\mapsto\ip w{\phi(x)}:\norm w\le B\}$. Then
+\[
+\widehat{\mathfrak R}_n(\mathcal G_B)=\frac Bn\E_\eps\Bigl\|\sum_i\eps_i\phi(x_i)\Bigr\|\le\frac Bn\Bigl(\sum_i\norm{\phi(x_i)}^2\Bigr)^{1/2},
+\]
+and if $\norm{\phi(x)}\le\kappa$ for all $x$, then $\mathfrak R_n(\mathcal G_B)\le B\kappa/\sqrt n$.
+\end{proposition}
+
+\begin{proof}
+For fixed signs, $\sup_{\norm w\le B}\ip w{\sum_i\eps_i\phi(x_i)}=B\norm{\sum_i\eps_i\phi(x_i)}$ by Cauchy--Schwarz with equality at the normalized vector (duality). By Jensen, $\E_\eps\norm{\sum_i\eps_i\phi(x_i)}\le(\E_\eps\norm{\sum_i\eps_i\phi(x_i)}^2)^{1/2}=(\sum_i\norm{\phi(x_i)}^2)^{1/2}$, since the cross terms $\E\eps_i\eps_j$ vanish for $i\ne j$.
+\end{proof}
+
+Combining with Theorem~\ref{thm:6-symm}, $\E\sup_{g\in\mathcal G_B}|P_ng-Pg|\le2B\kappa/\sqrt n$, because the class is symmetric. Replacing $\phi$ by a derivative evaluation feature, such as $\partial_{x_j}\phi(x)$ for a kernel feature map, keeps the argument and changes only the constant $\kappa$ to a bound on $\norm{\partial_{x_j}\phi(x)}$, which for a kernel equals $(\partial_{x_j}\partial_{x'_j}k(x,x')|_{x'=x})^{1/2}$ (Exercise~\ref{ex:6-4}).
+
+\section{High-probability bounds and contraction}
+\label{sec:6-mcdiarmid}
+
+\begin{theorem}[McDiarmid's bounded differences inequality]\label{thm:6-mcdiarmid}
+Let $X_1,\dots,X_n$ be independent and $F$ a function with $|F(x)-F(x')|\le c_i$ whenever $x,x'$ differ only in the $i$th coordinate. Then for $u\ge0$,
+\[
+\Prob\bigl(F(X)-\E F(X)\ge u\bigr)\le\exp\Bigl(-\frac{2u^2}{\sum_ic_i^2}\Bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+Let $\mathcal F_k=\sigma(X_1,\dots,X_k)$ and $D_k=\E[F\mid\mathcal F_k]-\E[F\mid\mathcal F_{k-1}]$, the increments of a Doob martingale. By independence and the freezing lemma, $\E[F\mid\mathcal F_k]=G_k(X_1,\dots,X_k)$ with $G_k(x_{1:k})=\E F(x_{1:k},X_{k+1:n})$, so conditionally on $\mathcal F_{k-1}$, $D_k$ lies in an interval $[a_k,a_k+c_k]$ whose endpoints $\inf_{x_k}G_k-G_{k-1}$, $\sup_{x_k}G_k-G_{k-1}$ are $\mathcal F_{k-1}$-measurable, and has conditional mean zero. Hoeffding's lemma applied conditionally gives $\E[e^{tD_k}\mid\mathcal F_{k-1}]\le e^{t^2c_k^2/8}$. Iterating with the tower property, $\E e^{t(F-\E F)}\le e^{t^2\sum_kc_k^2/8}$, and Markov's inequality with $t=4u/\sum_kc_k^2$ gives the bound.
+\end{proof}
+
+For a class of functions with values in $[0,1]$, $F=\sup_g(P_ng-Pg)$ changes by at most $1/n$ when one observation is replaced. Hence, with probability at least $1-\delta$,
+\begin{equation}\label{eq:6-hp}
+\sup_{g\in\mathcal G}(P_ng-Pg)\le2\mathfrak R_n(\mathcal G)+\sqrt{\frac{\log(1/\delta)}{2n}},
+\end{equation}
+and the same for $Pg-P_ng$. To bound the risk of an estimator one needs the complexity of the \emph{loss class} $\{\ell_f\}$, not of $\mathcal F$; for Lipschitz losses the two are related as follows.
+
+\begin{lemma}[Contraction]\label{lem:6-contraction}
+If $\varphi_i:\R\to\R$ are $L$-Lipschitz, then $\E_\eps\sup_{f\in\mathcal F}\sum_i\eps_i\varphi_i(f(x_i))\le L\,\E_\eps\sup_{f\in\mathcal F}\sum_i\eps_if(x_i)$.
+\end{lemma}
+
+The proof conditions on all signs but one and compares the two values of the remaining sign \citep[Lemma~26.9]{shalev2014}. For a loss $\ell(y,f(x))$ that is $L$-Lipschitz in its second argument, $\mathfrak R_n(\{\ell_f\})\le L\,\mathfrak R_n(\mathcal F)$, so for a ball of a linear class the sampling error of empirical risk minimization is of order $LB\kappa/\sqrt n$ (Exercise~\ref{ex:6-6}). The bounded-differences hypothesis needs checking for spatial score losses involving derivatives and unbounded Gaussian corruption labels. A linear score evaluated with a squared loss also produces a quadratic feature class, so the calculation for a linear class cannot simply be copied as a theorem about its squared loss.
+
+\section{Validation after model selection}
+\label{sec:6-validation}
+
+\begin{proposition}[Selection on a validation sample]\label{prop:6-validation}
+Suppose $M$ candidate estimators $\hat f_1,\dots,\hat f_M$ are trained on one dataset and evaluated on an independent validation sample of size $m$, with loss in $[0,1]$. Let $R_j$ be the population risk of $\hat f_j$ given the training data, $\widehat R_j$ its validation average and $\hat j=\argmin_j\widehat R_j$. With probability at least $1-\delta$,
+\[
+\max_j|\widehat R_j-R_j|\le\sqrt{\frac{\log(2M/\delta)}{2m}},\qquad R_{\hat j}-\min_jR_j\le2\sqrt{\frac{\log(2M/\delta)}{2m}} .
+\]
+\end{proposition}
+
+\begin{proof}
+Conditional on the training data, each candidate is a fixed function and the validation losses are i.i.d., so Corollary~\ref{cor:6-finite} applies conditionally. For $j_*=\argmin_jR_j$, $R_{\hat j}\le\widehat R_{\hat j}+u\le\widehat R_{j_*}+u\le R_{j_*}+2u$. The conditional probability bound holds for every training set, hence also unconditionally.
+\end{proof}
+
+If validation outcomes are repeatedly used to design new candidates, conditioning on training no longer fixes the class under comparison, and the guarantee is lost; the validation error of the final choice is then optimistically biased. A fresh test set, or a bound accounting for the adaptive procedure, is needed for the final report.
+
+\begin{bridge}{capacity bounds for score estimators}
+Statistical analyses of score estimation bound the error of a learned score by a sampling term controlled through Rademacher complexity or covering numbers of the score class, an approximation term, and an optimization term, exactly as in Proposition~\ref{prop:6-decomp}. Two features distinguish them from textbook regression: the loss involves spatial derivatives of the model, which changes the relevant feature norms (derivative-weighted capacity constants), and the regression labels $-Z/\sigma$ of denoising score matching are unbounded with variance $d/\sigma^2$, so bounded-differences arguments are replaced by truncation or sub-Gaussian concentration.
+\end{bridge}
+
+\begin{caution}
+A reported validation or test error is an unbiased estimate of risk only for a function fixed before the data used to compute it were seen. Selecting hyperparameters, early-stopping epochs or checkpoints on the test set turns it into a training set.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item Excess risk $\le2\sup|R_n-R|+$ optimization error $+$ approximation error.
+\item Finite classes: uniform deviation $\sqrt{\log(2M/\delta)/(2n)}$ for bounded losses.
+\item Symmetrization bounds expected uniform deviations by twice the Rademacher complexity; for a Hilbert ball it is at most $B\kappa/\sqrt n$.
+\item McDiarmid adds $\sqrt{\log(1/\delta)/(2n)}$ for a high-probability bound; contraction handles Lipschitz losses.
+\item Validation on an independent sample selects among $M$ models at cost $2\sqrt{\log(2M/\delta)/(2m)}$, provided it is not reused adaptively.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Chapters~4--5]{wainwright2019} develops uniform laws, Rademacher complexity and metric entropy; \citet[Chapters~26--28]{shalev2014} gives Rademacher-based generalization bounds at an introductory level; \citet{bartlett2002} is the original reference for Rademacher risk bounds; \citet[Chapter~6]{boucheron2013} proves the bounded differences inequality and its refinements.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:6-1}
+\lvl{A} An adaptive score estimator is chosen using the same samples on which its residual is evaluated. Explain why the fixed-function sample mean unbiasedness identity does not justify treating its reported error as unbiased.\sol{6-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:6-2}
+\lvl{A} For $M$ models and loss in $[0,1]$, bound the number of observations needed to make the uniform empirical-population deviation at most $\eps$ with probability $1-\delta$. Evaluate it for $M=100$, $\eps=0.01$, $\delta=0.05$.\sol{6-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:6-3}
+\lvl{B} \emph{Massart's lemma.} For a finite set $A\subset\R^n$, show $\E_\eps\max_{a\in A}\frac1n\sum_i\eps_ia_i\le\frac{\max_{a\in A}\norm a\sqrt{2\log|A|}}n$. Deduce $\mathfrak R_n(\mathcal G)\le\sqrt{2\log M/n}$ for a class of $M$ functions with values in $[-1,1]$.\sol{6-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:6-4}
+\lvl{B} Let $k(x,x')=\exp(-(x-x')^2/(2s^2))$ on $\R$ with feature map $\phi$, so that $\ip{\partial\phi(x)}{\partial\phi(x')}=\partial_x\partial_{x'}k(x,x')$. Compute $\norm{\phi(x)}$ and $\norm{\partial\phi(x)}$, and the resulting bound on the Rademacher complexity of $\{x\mapsto\ip w{\partial\phi(x)}:\norm w\le B\}$. How does it depend on the bandwidth $s$?\sol{6-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:6-5}
+\lvl{B} Use McDiarmid's inequality to show that $\Prob\bigl(\sup_x|\widehat F_n(x)-F(x)|\ge\E\sup_x|\widehat F_n(x)-F(x)|+u\bigr)\le e^{-2nu^2}$.\sol{6-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:6-6}
+\lvl{C} Let $\mathcal F=\{x\mapsto\ip w{\phi(x)}:\norm w\le B\}$ with $\norm{\phi(x)}\le\kappa$, and let the loss $\ell(y,t)\in[0,1]$ be $L$-Lipschitz in $t$. Show that an exact empirical risk minimizer $\hat f$ satisfies, with probability at least $1-\delta$,
+\[
+R(\hat f)-\inf_{\mathcal F}R\le\frac{4LB\kappa}{\sqrt n}+2\sqrt{\frac{\log(2/\delta)}{2n}} .
+\]
+\sol{6-6}
+\end{exercise}
+
+\chapter{Nonparametric estimation and minimax lower bounds}
+\label{ch:7}
+
+Without a parametric model, a density or its gradient must be estimated by local averaging, and the width of the averaging window trades bias against variance. Derivatives magnify local sampling noise: each spatial derivative costs a factor $h^{-2}$ in variance, which slows the rate. Are such rates improvable by a cleverer method? Minimax lower bounds answer this by showing that some pairs of laws are too close to be distinguished from $n$ observations, while their estimands differ. This chapter derives bias and variance of kernel estimators of densities and density derivatives, discusses the estimation of scores as ratios, and proves Le Cam's two-point lower bound.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item derive pointwise bias and variance bounds for kernel density estimators and choose the bandwidth;
+\item do the same for density-derivative estimators and explain the slower rate;
+\item bound the error of a ratio score estimator on a region where the density is bounded below;
+\item prove that the minimal sum of testing errors is $1-\TV$ and derive Le Cam's two-point lower bound;
+\item construct two-point lower bounds for parametric and nonparametric problems using KL tensorization and Pinsker's inequality.
+\end{itemize}
+\end{objectives}
+
+\section{Kernel density estimation}
+\label{sec:7-kde}
+
+Take i.i.d.\ $X_i$ with density $p$ on $\R^d$, a symmetric probability density $K$ (the kernel) and a bandwidth $h>0$, and define
+\[
+\hat p_h(x)=\frac1{nh^d}\sum_{i=1}^nK\Bigl(\frac{x-X_i}h\Bigr)=(K_h*\widehat P_n)(x),\qquad K_h(u)=h^{-d}K(u/h).
+\]
+Its mean is $K_h*p$: the estimator is unbiased for a smoothed density, not for $p$.
+
+\begin{theorem}[Bias and variance of the kernel density estimator]\label{thm:7-kde}
+Assume $\norm p_\infty\le M$, $p\in C^2$ with $\norm{D^2p}_{\op}\le L_2$, $\int|u|^2K(u)\dd u=\mu_2<\infty$ and $K\in L^2$. Then for every $x$,
+\[
+|\E\hat p_h(x)-p(x)|\le\tfrac12L_2\mu_2h^2,\qquad\Var\hat p_h(x)\le\frac{M\norm K_2^2}{nh^d}.
+\]
+Consequently the mean squared error is at most $\frac14L_2^2\mu_2^2h^4+\frac{M\norm K_2^2}{nh^d}$, minimized at $h\asymp n^{-1/(d+4)}$ with value of order $n^{-4/(d+4)}$.
+\end{theorem}
+
+\begin{proof}
+By the change of variables $z=x-hu$, $\E\hat p_h(x)=\int K(u)p(x-hu)\dd u$. Taylor's theorem gives $p(x-hu)=p(x)-h\ip{\nabla p(x)}u+\frac12h^2u^\top D^2p(\xi)u$; the first-order term integrates to zero by symmetry of $K$, and the remainder is at most $\frac12L_2h^2|u|^2$. For the variance, independence gives $\Var\hat p_h(x)=\frac1n\Var K_h(x-X)\le\frac1n\E K_h(x-X)^2=\frac1{nh^{2d}}\int K\bigl(\frac{x-z}h\bigr)^2p(z)\dd z\le\frac{Mh^d\norm K_2^2}{nh^{2d}}$. Minimizing $ah^4+b/(nh^d)$ over $h$ gives $h\propto n^{-1/(d+4)}$.
+\end{proof}
+
+The rate $n^{-4/(d+4)}$ deteriorates with dimension: this is the curse of dimensionality for nonparametric estimation. Higher smoothness and higher-order kernels improve the exponent to $n^{-2\beta/(2\beta+d)}$ for $\beta$-smooth densities \citep[Chapter~1]{tsybakov2009}.
+
+\section{Estimating derivatives and scores}
+\label{sec:7-derivative}
+
+For a differentiable kernel the derivative estimator is $\hat g_j(x)=\partial_j\hat p_h(x)=\frac1{nh^{d+1}}\sum_i(\partial_jK)\bigl(\frac{x-X_i}h\bigr)$.
+
+\begin{proposition}[Density-derivative estimator]\label{prop:7-derivative}
+Assume $\norm p_\infty\le M$, $p$ has bounded continuous derivatives through order three, $K$ is symmetric with $\mu_2<\infty$, $\partial_jK\in L^2$, and differentiation under the convolution is justified (e.g.\ for Gaussian $K$). Then
+\[
+|\E\hat g_j(x)-\partial_jp(x)|\le Ch^2,\qquad\Var\hat g_j(x)\le\frac{M\norm{\partial_jK}_2^2}{nh^{d+2}} .
+\]
+Balancing gives $h\asymp n^{-1/(d+6)}$ and pointwise mean squared error of order $n^{-4/(d+6)}$.
+\end{proposition}
+
+\begin{proof}
+$\E\hat g_j=\partial_j(K_h*p)=K_h*\partial_jp$, and the bias argument of Theorem~\ref{thm:7-kde} applies to $\partial_jp$, whose second derivatives are bounded. For the variance, discard the squared mean and change variables in $\frac1{nh^{2d+2}}\int|\partial_jK((x-z)/h)|^2p(z)\dd z$.
+\end{proof}
+
+The extra factor $h^{-2}$ relative to the density variance is the price of a derivative \citep{tsybakov2009}. The natural score estimator is the ratio $\hat s=\hat g/\hat p_h$, which raises a second problem: the denominator.
+
+\begin{proposition}[Ratio score estimator]\label{prop:7-ratio}
+At a point $x$ with $p(x)\ge m>0$, on the event $|\hat p_h(x)-p(x)|\le m/2$,
+\[
+\Bigl|\frac{\hat g(x)}{\hat p_h(x)}-\frac{\nabla p(x)}{p(x)}\Bigr|\le\frac2m|\hat g(x)-\nabla p(x)|+\frac{2|\nabla p(x)|}{m^2}|\hat p_h(x)-p(x)| .
+\]
+\end{proposition}
+
+\begin{proof}
+On the event, $\hat p_h(x)\ge m/2$. Write $\frac{\hat g}{\hat p}-\frac{\nabla p}{p}=\frac{\hat g-\nabla p}{\hat p}+\nabla p\frac{p-\hat p}{\hat pp}$ and bound $1/\hat p\le2/m$ and $1/(\hat pp)\le2/m^2$.
+\end{proof}
+
+This is a deterministic conditional bound. A mean-squared score guarantee must also treat the complement event and the tails of $p$, where $m$ is not bounded below: choices include truncating the denominator and using a density-weighted risk $\E_p|\hat s-\nabla\log p|^2$ with a separate tail argument. A pointwise bound becomes uniform only after a uniform estimation argument over $x$. For a Gaussian kernel, $\hat s=\nabla\log\hat p_h$ is the score of the Gaussian-smoothed empirical measure, i.e.\ the empirical Tweedie denoiser of Exercise~\ref{ex:1-6}; it is biased towards the score of $p*\Gauss(0,h^2I)$ (Exercise~\ref{ex:7-4}).
+
+\section{Minimax lower bounds}
+\label{sec:7-lecam}
+
+\begin{definition}[Minimax risk]\label{def:7-minimax}
+For a class $\mathcal P$, an estimand $\theta(P)$ in a metric space $(\Theta,d)$, and a loss $d^2$, the \emph{minimax risk} is $\mathfrak M_n=\inf_{\hat\theta}\sup_{P\in\mathcal P}\E_P\,d(\hat\theta,\theta(P))^2$, the infimum over all estimators based on $n$ observations.
+\end{definition}
+
+An upper bound on $\mathfrak M_n$ comes from one estimator; a lower bound must hold for all estimators. The reduction is to testing.
+
+\begin{lemma}[Optimal testing error]\label{lem:7-testing}
+For laws $P_0,P_1$ and tests $\varphi\in[0,1]$, $\inf_\varphi\bigl[P_0\varphi+P_1(1-\varphi)\bigr]=1-\TV(P_0,P_1)$.
+\end{lemma}
+
+\begin{proof}
+With densities $p_0,p_1$ relative to $P_0+P_1$, $P_0\varphi+P_1(1-\varphi)=1-\int\varphi(p_1-p_0)\ge1-\int(p_1-p_0)_+=1-\TV(P_0,P_1)$, with equality for $\varphi=\ind\{p_1>p_0\}$.
+\end{proof}
+
+\begin{theorem}[Le Cam's two-point bound]\label{thm:7-lecam}
+If $P_0,P_1\in\mathcal P$ and $d(\theta(P_0),\theta(P_1))\ge\Delta$, then for every estimator,
+\[
+\max_{j=0,1}\E_{P_j}d(\hat\theta,\theta_j)^2\ge\frac{\Delta^2}8\bigl(1-\TV(P_0,P_1)\bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+Convert $\hat\theta$ into the test $\varphi=\ind\{d(\hat\theta,\theta_1)<d(\hat\theta,\theta_0)\}$ that chooses the nearer candidate. If $\varphi=1$, the triangle inequality gives $d(\hat\theta,\theta_0)\ge\Delta/2$; if $\varphi=0$, $d(\hat\theta,\theta_1)\ge\Delta/2$. Hence
+\[
+\max_j\E_jd(\hat\theta,\theta_j)^2\ge\frac12\Bigl(\frac{\Delta^2}4P_0\varphi+\frac{\Delta^2}4P_1(1-\varphi)\Bigr)\ge\frac{\Delta^2}8\bigl(1-\TV(P_0,P_1)\bigr)
+\]
+by Lemma~\ref{lem:7-testing}.
+\end{proof}
+
+For an i.i.d.\ experiment, insert the product laws $P_j^{\otimes n}$. Total variation of products is awkward, but KL divergence adds over independent coordinates, $\KL(P_0^{\otimes n}\|P_1^{\otimes n})=n\KL(P_0\|P_1)$ (PRE-08, Exercise~4.4), and Pinsker's inequality $\TV\le\sqrt{\KL/2}$ (PRE-03, Theorem~4.8) converts back. The strategy is to choose two laws whose estimands differ as much as possible while $n\KL(P_0\|P_1)$ stays bounded.
+
+\begin{example}[Normal mean]\label{exa:7-normal}
+With unit variance, $\theta_0=0$ and $\theta_1=c/\sqrt n$, the product KL is $c^2/2$, so $\TV\le c/2$ and every estimator has $\max_j\E_j(\hat\theta-\theta_j)^2\ge\frac{c^2}{8n}(1-\frac c2)$ for $0<c<2$. The sample mean has risk $1/n$, so the rate $n^{-1}$ is sharp in this model \citep{tsybakov2009}.
+\end{example}
+
+The same construction with a localized bump gives nonparametric rates. To estimate $p(x_0)$ for $\beta$-smooth densities, take $p_1=p_0+\gamma h^\beta\psi((x-x_0)/h)$ with a smooth zero-mean bump $\psi$: the estimands differ by order $h^\beta$, while $\KL(p_0\|p_1)\asymp h^{2\beta}h^d$, so $n\KL$ stays bounded when $h\asymp n^{-1/(2\beta+d)}$, and the lower bound is of order $h^{2\beta}=n^{-2\beta/(2\beta+d)}$, matching the kernel estimator. For derivatives the separation becomes $h^{\beta-1}$ and the rate $n^{-2(\beta-1)/(2\beta+d)}$ (Exercise~\ref{ex:7-6}). Lower bounds over whole function classes in integrated losses use many hypotheses (Fano's or Assouad's method, \citealp[Chapter~2]{tsybakov2009}).
+
+\begin{bridge}{minimax theory for score estimation}
+Kernel calculations of this chapter give pointwise bias and variance of score estimators, and the two-point method gives lower bounds in simple experiments. A minimax theorem for a score estimator, for instance in a reproducing kernel Hilbert space, additionally needs a specified class of densities, a loss (often the density-weighted score error that enters KL bounds for diffusion samplers), a lower-bound construction for that class, and a matching upper bound. Derivatives cost two powers of the bandwidth in variance, which is why score estimation is statistically harder than density estimation in the same smoothness class.
+\end{bridge}
+
+\begin{caution}
+A bandwidth-balancing calculation gives an upper bound for one estimator; it says nothing about whether another method could do better. Only a lower bound for the same class and loss establishes the optimal rate.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item Kernel density estimation: bias $O(h^2)$, variance $O(1/(nh^d))$, rate $n^{-4/(d+4)}$.
+\item Each derivative costs $h^{-2}$ in variance: derivative rate $n^{-4/(d+6)}$; ratio score estimators need a lower bound on the density.
+\item The best sum of testing errors is $1-\TV$; Le Cam: risk $\ge\frac{\Delta^2}8(1-\TV)$.
+\item KL tensorizes over i.i.d.\ samples and Pinsker converts it to total variation; local perturbations of size $n^{-1/2}$ (parametric) or bumps of width $n^{-1/(2\beta+d)}$ (nonparametric) give sharp lower bounds.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Chapters~1--2]{tsybakov2009} develops kernel estimators and minimax lower bounds (Le Cam, Fano, Assouad); \citet[Chapters~13--15]{wainwright2019} covers nonparametric least squares and minimax lower bounds; \citet[Chapters~20--21]{wasserman2004} gives an introduction to smoothing.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:7-1}
+\lvl{A} Balance variance $1/(nh^{d+2k})$ with squared bias $h^{2r}$ for a derivative of order $k$ under smoothness that supplies the stated bias. Give the resulting bandwidth and exponent.\sol{7-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:7-2}
+\lvl{A} Let $p=\Gauss(0,1)$ on $\R$ and $K$ the standard Gaussian kernel. Show that $\E\hat p_h=\Gauss(0,1+h^2)$ exactly, compute the bias at $x=0$, and compare it with the leading term $\frac12h^2p''(0)\mu_2$.\sol{7-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:7-3}
+\lvl{A} Use Le Cam's method with $p_0=\frac12$ and $p_1=\frac12+c/\sqrt n$ to show that every estimator of a Bernoulli parameter has worst-case squared risk of order at least $1/n$ near $\frac12$. (Use $\KL(\mathrm{Ber}(p)\|\mathrm{Ber}(q))\le\frac{(p-q)^2}{q(1-q)}$.)\sol{7-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:7-4}
+\lvl{B} For $p=\Gauss(0,1)$ and the Gaussian kernel, compute $\nabla\log(K_h*p)$ and the bias $\nabla\log(K_h*p)-\nabla\log p$. Show that the bias is $O(h^2)$ locally uniformly but grows linearly in $|x|$.\sol{7-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:7-5}
+\lvl{B} Optimize the constant $c$ in Example~\ref{exa:7-normal} to obtain the best lower bound of the form $\kappa/n$ from this construction, and compare $\kappa$ with the risk of the sample mean.\sol{7-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:7-6}
+\lvl{C} \emph{Lower bound for derivative estimation.} On $\R$, let $p_0$ be a smooth density bounded below by $m>0$ near $x_0$ and $\psi$ a smooth function with compact support, $\int\psi=0$ and $\psi'(0)=1$. For $p_1(x)=p_0(x)+\gamma h^\beta\psi((x-x_0)/h)$ with small $\gamma>0$, show that $p_1$ is a density, $|p_1'(x_0)-p_0'(x_0)|=\gamma h^{\beta-1}$, and $\KL(p_1\|p_0)\le Ch^{2\beta+1}$. Deduce the lower bound $n^{-2(\beta-1)/(2\beta+1)}$ for estimating $p'(x_0)$ over a class containing such perturbations.\sol{7-6}
+\end{exercise}
+
+\chapter{Bayesian inference and decision theory}
+\label{ch:8}
+
+In the Bayesian approach the parameter is random, with a prior law, and inference is conditioning: the posterior is the conditional law of the parameter given the data, and predictions integrate over it. Decisions then minimize posterior expected loss, which gives the posterior mean for squared error, the median for absolute error and quantiles for asymmetric losses. A conditional generative model is, in this language, a sampler from a posterior or posterior predictive law, and evaluating it requires criteria that reward the right distribution rather than the right point. This chapter develops conjugate posteriors, predictive distributions, Bayes decisions, proper scoring rules, the connection between Bayes and minimax rules, and the large-sample agreement of Bayesian and frequentist inference in regular models.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item compute posteriors in beta--binomial and Gaussian conjugate models, and posterior predictive laws;
+\item explain why plug-in prediction loses the dependence between future observations;
+\item derive Bayes decisions for squared, absolute, pinball and zero--one losses;
+\item use proper scoring rules to evaluate probabilistic predictions, and explain why squared error of a posterior draw is not one;
+\item obtain minimax estimators from Bayes rules with constant risk, and state the Bernstein--von Mises theorem and its limits.
+\end{itemize}
+\end{objectives}
+
+\section{Posterior distributions and conjugacy}
+\label{sec:8-posterior}
+
+In a Bayesian model a parameter $\Theta$ is drawn from a prior $\Pi$ and, given $\Theta=\theta$, the data $X$ from $P_\theta$ with density $p_\theta$. The posterior is the regular conditional law of $\Theta$ given $X$ (PRE-08, Section~4.4). When the evidence $p(x)=\int p_\theta(x)\Pi(\dd\theta)$ is positive and finite,
+\[
+\Pi(\dd\theta\mid x)=\frac{p_\theta(x)\,\Pi(\dd\theta)}{p(x)} .
+\]
+A prior family is \emph{conjugate} if the posterior stays in the family.
+
+\begin{proposition}[Beta--binomial model]\label{prop:8-beta}
+For $n$ i.i.d.\ Bernoulli($p$) observations with $s$ successes and prior $\mathrm{Beta}(a,b)$, $a,b>0$, the posterior is $\mathrm{Beta}(a+s,b+n-s)$, with mean and variance
+\[
+\E[p\mid X]=\frac{a+s}{a+b+n},\qquad\Var(p\mid X)=\frac{uv}{(u+v)^2(u+v+1)},\quad u=a+s,\ v=b+n-s .
+\]
+\end{proposition}
+
+\begin{proof}
+The posterior density is proportional to $p^{a-1}(1-p)^{b-1}\cdot p^s(1-p)^{n-s}$, the $\mathrm{Beta}(u,v)$ kernel. With the beta integral $B(u,v)=\int_0^1p^{u-1}(1-p)^{v-1}\dd p$, integration by parts gives $B(u+1,v)=\frac u{u+v}B(u,v)$. Hence $\E p=\frac{B(u+1,v)}{B(u,v)}=\frac u{u+v}$, and applying the ratio twice, $\E p^2=\frac{u(u+1)}{(u+v)(u+v+1)}$; subtract the squared mean.
+\end{proof}
+
+The posterior mean $\frac{a+b}{a+b+n}\cdot\frac a{a+b}+\frac n{a+b+n}\cdot\frac sn$ interpolates between the prior mean and the sample proportion with weights $a+b$ (the prior's effective sample size) and $n$ \citep{wasserman2004}.
+
+\begin{proposition}[Gaussian mean]\label{prop:8-gauss}
+If $\Theta\sim\Gauss(\mu_0,\tau^2)$ and $X_1,\dots,X_n\mid\Theta\sim\Gauss(\Theta,\sigma^2)$ i.i.d., then
+\[
+\Theta\mid X\sim\Gauss(m_n,v_n),\qquad\frac1{v_n}=\frac1{\tau^2}+\frac n{\sigma^2},\qquad m_n=v_n\Bigl(\frac{\mu_0}{\tau^2}+\frac{n\overline X}{\sigma^2}\Bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+The log posterior is $-\frac{(\theta-\mu_0)^2}{2\tau^2}-\frac{\sum_i(X_i-\theta)^2}{2\sigma^2}+\text{const}$, a quadratic in $\theta$ with coefficient $-\frac12(\frac1{\tau^2}+\frac n{\sigma^2})$ of $\theta^2$ and $\frac{\mu_0}{\tau^2}+\frac{n\overline X}{\sigma^2}$ of $\theta$; complete the square.
+\end{proof}
+
+Precisions add, and the posterior mean is the precision-weighted average of prior mean and data; the multivariate version is Gaussian conditioning (PRE-05, Theorem~8.3), and with a linear model it is ridge regression (Proposition~\ref{prop:5-bayesridge}).
+
+\section{Predictive distributions}
+\label{sec:8-predictive}
+
+The \emph{posterior predictive} law of a future observation $Y$, conditionally independent of $X$ given $\Theta$, is $p(y\mid x)=\int p_\theta(y)\Pi(\dd\theta\mid x)$. Predictions integrate over the posterior; replacing $\Theta$ by a point estimate can preserve the mean while losing the dependence that the shared unknown parameter induces.
+
+\begin{proposition}[Predictive dependence]\label{prop:8-predictive}
+Let $Y_1,Y_2$ be future observations, conditionally i.i.d.\ given $\Theta$ and independent of $X$ given $\Theta$, with conditional mean $\mu(\Theta)$. Then, given $X$,
+\[
+\Cov(Y_1,Y_2\mid X)=\Var(\mu(\Theta)\mid X).
+\]
+\end{proposition}
+
+\begin{proof}
+By the law of total covariance conditional on $X$, $\Cov(Y_1,Y_2\mid X)=\E[\Cov(Y_1,Y_2\mid\Theta,X)\mid X]+\Cov(\E[Y_1\mid\Theta,X],\E[Y_2\mid\Theta,X]\mid X)$. The first term vanishes by conditional independence and the second is $\Var(\mu(\Theta)\mid X)$.
+\end{proof}
+
+For two future Bernoulli trials the predictive covariance is $\Var(p\mid X)$. Replacing $p$ by its posterior mean yields the same one-step success probability but predicts zero covariance for the pair. At a uniform posterior, the exact probability of two successes is $\E p^2=\frac13$, while the plug-in gives $\frac14$ (Exercise~\ref{ex:8-1}). For the Gaussian mean, the predictive law of a new observation is $\Gauss(m_n,\sigma^2+v_n)$: wider than the plug-in $\Gauss(m_n,\sigma^2)$ by the posterior uncertainty. Posterior prediction can therefore expose errors invisible to a conditional-mean check.
+
+\section{Bayes decisions}
+\label{sec:8-decisions}
+
+For a decision rule $\delta(X)$ and loss $L(\theta,a)$, the frequentist risk is $R(\theta,\delta)=\E_\theta L(\theta,\delta(X))$, and the \emph{Bayes risk} under a prior $\Pi$ is $r(\Pi,\delta)=\int R(\theta,\delta)\Pi(\dd\theta)$.
+
+\begin{theorem}[Bayes rules minimize posterior expected loss]\label{thm:8-bayes}
+Suppose $L\ge0$ and that for almost every $x$ there is an action $\delta_\Pi(x)$ minimizing the posterior expected loss $a\mapsto\int L(\theta,a)\Pi(\dd\theta\mid x)$, chosen measurably in $x$. Then $\delta_\Pi$ minimizes $r(\Pi,\cdot)$ over all decision rules.
+\end{theorem}
+
+\begin{proof}
+By Fubini's theorem (all integrands are nonnegative), $r(\Pi,\delta)=\E\,L(\Theta,\delta(X))=\E\bigl[\E[L(\Theta,\delta(X))\mid X]\bigr]=\int\Bigl(\int L(\theta,\delta(x))\Pi(\dd\theta\mid x)\Bigr)p(x)\dd x$, and the inner integral is minimized pointwise by $\delta_\Pi(x)$.
+\end{proof}
+
+\begin{proposition}[Bayes actions for standard losses]\label{prop:8-actions}
+Let $\Theta$ be real with posterior distribution function $F$ given $X=x$.
+\begin{enumerate}[(a)]
+\item Squared error $L=(\theta-a)^2$ with finite posterior variance: the posterior mean.
+\item Absolute error $L=|\theta-a|$ with finite posterior mean: any posterior median.
+\item Pinball loss $L_\tau(\theta,a)=(\theta-a)(\tau-\ind\{\theta<a\})$, $\tau\in(0,1)$: any $a$ with $F(a-)\le\tau\le F(a)$, a posterior $\tau$-quantile.
+\item Zero--one loss $\ind\{\theta\ne a\}$ for discrete $\Theta$: a posterior mode.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) is PRE-08, Theorem~4.6 (the conditional mean as an $L^2$ projection). For (c), $\phi(a)=\E[L_\tau(\Theta,a)\mid x]$ is convex in $a$, with right derivative $\phi'_+(a)=F(a)-\tau$ and left derivative $\phi'_-(a)=F(a-)-\tau$ (differentiate $(\theta-a)\tau$ and $-(\theta-a)\ind\{\theta<a\}$ under the integral). A convex function is minimized where $\phi'_-(a)\le0\le\phi'_+(a)$, i.e.\ $F(a-)\le\tau\le F(a)$. Absolute error is twice the pinball loss with $\tau=\frac12$, which gives (b). For (d), the posterior expected loss is $1-\Prob(\Theta=a\mid x)$.
+\end{proof}
+
+A conditional generator can therefore be accurate for the posterior-mean decision while giving poor tail decisions or predictive intervals; the choice of a benchmark loss is part of the statistical problem. A posterior \emph{draw} serves a different purpose: it represents uncertainty. If $\widetilde\Theta$ is an independent draw from the posterior given $X$, then
+\[
+\E[(\Theta-\widetilde\Theta)^2\mid X]=2\Var(\Theta\mid X),
+\]
+twice the risk of the posterior mean. An evaluation that rewards only low squared error therefore penalizes an exact probabilistic generator in favour of a point estimator.
+
+\paragraph{Proper scoring rules.} To evaluate a predictive \emph{distribution} $Q$ against an outcome $y$, use a score $S(Q,y)$ (lower is better) that is \emph{proper}: $\E_{Y\sim P}S(P,Y)\le\E_{Y\sim P}S(Q,Y)$ for all $Q$, so that reporting the true law is optimal. The logarithmic score $-\log q(y)$ is proper, because the excess expected score is $\KL(P\|Q)\ge0$; the Brier score for binary outcomes and the continuous ranked probability score $\mathrm{CRPS}(Q,y)=\E_Q|Z-y|-\frac12\E_Q|Z-Z'|$ (with $Z,Z'$ independent from $Q$) are also proper and can be estimated from samples of a generator \citep{gneiting2007}. Squared error of a single draw is not.
+
+\section{Bayes, minimax and large samples}
+\label{sec:8-minimax}
+
+\begin{proposition}[Constant-risk Bayes rules are minimax]\label{prop:8-minimax}
+If $\delta_\Pi$ is a Bayes rule for $\Pi$ and its risk $R(\theta,\delta_\Pi)$ is constant in $\theta$, then $\delta_\Pi$ is minimax.
+\end{proposition}
+
+\begin{proof}
+For any $\delta$, $\sup_\theta R(\theta,\delta)\ge r(\Pi,\delta)\ge r(\Pi,\delta_\Pi)=\sup_\theta R(\theta,\delta_\Pi)$, the last equality because the risk is constant.
+\end{proof}
+
+For a Bernoulli parameter, the Bayes rule for the $\mathrm{Beta}(\frac{\sqrt n}2,\frac{\sqrt n}2)$ prior has constant risk, so it is minimax for squared error, while the sample proportion is not (Exercise~\ref{ex:8-4}).
+
+In regular parametric models with a prior density positive and continuous at the true $\theta_0$, the posterior concentrates at rate $n^{-1/2}$ and is asymptotically normal: the \emph{Bernstein--von Mises theorem} states that
+\[
+\TV\Bigl(\Pi(\cdot\mid X_{1:n}),\ \Gauss\bigl(\hat\theta_n,\tfrac1nI(\theta_0)^{-1}\bigr)\Bigr)\to0\quad\text{in probability},
+\]
+with $\hat\theta_n$ an efficient estimator such as the MLE \citep[Chapter~10]{vandervaart1998}. Bayesian credible sets are then asymptotically frequentist confidence sets, and the prior is forgotten. The agreement fails in high or infinite dimension, at the boundary of the parameter space, and under misspecification: the posterior then concentrates around the KL projection with spread given by the inverse curvature $-A^{-1}/n$ rather than the sandwich of Theorem~\ref{thm:4-mle}, so credible sets can have the wrong frequentist coverage (Exercise~\ref{ex:8-6}).
+
+\begin{bridge}{conditional generators as posterior samplers}
+A diffusion model conditioned on a measurement is meant to sample a posterior; its quality is a statement about a distribution. Point metrics (squared error of a draw, PSNR) rank the posterior mean above an exact sampler. Proper scoring rules, posterior moments compared with an analytic reference, and calibration of credible sets (Chapter~\ref{ch:9}) evaluate the sampler for what it is supposed to do. Predictive dependence, as in Proposition~\ref{prop:8-predictive}, is visible only when several outputs for the same input are examined jointly.
+\end{bridge}
+
+\begin{caution}
+A posterior mean, a posterior median and a posterior draw are different objects and answer different decision problems. Reporting the squared error of generated samples as if they were point estimates mixes them up.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item Posterior $\propto$ likelihood $\times$ prior; in conjugate models it is explicit, and posterior means interpolate between prior and data.
+\item Predictive laws integrate over the posterior; plug-in prediction loses the covariance $\Var(\mu(\Theta)\mid X)$.
+\item Bayes actions: mean (squared), median (absolute), quantile (pinball), mode (zero--one); a posterior draw has twice the squared risk of the mean.
+\item Proper scoring rules (log score, CRPS) evaluate distributions; constant-risk Bayes rules are minimax.
+\item Bernstein--von Mises: in regular models the posterior is asymptotically $\Gauss(\hat\theta,I^{-1}/n)$; this fails under misspecification and in nonparametric settings.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet[Chapter~11]{wasserman2004} and \citet[Chapters~1 and~3]{bickel2015} cover Bayesian inference and decision theory; \citet[Chapters~4--5]{lehmann1998} treat Bayes and minimax estimation; \citet[Chapter~10]{vandervaart1998} proves the Bernstein--von Mises theorem; \citet{gneiting2007} reviews proper scoring rules.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:8-1}
+\lvl{A} Under a $\operatorname{Beta}(2,3)$ posterior, compute the probability of two successes in two future Bernoulli trials. Compare it to using a fixed success probability equal to the posterior mean.\sol{8-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:8-2}
+\lvl{A} In Proposition~\ref{prop:8-gauss} with $\mu_0=0$, $\tau^2=1$, $\sigma^2=1$, $n=4$ and $\overline X=1$, compute the posterior, a central $95\%$ credible interval, and the posterior predictive law of a fifth observation.\sol{8-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:8-3}
+\lvl{A} For the $\mathrm{Beta}(2,3)$ posterior, whose distribution function is $F(x)=6x^2-8x^3+3x^4$ on $[0,1]$, find the Bayes actions under squared error, absolute error (numerically) and zero--one loss in the sense of the posterior mode.\sol{8-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:8-4}
+\lvl{B} Show that $\delta(S)=\frac{S+\sqrt n/2}{n+\sqrt n}$ is the Bayes rule for squared error under the $\mathrm{Beta}(\frac{\sqrt n}2,\frac{\sqrt n}2)$ prior, that its risk equals $\frac1{4(\sqrt n+1)^2}$ for every $p$, and conclude that it is minimax. Compare with $\sup_pR(p,S/n)$.\sol{8-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:8-5}
+\lvl{B} (a) Show that the Brier score $S(q,y)=(y-q)^2$ for binary $y$ and forecast probability $q$ is proper. (b) For a real outcome $Y\sim P$, compare the expected squared error of a point forecast at the mean with that of a single draw from $P$, and conclude that squared error of a draw is not a proper score for distributions.\sol{8-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:8-6}
+\lvl{C} \emph{Credible intervals under misspecification.} Data are i.i.d.\ $\Gauss(\mu,4)$, but the working model is $\Gauss(\theta,1)$ with a flat prior. Find the posterior, the coverage of the $95\%$ credible interval for $\mu$, and explain the discrepancy with Theorem~\ref{thm:4-mle}. With the correct variance and a $\Gauss(0,1)$ prior, show that the total variation distance between the posterior and $\Gauss(\overline X,\sigma^2/n)$ tends to zero.\sol{8-6}
+\end{exercise}
+
+\chapter{Statistics of simulation: importance sampling, score matching, and calibration}
+\label{ch:9}
+
+A generative pipeline involves at least three sample sizes: the number $n$ of training examples, the number of numerical steps $1/h$ of a sampler, and the number $N$ of generated particles. Each produces its own kind of error, and statistical statements must say which one they control. This chapter applies the tools of the course to three recurring tasks: analyzing self-normalized importance sampling, whose ratio form produces a finite-sample bias; recognizing denoising score matching as a regression problem whose population minimizer is the smoothed score; and evaluating conditional samplers, by designing replications correctly and by calibration tests in a model whose posterior is known.
+
+\begin{objectives}
+After this chapter you should be able to:
+\begin{itemize}
+\item derive the bias and the asymptotic variance of self-normalized importance sampling;
+\item show that denoising score matching identifies the smoothed score and compute its irreducible loss;
+\item identify replication units and decompose the variance of a nested simulation experiment;
+\item prove rank uniformity in simulation-based calibration and compute its reference distribution;
+\item compute conditional coverage of misdispersed samplers and explain the limits of aggregate calibration diagnostics.
+\end{itemize}
+\end{objectives}
+
+\section{Self-normalized importance sampling with finitely many particles}
+\label{sec:9-snis}
+
+Let $X_i\sim Q$ be i.i.d., $w\ge0$ an unnormalized importance weight with $Qw>0$, and let the target be $\mu=Q(wf)/Qw$. The self-normalized estimator $\hat\mu_N=\sum_iw(X_i)f(X_i)/\sum_iw(X_i)$ is a ratio of unbiased estimators, and a finite-sample ratio is generally biased.
+
+\begin{proposition}[Bias and fluctuations of the ratio estimator]\label{prop:9-snis}
+If $w$ and $f$ are bounded and $w$ has a positive essential lower bound, then
+\[
+\E\hat\mu_N-\mu=\frac{\mu\Var_Q(w)-\Cov_Q(wf,w)}{N(Qw)^2}+O(N^{-3/2}),\]\[\sqrt N(\hat\mu_N-\mu)\rightsquigarrow\Gauss\Bigl(0,\frac{\Var_Q(w(f-\mu))}{(Qw)^2}\Bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+Let $\hat A=\frac1N\sum_iw_if_i$ and $\hat B=\frac1N\sum_iw_i$, with means $A=Q(wf)$ and $B=Qw$. Expand $\phi(a,b)=a/b$ to second order at $(A,B)$: the first-order terms have mean zero, and the second-order terms contribute $-\frac{\E(\hat A-A)(\hat B-B)}{B^2}+\frac{A\,\E(\hat B-B)^2}{B^3}$, with $\E(\hat A-A)(\hat B-B)=\Cov_Q(wf,w)/N$ and $\E(\hat B-B)^2=\Var_Q(w)/N$; this is the stated bias since $A/B=\mu$. Bounded weights with a positive lower bound keep $\hat B$ away from zero, so the third derivatives of $\phi$ are bounded on the segment of expansion, and the expected cubic remainder is $O(N^{-3/2})$ by fourth-moment bounds for i.i.d.\ sample means. The CLT uses the first derivative of the ratio and the joint i.i.d.\ CLT, i.e.\ the delta method (Exercise~\ref{ex:4-4}).
+\end{proof}
+
+The bias numerator equals $-\Cov_Q(w,w(f-\mu))$, so the bias is negligible compared with the standard error $O(N^{-1/2})$, but it does not average away across independent replications of the same estimator. These arguments apply to i.i.d.\ importance proposals. Resampling creates dependence between particles, so sequential Monte Carlo and interacting particle systems require their own central limit theorems and nonasymptotic bounds \citep{chopin2004,cerou2011,wu2023}.
+
+\section{Denoising score matching as regression}
+\label{sec:9-dsm}
+
+Let $Y=X+\sigma Z$ with $Z\sim\Gauss(0,I_d)$ independent of the clean observation $X\sim P$, and let $p_\sigma$ be the density of $Y$. The conditional score of $Y$ given $X$ is the \emph{label} $U=-(Y-X)/\sigma^2=-Z/\sigma$.
+
+\begin{proposition}[Population target of denoising score matching]\label{prop:9-dsm}
+$\E[U\mid Y]=\nabla\log p_\sigma(Y)$, and for every measurable $s$ with $\E|s(Y)|^2<\infty$,
+\[
+\E|s(Y)-U|^2=\E|s(Y)-\nabla\log p_\sigma(Y)|^2+\E|U-\nabla\log p_\sigma(Y)|^2 .
+\]
+The second term, which does not depend on $s$, equals $\frac d{\sigma^2}-\E|\nabla\log p_\sigma(Y)|^2$.
+\end{proposition}
+
+\begin{proof}
+$p_\sigma(y)=\int\varphi_\sigma(y-x)P(\dd x)$ with the Gaussian density $\varphi_\sigma$, and differentiation under the integral (PRE-03, Proposition~7.9) gives $\nabla p_\sigma(y)=\int-\frac{y-x}{\sigma^2}\varphi_\sigma(y-x)P(\dd x)$. Dividing by $p_\sigma(y)$ is integration against the conditional law of $X$ given $Y=y$, so $\nabla\log p_\sigma(y)=\E[-(Y-X)/\sigma^2\mid Y=y]$ (Tweedie's formula, PRE-02, Theorem~9.1). The Pythagorean identity is the projection property of conditional expectation (PRE-08, Theorem~4.6) applied coordinatewise. Finally $\E|U|^2=\E|Z|^2/\sigma^2=d/\sigma^2$, and $\E|U-\E[U\mid Y]|^2=\E|U|^2-\E|\E[U\mid Y]|^2$.
+\end{proof}
+
+Gaussian denoising supervision therefore identifies the smoothed score at the population level \citep{vincent2011}: it is least-squares regression of the noisy label $U$ on $Y$, whose regression function is the score. The labels have squared norm of order $d/\sigma^2$, large at small noise, while the irreducible loss can be nearly as large; the excess risk, which is what matters, is a small difference of large numbers. This motivates stating the training distribution over noise levels and the weight in the integrated score loss when reporting a statistical guarantee. For a finite set of noise levels $\sigma_j$ one minimizes a weighted risk
+\[
+\sum_ja_j\,\E|s_j(Y_j)-U_j|^2,\qquad a_j\ge0,
+\]
+whose excess part is $\sum_ja_j\E|s_j(Y_j)-\nabla\log p_{\sigma_j}(Y_j)|^2$. If the same clean observations are re-noised at several levels, risks estimated across those levels are dependent even under independent fresh noises. A sound validation analysis keeps the clean observation as the unit of replication when estimating cross-level uncertainty.
+
+\section{Designing evaluations of samplers}
+\label{sec:9-design}
+
+A generative estimator involves a training sample size $n$, a numerical step size $h$ and a particle count $N$; treat these as distinct controls. Estimate the bias of a test statistic from independent runs against an analytic target, and estimate across-run variance separately from particle-to-particle dispersion within one run. The empirical law of generated particles and the mean of a statistic computed from it are different objects. For posterior sampling, the comparison can include posterior mean, covariance, interval coverage, and a distance based on distributional tests \citep{zach2026}.
+
+For a learned sampler at fixed training data and observation, let $Z_r$ be a posterior-mean estimate from its $r$th independent run. Under i.i.d.\ runs with finite variance, the standard error of $\bar Z_R$ is estimated by $S_R/\sqrt R$. Comparing $\bar Z_R$ with an analytic posterior mean tests the conditional algorithmic bias; it does not include variability between training samples. A second design repeats training and averages over sampler replicates within each training run.
+
+\begin{proposition}[Nested replication]\label{prop:9-nested}
+Let training runs $j=1,\dots,J$ be independent, and within run $j$ let $R$ sampler replicates $Z_{j1},\dots,Z_{jR}$ be conditionally i.i.d.\ given the trained model $T_j$, with $a=\Var(\E[Z_{jr}\mid T_j])$ and $b=\E\Var(Z_{jr}\mid T_j)$. Then the grand mean $\bar Z$ has variance $\frac1J(a+\frac bR)$, and the between-run mean square $\frac R{J-1}\sum_j(\bar Z_j-\bar Z)^2$ has expectation $Ra+b$.
+\end{proposition}
+
+\begin{proof}
+By the law of total variance, $\Var\bar Z_j=\Var\E[\bar Z_j\mid T_j]+\E\Var(\bar Z_j\mid T_j)=a+b/R$, and the $\bar Z_j$ are i.i.d.\ across runs, so $\Var\bar Z=(a+b/R)/J$. The sample variance of the i.i.d.\ $\bar Z_j$ is unbiased for $a+b/R$; multiply by $R$.
+\end{proof}
+
+Adding sampler replicates reduces only the second component; the training component $a/J$ is reduced only by retraining. With the within-run sample variance this gives unbiased estimates of both components, from which one can allocate a computational budget (Exercise~\ref{ex:9-6}).
+
+\section{Calibration of a conditional generator with known truth}
+\label{sec:9-calibration}
+
+Let $\Theta\sim\Gauss(0,1)$ and $Y\mid\Theta=\theta\sim\Gauss(\theta,r)$ for $r>0$. At an observation $y$, completing the square yields posterior mean $m(y)=y/(1+r)$ and variance $v=r/(1+r)$. The question is whether an approximate generator reproduces this conditional law. Mean squared prediction of $\Theta$ assesses a different property: $m(Y)$ is an optimal squared-error point estimate (Proposition~\ref{prop:8-actions}), even though a generator that always returns $m(Y)$ has zero conditional variance.
+
+\begin{theorem}[Rank uniformity in simulation-based calibration]\label{thm:9-sbc}
+On repetition $j$ draw $\Theta_j$ from the prior, $Y_j$ from the model, and $M$ draws $S_{j1},\dots,S_{jM}$ from the generator given $Y_j$, conditionally independent of $\Theta_j$. Let $R_j=\sum_{k=1}^M\ind\{S_{jk}<\Theta_j\}$. If the generator samples exactly from the posterior and the posterior is continuous, then $R_j$ is uniform on $\{0,1,\dots,M\}$.
+\end{theorem}
+
+\begin{proof}
+Conditional on $Y_j$, the latent truth $\Theta_j$ has the posterior law, and the generated draws are i.i.d.\ from the same law and independent of $\Theta_j$; so $(\Theta_j,S_{j1},\dots,S_{jM})$ are $M+1$ i.i.d.\ continuous variables, with no ties almost surely. By exchangeability, the position of $\Theta_j$ among them is uniform over the $M+1$ positions, and $R_j$ is that position minus one. The same holds unconditionally.
+\end{proof}
+
+For $J$ independent repetitions, the count of each rank value is $\mathrm{Binomial}(J,p)$ with $p=1/(M+1)$: expected count $J/(M+1)$, variance $Jp(1-p)$, and counts of different ranks have negative covariance $-Jp^2$. This gives a reference distribution for a rank histogram \citep{talts2018}. With discrete statistics use randomized tie-breaking; dependent output draws, such as successive states of a Markov chain, require a different reference argument (thinning or effective sample size corrections).
+
+Misdispersion is detected through coverage. Consider draws with the correct mean and conditional variance $cv$ for a fixed $c>0$ and a Gaussian shape. A nominal central interval $m(y)\pm z\sqrt{cv}$ with cutoff $z>0$ covers the latent truth conditionally with probability
+\[
+\Prob\bigl(|\Theta-m(y)|\le z\sqrt{cv}\mid Y=y\bigr)=2\Phi(z\sqrt c)-1,
+\]
+obtained by standardizing $\Theta-m(y)$ by $\sqrt v$. Underdispersion ($c<1$) reduces coverage. For $c=\frac14$ and $z=1.96$, coverage is about $0.673$ rather than the nominal $0.95$ (Figure~\ref{fig:9-coverage}). This is a computable alternative against which to check a calibration implementation.
+
+\begin{figure}[htbp]\centering
+\setlength{\unitlength}{1mm}
+\begin{picture}(100.000,50.000)
+\linethickness{0.3pt}
+\polyline(96.000,11.000)(16.000,11.000)(16.000,44.000)
+\polyline(22.316,11.000)(22.316,10.000)
+\put(22.316,9.000){\makebox(0,0)[t]{\footnotesize 0.25}}
+\polyline(32.842,11.000)(32.842,10.000)
+\put(32.842,9.000){\makebox(0,0)[t]{\footnotesize 0.5}}
+\polyline(53.895,11.000)(53.895,10.000)
+\put(53.895,9.000){\makebox(0,0)[t]{\footnotesize 1}}
+\polyline(74.947,11.000)(74.947,10.000)
+\put(74.947,9.000){\makebox(0,0)[t]{\footnotesize 1.5}}
+\polyline(96.000,11.000)(96.000,10.000)
+\put(96.000,9.000){\makebox(0,0)[t]{\footnotesize 2}}
+\polyline(16.000,16.500)(15.000,16.500)
+\put(14.000,16.500){\makebox(0,0)[r]{\footnotesize 0.5}}
+\polyline(16.000,27.500)(15.000,27.500)
+\put(14.000,27.500){\makebox(0,0)[r]{\footnotesize 0.7}}
+\polyline(16.000,41.250)(15.000,41.250)
+\put(14.000,41.250){\makebox(0,0)[r]{\footnotesize 0.95}}
+\put(56.000,1.000){\makebox(0,0)[b]{\footnotesize $c$}}
+\put(16.000,46.000){\makebox(0,0)[bl]{\footnotesize coverage}}
+{\color{blue!65!black}\linethickness{0.8pt}\polyline(16.000,14.554)(17.600,18.340)(19.200,21.399)(20.800,23.949)(22.400,26.116)(24.000,27.984)(25.600,29.610)(27.200,31.036)(28.800,32.294)(30.400,33.410)(32.000,34.403)(33.600,35.291)(35.200,36.086)(36.800,36.801)(38.400,37.444)(40.000,38.025)(41.600,38.549)(43.200,39.024)(44.800,39.454)(46.400,39.844)(48.000,40.198)(49.600,40.521)(51.200,40.814)(52.800,41.081)(54.400,41.325)(56.000,41.547)(57.600,41.750)(59.200,41.935)(60.800,42.105)(62.400,42.260)(64.000,42.401)(65.600,42.531)(67.200,42.650)(68.800,42.759)(70.400,42.859)(72.000,42.950)(73.600,43.034)(75.200,43.111)(76.800,43.182)(78.400,43.247)(80.000,43.307)(81.600,43.361)(83.200,43.412)(84.800,43.458)(86.400,43.501)(88.000,43.540)(89.600,43.576)(91.200,43.609)(92.800,43.640)(94.400,43.668)(96.000,43.693)}
+{\color{red!70!black}\linethickness{0.8pt}\polyline(16.000,41.250)(17.600,41.250)(19.200,41.250)(20.800,41.250)(22.400,41.250)(24.000,41.250)(25.600,41.250)(27.200,41.250)(28.800,41.250)(30.400,41.250)(32.000,41.250)(33.600,41.250)(35.200,41.250)(36.800,41.250)(38.400,41.250)(40.000,41.250)(41.600,41.250)(43.200,41.250)(44.800,41.250)(46.400,41.250)(48.000,41.250)(49.600,41.250)(51.200,41.250)(52.800,41.250)(54.400,41.250)(56.000,41.250)(57.600,41.250)(59.200,41.250)(60.800,41.250)(62.400,41.250)(64.000,41.250)(65.600,41.250)(67.200,41.250)(68.800,41.250)(70.400,41.250)(72.000,41.250)(73.600,41.250)(75.200,41.250)(76.800,41.250)(78.400,41.250)(80.000,41.250)(81.600,41.250)(83.200,41.250)(84.800,41.250)(86.400,41.250)(88.000,41.250)(89.600,41.250)(91.200,41.250)(92.800,41.250)(94.400,41.250)(96.000,41.250)}
+\end{picture}
+\par{\footnotesize \textcolor{blue!65!black}{\rule{1em}{0.7pt}}\ coverage\qquad \textcolor{red!70!black}{\rule{1em}{0.7pt}}\ nominal}
+\caption{Conditional coverage $2\Phi(1.96\sqrt c)-1$ of the nominal $95\%$ Gaussian interval when the sampler variance is scaled by $c$. At $c=1/4$, coverage falls to approximately $67\%$.}\label{fig:9-coverage}
+\end{figure}
+
+An aggregate rank test has limited resolution. A simulator ignoring $Y$ and returning independent prior draws also gives uniform ranks under this design, since the truth and those draws are then independent draws from the prior (Exercise~\ref{ex:9-5}). At fixed $y\ne0$ its mean, zero, differs from $m(y)$, and its variance $1$ exceeds $v$. Combining ranks across datasets with conditional bias, conditional variance, and tests binned by $Y$ detects failures invisible to a single marginal diagnostic. A coverage claim averaged over observations requires an explicit distribution generating those observations and truths. For diffusion inverse problems with reference posterior samples obtained by Gibbs sampling see \citet{zach2026}.
+
+\begin{bridge}{a checklist for experiments with generative models}
+For each reported number: (i) name the estimand (a population risk, a posterior moment, a divergence); (ii) name the replication unit (training example, training run, sampler run, observation) and compute standard errors across it; (iii) separate training, discretization and particle errors by varying $n$, $h$ and $N$ independently; (iv) for conditional samplers, evaluate distributions (proper scores, calibration, conditional moments) and not only point accuracy; (v) when an analytic reference exists, as in Gaussian or linear inverse problems, test against it before trusting a benchmark.
+\end{bridge}
+
+\begin{caution}
+Uniform rank histograms do not imply a correct conditional sampler; they are necessary, not sufficient. Conversely, a small spread of generated particles at one observation says nothing about the variability of the sampler across training runs.
+\end{caution}
+
+\begin{keypoints}
+\begin{itemize}
+\item Self-normalized importance sampling has bias $O(1/N)$ and asymptotic variance $\Var_Q(w(f-\mu))/(Qw)^2$.
+\item Denoising score matching is least-squares regression of the label $-Z/\sigma$ on the noisy input; its population minimizer is the smoothed score, and its loss contains an irreducible part of order $d/\sigma^2$.
+\item In nested designs, the variance of the grand mean is $(a+b/R)/J$: sampler replicates cannot reduce training variability.
+\item Exact posterior samplers give uniform ranks; underdispersion by a factor $c$ gives coverage $2\Phi(z\sqrt c)-1$; aggregate diagnostics must be complemented by conditional checks.
+\end{itemize}
+\end{keypoints}
+
+\paragraph{Notes and further reading.} \citet{chopin2004} proves central limit theorems for sequential Monte Carlo and \citet{cerou2011} nonasymptotic bounds for its normalizing constants. \citet{vincent2011} establishes the equivalence of denoising and score matching. \citet{talts2018} introduces simulation-based calibration, and \citet{zach2026} builds a statistical benchmark for diffusion posterior sampling.
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:9-1}
+\lvl{A} For $Q$ fair Bernoulli, $w(1)=2$, $w(0)=1$ and $f(x)=x$, compare the target with the expected self-normalized estimate for $N=1$, and evaluate the bias formula of Proposition~\ref{prop:9-snis} as a check of its order.\sol{9-1}
+\end{exercise}
+
+\begin{exercise}\label{ex:9-2}
+\lvl{A} Suppose training effects have variance $a$ and conditionally independent sampler replicates have expected conditional variance $b$. With $J$ independent training runs and $R$ replicates per run, find the variance of their grand mean.\sol{9-2}
+\end{exercise}
+
+\begin{exercise}\label{ex:9-3}
+\lvl{A} For $X\sim\Gauss(0,s^2I_d)$, compute $\nabla\log p_\sigma$ and the minimal denoising score-matching loss $\E|U-\nabla\log p_\sigma(Y)|^2$. How does it behave as $\sigma\to0$ and as $\sigma\to\infty$?\sol{9-3}
+\end{exercise}
+
+\begin{exercise}\label{ex:9-4}
+\lvl{B} In the Gaussian calibration model with $M=1$, suppose the generator returns $S\sim\Gauss(m(y)+\beta,v)$. Compute $\Prob(R=1)=\Prob(S<\Theta)$ averaged over the design, and show that the rank test detects any $\beta\ne0$ for large $J$.\sol{9-4}
+\end{exercise}
+
+\begin{exercise}\label{ex:9-5}
+\lvl{B} Show that a generator returning independent prior draws produces uniform ranks in Theorem~\ref{thm:9-sbc}, and compute its conditional mean squared error $\E[(S-\Theta)^2\mid Y=y]$, comparing it with that of an exact posterior sampler.\sol{9-5}
+\end{exercise}
+
+\begin{exercise}\label{ex:9-6}
+\lvl{C} \emph{Optimal allocation.} In Proposition~\ref{prop:9-nested}, a training run costs $c_T$ and a sampler replicate $c_S$, and the budget is $J(c_T+Rc_S)=C$. Treating $J,R$ as continuous, show that the variance of the grand mean is minimized at $R_*=\sqrt{bc_T/(ac_S)}$, and interpret the result when training is expensive and $a$ is small.\sol{9-6}
+\end{exercise}
+
+\backmatter
+
+\chapter{Worked solutions}
+
+\section*{Chapter \ref{ch:1}: Statistical experiments, sufficiency, and empirical measures}
+
+\solhead{1-1} For $0<p<1$, the three orderings with two successes each have probability $p^2(1-p)$. Their conditional probabilities given $S=2$ are therefore $\frac13$, and $(1,0,1)$ has conditional probability $\frac13$. The discarded ordering has a conditional law independent of $p$ for every possible value of $S$, so it carries no information about $p$; by Theorem~\ref{thm:1-rb}, any estimator can be replaced by its conditional expectation given $S$ without loss.
+
+\solhead{1-2} $\prod_ie^{-\lambda}\lambda^{x_i}/x_i!=e^{-n\lambda}\lambda^s\cdot(\prod_ix_i!)^{-1}$ with $s=\sum_ix_i$, a factorization $g_\lambda(s)h(x)$. Since $S\sim\mathrm{Poisson}(n\lambda)$, for $\sum_ix_i=s$,
+\[
+\Prob(X=x\mid S=s)=\frac{e^{-n\lambda}\lambda^s/\prod_ix_i!}{e^{-n\lambda}(n\lambda)^s/s!}=\frac{s!}{\prod_ix_i!}\Bigl(\frac1n\Bigr)^s,
+\]
+the multinomial law with $s$ trials and equal cell probabilities, free of $\lambda$.
+
+\solhead{1-3} Poisson: $p(x)=\frac1{x!}\exp(x\log\lambda-\lambda)$, so $T=x$, $\eta=\log\lambda$, $A(\eta)=e^\eta$, and $A'=A''=\lambda=\E X=\Var X$. Gaussian: $p(x)=(2\pi)^{-1/2}\exp(\frac\mu{\sigma^2}x-\frac1{2\sigma^2}x^2-\frac{\mu^2}{2\sigma^2}-\log\sigma)$, so $T=(x,x^2)$, $\eta=(\frac\mu{\sigma^2},-\frac1{2\sigma^2})$, and $A(\eta)=-\frac{\eta_1^2}{4\eta_2}-\frac12\log(-2\eta_2)$. Then $\partial_1A=-\frac{\eta_1}{2\eta_2}=\mu=\E X$, $\partial_2A=\frac{\eta_1^2}{4\eta_2^2}-\frac1{2\eta_2}=\mu^2+\sigma^2=\E X^2$, and $\partial_1^2A=-\frac1{2\eta_2}=\sigma^2=\Var X$; the other second derivatives give $\Cov(X,X^2)=2\mu\sigma^2$ and $\Var X^2=4\mu^2\sigma^2+2\sigma^4$.
+
+\solhead{1-4} By Exercise~\ref{ex:1-2}, given $S=s$ each observation lands in the first cell with probability $\frac1n$ independently, so $\E[\delta\mid S]=\Prob(X_1=0\mid S)=(1-\frac1n)^S$. With $S\sim\mathrm{Poisson}(n\lambda)$ and $\E t^S=e^{n\lambda(t-1)}$, $\E(1-\frac1n)^{2S}=e^{n\lambda((1-1/n)^2-1)}=e^{-2\lambda+\lambda/n}$, so $\Var\E[\delta\mid S]=e^{-2\lambda}(e^{\lambda/n}-1)\approx\lambda e^{-2\lambda}/n$, compared with $\Var\delta=e^{-\lambda}(1-e^{-\lambda})$, which does not decrease with $n$. The Cram\'er--Rao bound for $g(\lambda)=e^{-\lambda}$ is $\lambda e^{-2\lambda}/n$, approached as $n\to\infty$.
+
+\solhead{1-5} $\E_P\log\Gauss(X;\mu,S)=-\frac12\log\det(2\pi S)-\frac12\bigl[\tr(S^{-1}\Sigma)+(m-\mu)^\top S^{-1}(m-\mu)\bigr]$, using $\E(X-\mu)(X-\mu)^\top=\Sigma+(m-\mu)(m-\mu)^\top$. For any $S$ the maximum over $\mu$ is at $\mu=m$. The remaining function $-\frac12\log\det S-\frac12\tr(S^{-1}\Sigma)$ equals $-\KL(\Gauss(0,\Sigma)\|\Gauss(0,S))$ plus a constant (PRE-08, Proposition~3.11), which is uniquely maximized at $S=\Sigma$. Only the first two moments of $P$ matter.
+
+\solhead{1-6} (a) $\hat p_\sigma(y)=\frac1n\sum_i\varphi_\sigma(y-x_i)$ with $\nabla\varphi_\sigma(u)=-\frac u{\sigma^2}\varphi_\sigma(u)$, so $\nabla\log\hat p_\sigma(y)=\frac{\sum_i(x_i-y)\varphi_\sigma(y-x_i)}{\sigma^2\sum_i\varphi_\sigma(y-x_i)}=\sigma^{-2}(\sum_iw_i(y)x_i-y)$. The weights are the posterior probabilities of the index $i$ given $Y=y$ when $X$ is drawn uniformly from the training points and $Y=X+\sigma Z$, so $\sum_iw_ix_i=\E[X\mid Y=y]$ under $\widehat P_n$ (Tweedie's formula). (b) $w_i(y)\propto\exp(-(|y-x_i|^2-|y-x_k|^2)/(2\sigma^2))$; if $x_k$ is the unique nearest point, all other weights tend to zero, so the denoiser tends to $x_k$. (c) The empirical denoising loss is the population loss of Proposition~\ref{prop:9-dsm} for the law $P=\widehat P_n$; its minimizer over all measurable functions is $\nabla\log\hat p_\sigma$. A reverse diffusion run with this score at all noise levels samples $\widehat P_n$, i.e.\ reproduces the training points. Generalization therefore comes from restricting or regularizing the function class (and from optimization), not from the population objective itself.
+
+\section*{Chapter \ref{ch:2}: Risk, Fisher information, and the Cram\'er--Rao bound}
+
+\solhead{2-1} The MLE is $\hat\sigma^2=n^{-1}\sum_i(X_i-\overline X)^2$. Subtracting $n(\overline X-\mu)^2$ from $\sum_i(X_i-\mu)^2$ gives $\E\sum_i(X_i-\overline X)^2=n\sigma^2-\sigma^2$, so $\E\hat\sigma^2=(n-1)\sigma^2/n$, with bias $-\sigma^2/n$. Dividing by $n-1$ gives the unbiased $S_n^2$ for $n\ge2$. For normal data $(n-1)S_n^2/\sigma^2\sim\chi^2_{n-1}$, so $\mathrm{MSE}(S_n^2)=\frac{2\sigma^4}{n-1}$, while $\mathrm{MSE}(\hat\sigma^2)=\frac{2(n-1)\sigma^4}{n^2}+\frac{\sigma^4}{n^2}=\frac{(2n-1)\sigma^4}{n^2}$, which is smaller: the biased estimator has lower risk.
+
+\solhead{2-2} The parameter score is $(X-p)/(p(1-p))$. Its expectation is zero and its second moment is $1/(p(1-p))$. In the i.i.d.\ sample the information adds to $n/(p(1-p))$. For this regular family the unbiased variance bound is $p(1-p)/n$, attained by $\overline X$. The derivative here acts on $p$, not on the discrete observation. For the log-odds, $\dd p/\dd\eta=p(1-p)$ and Proposition~\ref{prop:2-score} gives $I(\eta)=\bigl(\frac{\dd p}{\dd\eta}\bigr)^2I(p)=\frac{p^2(1-p)^2}{p(1-p)}=p(1-p)$, which equals $A''(\eta)$ for $A(\eta)=\log(1+e^\eta)$.
+
+\solhead{2-3} The risks are $4/N$ and $0.01+1/N$. The second is smaller for $N<300$, equal at $300$, and larger above it. A finite-particle comparison can change ranking as computation grows. The calculation requires the same estimand and the same cost per particle.
+
+\solhead{2-4} Integration by parts gives $\E_p[(X-m)(\log p)'(X)]=\int(x-m)p'(x)\dd x=-\int p=-1$. By Cauchy--Schwarz, $1\le\E(X-m)^2\,\E[(\log p)'(X)^2]=vJ(p)$. Equality holds iff $(\log p)'(x)=c(x-m)$ a.e.\ for a constant $c$, i.e.\ $p$ is Gaussian, with $c=-1/v$.
+
+\solhead{2-5} With $g(x)=-(d-2)x/|x|^2$, $\Div\frac x{|x|^2}=\frac{d-2}{|x|^2}$, so $\Div g=-\frac{(d-2)^2}{|x|^2}$ and $|g|^2=\frac{(d-2)^2}{|x|^2}$; both are integrable for $d\ge3$ because $\E|X|^{-2}<\infty$. Stein's lemma gives $\E|\delta-\theta|^2=d+\E[|g|^2+2\Div g]=d-(d-2)^2\E|X|^{-2}<d$. At $\theta=0$, $|X|^2\sim\chi^2_d$ and $\E|X|^{-2}=\frac1{d-2}$, so the risk is $2$, compared with $d$ for $X$ itself.
+
+\solhead{2-6} The likelihood $\theta^{-n}\ind\{\theta\ge X_{(n)}\}$ is decreasing on $[X_{(n)},\infty)$, so the MLE is $X_{(n)}$. Since $\Prob(X_{(n)}\le x)=(x/\theta)^n$, $\E X_{(n)}=\frac n{n+1}\theta$ (bias $-\frac\theta{n+1}$) and $\E X_{(n)}^2=\frac n{n+2}\theta^2$. Hence $\frac{n+1}nX_{(n)}$ is unbiased with variance $\frac{(n+1)^2}{n^2}\cdot\frac n{n+2}\theta^2-\theta^2=\frac{\theta^2}{n(n+2)}$, of order $n^{-2}$. There is no contradiction: the model is not regular, because the support depends on $\theta$, so the information identity and the Cram\'er--Rao bound do not apply.
+
+\section*{Chapter \ref{ch:3}: Hypothesis tests and confidence sets}
+
+\solhead{3-1} Define $D_j=A_j-B_j$. For i.i.d.\ pairs of finite nonzero difference variance, the studentized CLT gives the interval $\overline D\pm z_{1-\alpha/2}S_D/\sqrt J$, where $z_q$ is the standard normal $q$-quantile and $S_D$ the sample standard deviation of the $D_j$. The variance per pair is $\Var A+\Var B-2c$, smaller than for independent runs of the two solvers when $c>0$: common random numbers make the comparison more precise. A two-sided test rejecting zero outside the interval has asymptotic size $\alpha$ under a zero mean difference. Failure to reject does not bound the size of an undetected error without a precision or power calculation.
+
+\solhead{3-2} The likelihood ratio increases in $\overline D$, so reject when $\sqrt n\,\overline D/0.2>z_{0.95}\approx1.645$. By Proposition~\ref{prop:3-samplesize}, the target power requires $\sqrt n\,(0.1/0.2)\ge z_{0.95}+z_{0.8}\approx2.4865$, giving $n\ge24.7$, so $n=25$. The variance is defined across independent run-level observations $D_j$. A particle-level variance may ignore covariance or between-run variability, so substituting it without an identity connecting the two variances would invalidate the stated size and power.
+
+\solhead{3-3} $1-0.95^{20}\approx0.642$. Bonferroni uses level $0.05/20=0.0025$ per test; with independent tests the exact FWER is $1-0.9975^{20}\approx0.0488\le0.05$.
+
+\solhead{3-4} The likelihood ratio is $(\lambda_1/\lambda_0)^n\exp(-(\lambda_1-\lambda_0)\sum_iX_i)$, decreasing in $\sum_iX_i$, so the most powerful test rejects when $\sum_iX_i$ is small: since $2\lambda_0\sum_iX_i\sim\chi^2_{2n}$ under the null, reject when $2\lambda_0\sum_iX_i<\chi^2_{2n,\alpha}$. It does not depend on $\lambda_1$, so it is uniformly most powerful against $\lambda>\lambda_0$. Inverting the two-sided tests $\{\chi^2_{2n,\alpha/2}\le2\lambda\sum_iX_i\le\chi^2_{2n,1-\alpha/2}\}$ gives the exact interval $\bigl[\chi^2_{2n,\alpha/2}/(2\sum_iX_i),\ \chi^2_{2n,1-\alpha/2}/(2\sum_iX_i)\bigr]$.
+
+\solhead{3-5} $X_{n+1}-\overline X\sim\Gauss(0,\sigma^2(1+\frac1n))$, so $\Prob(|X_{n+1}-\overline X|\le1.96\sigma/\sqrt n)=2\Phi(1.96/\sqrt{n+1})-1$; for $n=100$ this is $2\Phi(0.195)-1\approx0.155$. The $95\%$ prediction interval is $\overline X\pm1.96\sigma\sqrt{1+1/n}=\overline X\pm1.970\sigma$. The confidence interval is about the fixed mean and shrinks like $n^{-1/2}$; the prediction interval does not shrink below $\pm1.96\sigma$.
+
+\solhead{3-6} Since $\overline T\to A'(\eta_0)$ a.s., which lies in the open range of the strictly increasing continuous $A'$, the MLE $\hat\eta=(A')^{-1}(\overline T)$ exists with probability tending to one and is consistent; by Theorem~\ref{thm:4-mle}, $\sqrt n(\hat\eta-\eta_0)\rightsquigarrow\Gauss(0,1/A''(\eta_0))$. Using $\overline T=A'(\hat\eta)$ and Taylor expansions with intermediate points $\xi,\xi'$ between $\eta_0$ and $\hat\eta$,
+\[
+\lambda_n=2n(\hat\eta-\eta_0)[A'(\hat\eta)-A'(\eta_0)]-nA''(\xi)(\hat\eta-\eta_0)^2=2nA''(\xi')(\hat\eta-\eta_0)^2-nA''(\xi)(\hat\eta-\eta_0)^2 .
+\]
+By continuity of $A''$ and consistency, $A''(\xi),A''(\xi')\to A''(\eta_0)$ in probability, and $n(\hat\eta-\eta_0)^2=O_P(1)$, so $\lambda_n=nA''(\eta_0)(\hat\eta-\eta_0)^2+o_P(1)$. Since $\sqrt{nA''(\eta_0)}(\hat\eta-\eta_0)\rightsquigarrow\Gauss(0,1)$, the continuous mapping theorem gives $\lambda_n\rightsquigarrow\chi^2_1$.
+
+\section*{Chapter \ref{ch:4}: Consistency, asymptotic normality, and the bootstrap}
+
+\solhead{4-1} Maximizing the working likelihood minimizes the sum of squared residuals, so the mean estimator is $\overline X$ and has exact variance $4/n$. The interval $\overline X\pm1.96/\sqrt n$ covers when $|\sqrt n(\overline X-\mu)/2|\le0.98$. Its coverage is $2\Phi(0.98)-1\approx0.673$. Replacing the working standard deviation by the sample standard deviation gives asymptotically valid standard errors, or use the exact Student cutoff under the stated normal model. This is a sandwich correction in a scalar estimating equation: $A=-1$ from the working likelihood, $B=4$ from the data.
+
+\solhead{4-2} $\ell_n(\lambda)=n\log\lambda-\lambda\sum_iX_i$ gives $\hat\lambda=1/\overline X$, and $I(\lambda)=-\E\partial_\lambda^2\log p_\lambda=1/\lambda^2$. Hence $\sqrt n(\hat\lambda-\lambda)\rightsquigarrow\Gauss(0,\lambda^2)$ and an asymptotic $95\%$ interval is $\hat\lambda(1\pm1.96/\sqrt n)$. For the mean $g(\lambda)=1/\lambda$, $g'(\lambda)=-\lambda^{-2}$, so $\sqrt n(1/\hat\lambda-1/\lambda)\rightsquigarrow\Gauss(0,\lambda^{-4}\lambda^2)=\Gauss(0,\lambda^{-2})$, consistent with the CLT for $\overline X$, whose variance is $\Var X=\lambda^{-2}$.
+
+\solhead{4-3} A given observation is missed by each of the $n$ independent draws with probability $1-\frac1n$, hence by all of them with probability $(1-\frac1n)^n\to e^{-1}\approx0.368$. By linearity the expected number of distinct observations is $n(1-(1-\frac1n)^n)$, a fraction tending to $1-e^{-1}\approx0.632$.
+
+\solhead{4-4} By the bivariate CLT, $\sqrt n((\overline{WF},\overline W)-(A,B))\rightsquigarrow\Gauss(0,\Sigma)$ with $A=\E WF$, $B=\mu_W$. The map $g(a,b)=a/b$ has gradient $(1/B,-A/B^2)$ at $(A,B)$, so by Proposition~\ref{prop:4-delta} the limit variance is $\Var(\frac{WF}B-\frac{AW}{B^2})=\frac{\Var(W(F-\mu))}{B^2}$, using $A/B=\mu$.
+
+\solhead{4-5} Let $t\in\R$ and $p_n=F(m+t/\sqrt n)=\frac12+f(m)t/\sqrt n+o(n^{-1/2})$. The sample median is at most $m+t/\sqrt n$ iff at least about half of the observations are, i.e.\ iff $B_n=\#\{i:X_i\le m+t/\sqrt n\}\ge n/2$ (up to the convention at even $n$, which does not affect the limit). $B_n\sim\mathrm{Bin}(n,p_n)$, and by the CLT for triangular arrays (Lindeberg's condition holds for bounded summands),
+\[
+\Prob(B_n\ge n/2)=\Prob\Bigl(\frac{B_n-np_n}{\sqrt{np_n(1-p_n)}}\ge\frac{n/2-np_n}{\sqrt{n/4}}+o(1)\Bigr)\to\Prob(Z\ge-2f(m)t)=\Phi(2f(m)t),
+\]
+which is the distribution function of $\Gauss(0,1/(4f(m)^2))$ at $t$. For $\Gauss(\mu,\sigma^2)$ data, $1/(4f(m)^2)=\pi\sigma^2/2\approx1.57\sigma^2$, worse than the mean's $\sigma^2$; for the Laplace density $\frac12e^{-|x|}$ (variance $2$), the median's asymptotic variance $1$ is half that of the mean.
+
+\solhead{4-6} $\hat\beta-\beta=(P_nXX^\top)^{-1}P_nX\eps$. By the law of large numbers $P_nXX^\top\to\Sigma$, and since $\E[X\eps]=0$ and $\Cov(X\eps)=\E[\eps^2XX^\top]=\Omega$ (condition on $X$), the CLT gives $\sqrt nP_nX\eps\rightsquigarrow\Gauss(0,\Omega)$; Slutsky's lemma gives the sandwich $\Sigma^{-1}\Omega\Sigma^{-1}$. This is Theorem~\ref{thm:4-mle} with $\psi=X(Y-X^\top\beta)$, $A=-\Sigma$, $B=\Omega$. The estimator is $\widehat\Sigma^{-1}\bigl(P_n\hat\eps^2XX^\top\bigr)\widehat\Sigma^{-1}$ with residuals $\hat\eps_i=Y_i-X_i^\top\hat\beta$ (White's estimator). Example: $X$ uniform on $\{1,3\}$, no intercept, $\sigma^2(x)=x^2$. Then $\Sigma=\E X^2=5$, $\Omega=\E X^4=41$, so the true asymptotic variance is $41/25=1.64$, whereas the homoscedastic formula gives $\bar\sigma^2/\Sigma=5/5=1$: standard errors would be too small by a factor of about $0.78$.
+
+\section*{Chapter \ref{ch:5}: Linear models and ridge regularization}
+
+\solhead{5-1} By Proposition~\ref{prop:5-ridge} with $\eta=(4,0)$, the expected coefficients are $\frac{4\beta_1}{4+\lambda}$ and $0$, with variances $\frac{4\sigma^2}{(4+\lambda)^2}$ and $0$. A zero feature direction cannot be recovered from the design: the second component has no estimator variance but bias $-\beta_2$, which may be substantial.
+
+\solhead{5-2} $\mathrm{df}(0)=4$. For $\lambda=1$: $\frac{100}{101}+\frac{10}{11}+\frac12+\frac{0.1}{1.1}\approx0.990+0.909+0.5+0.091=2.49$. For $\lambda=10$: $\frac{100}{110}+\frac{10}{20}+\frac1{11}+\frac{0.1}{10.1}\approx0.909+0.5+0.091+0.010=1.51$. At $\lambda=10$ the directions with eigenvalues $1$ and $0.1$ are shrunk by factors $0.09$ and $0.01$ and are effectively removed; the direction with eigenvalue $10$ is halved.
+
+\solhead{5-3} With $\eta_j=n$, the risk is $\frac{\lambda^2\norm\beta^2+pn\sigma^2}{(n+\lambda)^2}$, with derivative $\frac{2n(\lambda\norm\beta^2-p\sigma^2)}{(n+\lambda)^3}$, which vanishes at $\lambda_*=p\sigma^2/\norm\beta^2$ and changes sign from negative to positive there. At $\lambda_*$ the numerator equals $p\sigma^2(\lambda_*+n)$, so the minimal risk is $\frac{p\sigma^2}{n+\lambda_*}=\frac{p\sigma^2\norm\beta^2}{n\norm\beta^2+p\sigma^2}$, strictly smaller than the least-squares risk $p\sigma^2/n$; the gain is large when $\norm\beta^2\lesssim p\sigma^2/n$ (low signal-to-noise).
+
+\solhead{5-4} $(\Phi^\top\Phi+\lambda I)\Phi^\top=\Phi^\top\Phi\Phi^\top+\lambda\Phi^\top=\Phi^\top(\Phi\Phi^\top+\lambda I)$; both bracketed matrices are invertible for $\lambda>0$, so multiplying by their inverses on the left and right gives the identity. With $\Phi$ the $n\times p$ matrix of features, $\hat w=(\Phi^\top\Phi+\lambda I)^{-1}\Phi^\top Y=\Phi^\top(K+\lambda I)^{-1}Y=\sum_i\alpha_i\phi(x_i)$ with $K=\Phi\Phi^\top$ and $\alpha=(K+\lambda I)^{-1}Y$, and $\hat f(x)=\ip{\hat w}{\phi(x)}=\sum_i\alpha_ik(x,x_i)$. The primal form solves a $p\times p$ system (cost $O(np^2+p^3)$), the dual an $n\times n$ system (cost $O(n^2p+n^3)$); for $n\ll p$ the dual is cheaper, and for infinite-dimensional features it is the only option.
+
+\solhead{5-5} Let $G=X^\top X+\lambda I$, $h_{ii}=x_i^\top G^{-1}x_i=S_{ii}$, and $\hat\beta_{(-i)}=(G-x_ix_i^\top)^{-1}(X^\top Y-x_iy_i)$ the fit without observation $i$. By the Sherman--Morrison formula, $(G-x_ix_i^\top)^{-1}=G^{-1}+\frac{G^{-1}x_ix_i^\top G^{-1}}{1-h_{ii}}$, so $x_i^\top(G-x_ix_i^\top)^{-1}=\frac{x_i^\top G^{-1}}{1-h_{ii}}$. Hence $x_i^\top\hat\beta_{(-i)}=\frac{x_i^\top\hat\beta-h_{ii}y_i}{1-h_{ii}}$ and $y_i-x_i^\top\hat\beta_{(-i)}=\frac{y_i-\hat y_i}{1-h_{ii}}$.
+
+\solhead{5-6} (a) $\partial_x\log p_\theta=\theta_1+2\theta_2x=\theta^\top\psi(x)$ with $\psi(x)=(1,2x)$, and $\partial_x^2\log p_\theta=2\theta_2=\theta^\top(0,2)$. Hence $J(\theta)=\frac12\theta^\top G\theta+\theta^\top b$ with $G=\E\psi\psi^\top=\begin{pmatrix}1&2m\\2m&4s\end{pmatrix}$, $m=\E X$, $s=\E X^2$, and $b=(0,2)$. (b) The minimizer solves $G\theta=-b$: $\theta_1+2m\theta_2=0$ and $2m\theta_1+4s\theta_2=-2$, so $\theta_2=-\frac1{2(s-m^2)}=-\frac1{2v}$ and $\theta_1=\frac mv$: the natural parameters of $\Gauss(m,v)$. Replacing $m,s$ by sample moments gives $\hat\theta_2=-1/(2\hat v)$ with $\hat v=\frac1n\sum_i(X_i-\overline X)^2$ and $\hat\theta_1=\overline X/\hat v$, the Gaussian MLE. (c) For $n=1$, $\widehat G=\psi(X_1)\psi(X_1)^\top$ has rank one (indeed $\hat v=0$), so the quadratic is not strictly convex and has no minimizer in the direction $(2X_1,-1)$; with a penalty, $(\widehat G+\lambda I)\theta=-b$ has a unique solution for every $\lambda>0$, at the price of a bias towards zero, exactly as in ridge regression.
+
+\section*{Chapter \ref{ch:6}: Empirical risk minimization and uniform deviation bounds}
+
+\solhead{6-1} The integrand depends on all sampled observations: the reported error is $P_n\ell_{\hat f}$ with $\hat f$ itself a function of the sample. Unbiasedness $\E P_n\ell_f=P\ell_f$ holds for a fixed $f$; conditioning on the trained estimator generally changes the conditional distribution of the training observations, and since $\hat f$ was chosen to make $P_n\ell_{\hat f}$ small, $\E P_n\ell_{\hat f}\le\E P\ell_{\hat f}$ typically with strict inequality. Independent holdout data restore the fixed-function argument conditional on the training data.
+
+\solhead{6-2} By Corollary~\ref{cor:6-finite} it suffices that $n\ge\log(2M/\delta)/(2\eps^2)$. This controls deviation; the ERM excess-risk argument contributes a factor of two to the risk bound. For $M=100$, $\eps=0.01$, $\delta=0.05$: $n\ge\log(4000)/(2\cdot10^{-4})\approx41{,}470$.
+
+\solhead{6-3} For $t>0$, by Jensen, the union bound and independence, $e^{t\E\max_a\sum_i\eps_ia_i}\le\sum_{a\in A}\prod_i\E e^{t\eps_ia_i}\le|A|e^{t^2\max_a|a|^2/2}$, using $\E e^{t\eps a}=\cosh(ta)\le e^{t^2a^2/2}$. So $\E\max_a\sum_i\eps_ia_i\le\frac{\log|A|}t+\frac{t\max|a|^2}2$, and $t=\sqrt{2\log|A|}/\max|a|$ gives $\max|a|\sqrt{2\log|A|}$; divide by $n$. For $M$ functions with values in $[-1,1]$, the vectors $(g(x_i))_i$ have norm at most $\sqrt n$, so $\widehat{\mathfrak R}_n\le\sqrt{2\log M/n}$. (This is Exercise~2.6 of PRE-08 for Rademacher sums.)
+
+\solhead{6-4} $\norm{\phi(x)}^2=k(x,x)=1$. Differentiating $k$, $\partial_{x'}k=\frac{x-x'}{s^2}k$ and $\partial_x\partial_{x'}k=\bigl(\frac1{s^2}-\frac{(x-x')^2}{s^4}\bigr)k$, which equals $\frac1{s^2}$ at $x'=x$. Hence $\norm{\partial\phi(x)}=1/s$ for all $x$, and Proposition~\ref{prop:6-linear} gives a Rademacher complexity at most $\frac{B}{s\sqrt n}$. Narrow kernels make derivative classes richer: the capacity constant scales like the inverse bandwidth, one factor more than for the function values themselves.
+
+\solhead{6-5} Replacing one observation changes $\widehat F_n(x)$ by at most $1/n$ for every $x$, hence changes $F=\sup_x|\widehat F_n(x)-F(x)|$ by at most $c_i=1/n$. McDiarmid's inequality gives $\Prob(F-\E F\ge u)\le\exp(-2u^2/(n\cdot n^{-2}))=e^{-2nu^2}$.
+
+\solhead{6-6} Let $f_*$ satisfy $R(f_*)\le\inf_{\mathcal F}R+\eta$ for arbitrary $\eta>0$. As in Proposition~\ref{prop:6-decomp}, $R(\hat f)-R(f_*)\le\sup_f(R-R_n)(f)+\sup_f(R_n-R)(f)$. The loss class $\mathcal L=\{(x,y)\mapsto\ell(y,f(x))\}$ has values in $[0,1]$, so by \eqref{eq:6-hp} and a union bound over the two sides, with probability at least $1-\delta$, each supremum is at most $2\mathfrak R_n(\mathcal L)+\sqrt{\log(2/\delta)/(2n)}$. By contraction (Lemma~\ref{lem:6-contraction}) with $\varphi_i(t)=\ell(y_i,t)$, $\mathfrak R_n(\mathcal L)\le L\mathfrak R_n(\mathcal F)\le LB\kappa/\sqrt n$ by Proposition~\ref{prop:6-linear}. Summing and letting $\eta\to0$ gives the bound.
+
+\section*{Chapter \ref{ch:7}: Nonparametric estimation and minimax lower bounds}
+
+\solhead{7-1} Minimizing $h^{2r}+\frac1{nh^{d+2k}}$, the two terms balance when $h^{2r+d+2k}\asymp n^{-1}$, i.e.\ $h\asymp n^{-1/(2r+d+2k)}$, and the mean squared upper bound is of order $n^{-2r/(2r+d+2k)}$. With $r=2$, $k=0$ this is $n^{-4/(d+4)}$ (Theorem~\ref{thm:7-kde}); with $r=2$, $k=1$ it is $n^{-4/(d+6)}$ (Proposition~\ref{prop:7-derivative}). This algebra alone supplies no minimax lower bound.
+
+\solhead{7-2} $\E\hat p_h=K_h*p$ is the density of $X+hZ$ with independent standard normals, i.e.\ of $\Gauss(0,1+h^2)$. At $x=0$ the bias is $(2\pi)^{-1/2}[(1+h^2)^{-1/2}-1]=-\frac{h^2}{2\sqrt{2\pi}}+O(h^4)$. The leading term $\frac12h^2p''(0)\mu_2$ with $p''(0)=-(2\pi)^{-1/2}$ and $\mu_2=1$ gives the same value.
+
+\solhead{7-3} With $q=\frac12+c/\sqrt n$, $\KL(\mathrm{Ber}(\frac12)^{\otimes n}\|\mathrm{Ber}(q)^{\otimes n})\le n\frac{c^2/n}{q(1-q)}=4c^2(1+o(1))$, so by Pinsker $\TV\le c\sqrt2(1+o(1))$. Taking $c=\frac14$, $\TV\le0.36$ for large $n$, and Theorem~\ref{thm:7-lecam} with $\Delta=c/\sqrt n$ gives $\max_j\E_j(\hat p-p_j)^2\ge\frac{1}{128n}(1-0.36)\approx\frac{0.005}n$. The sample proportion has risk $\frac1{4n}$, so the rate $1/n$ is sharp.
+
+\solhead{7-4} $K_h*p=\Gauss(0,1+h^2)$, so $\nabla\log(K_h*p)(x)=-\frac x{1+h^2}$, and the bias relative to $\nabla\log p(x)=-x$ is $\frac{h^2}{1+h^2}x$. It is $O(h^2)$ uniformly on compact sets but grows linearly in $|x|$: the smoothed score underestimates the restoring force in the tails, which matters for a density-weighted risk only through the second moment of $p$.
+
+\solhead{7-5} The bound is $\frac{c^2}{8n}(1-\frac c2)$ for $0<c<2$. Maximizing $c^2-\frac{c^3}2$ gives $c=\frac43$ and value $\frac{16}9\cdot\frac13=\frac{16}{27}$, so $\kappa=\frac{2}{27}\approx0.074$. The sample mean has risk $1/n$: the two-point method gets the rate right but loses a constant factor of about $13.5$.
+
+\solhead{7-6} Since $\int\psi=0$, $p_1$ integrates to one; for $h\le1$ and $\gamma\norm\psi_\infty\le m$ it is nonnegative because $p_0\ge m$ on the support of the bump. Differentiating, $p_1'(x_0)-p_0'(x_0)=\gamma h^\beta h^{-1}\psi'(0)=\gamma h^{\beta-1}$. By $\KL\le\chi^2$ (PRE-08, Proposition~3.9),
+\[
+\KL(p_1\|p_0)\le\int\frac{(p_1-p_0)^2}{p_0}\le\frac{\gamma^2h^{2\beta}}m\int\psi\Bigl(\frac{x-x_0}h\Bigr)^2\dd x=\frac{\gamma^2\norm\psi_2^2}mh^{2\beta+1}.
+\]
+The $\beta$th derivative of $h^\beta\psi((x-x_0)/h)$ is bounded independently of $h$, so both laws belong to a H\"older-type class of smoothness $\beta$ for $\gamma$ small. Choose $h=n^{-1/(2\beta+1)}$; then $n\KL\le\gamma^2\norm\psi_2^2/m$, and for $\gamma$ small Pinsker gives $\TV(P_0^{\otimes n},P_1^{\otimes n})\le\frac12$. Le Cam's bound with $\Delta=\gamma h^{\beta-1}$ yields a squared-error lower bound $\frac{\gamma^2}{16}h^{2(\beta-1)}=c\,n^{-2(\beta-1)/(2\beta+1)}$, matching Exercise~\ref{ex:7-1} with $r=\beta-1$, $k=1$, $d=1$.
+
+\section*{Chapter \ref{ch:8}: Bayesian inference and decision theory}
+
+\solhead{8-1} Integrating the conditional probability $p^2$ against $\mathrm{Beta}(2,3)$ gives $\frac{u(u+1)}{(u+v)(u+v+1)}=\frac{2\cdot3}{5\cdot6}=\frac15$. Plugging in the posterior mean $\frac25$ gives $\frac4{25}$. The gap $\frac1{25}$ equals the posterior variance of $p$, which is also the predictive covariance induced by the shared latent probability (Proposition~\ref{prop:8-predictive}).
+
+\solhead{8-2} $1/v_n=1+4=5$, so $v_n=0.2$ and $m_n=0.2\cdot4\cdot1=0.8$. The central $95\%$ credible interval is $0.8\pm1.96\sqrt{0.2}=[-0.077,1.677]$. The posterior predictive law of $X_5$ is $\Gauss(0.8,1+0.2)=\Gauss(0.8,1.2)$.
+
+\solhead{8-3} Squared error: the posterior mean $\frac25$. Absolute error: the median solves $6x^2-8x^3+3x^4=\frac12$; since $F(0.38)\approx0.490$ and $F(0.39)\approx0.507$, interpolation gives $x\approx0.386$. Zero--one loss (posterior mode): the density is proportional to $x(1-x)^2$, whose derivative $(1-x)(1-3x)$ vanishes at $x=\frac13$. The three actions differ because the posterior is skewed.
+
+\solhead{8-4} The posterior is $\mathrm{Beta}(S+\frac{\sqrt n}2,n-S+\frac{\sqrt n}2)$, whose mean is $\delta(S)$; by Proposition~\ref{prop:8-actions} it is the Bayes rule. Its variance is $\frac{np(1-p)}{(n+\sqrt n)^2}$ and its bias $\frac{\sqrt n(\frac12-p)}{n+\sqrt n}$, so the risk is $\frac{n[p(1-p)+(\frac12-p)^2]}{(n+\sqrt n)^2}=\frac{n/4}{(n+\sqrt n)^2}=\frac1{4(\sqrt n+1)^2}$, constant in $p$. By Proposition~\ref{prop:8-minimax} it is minimax. The sample proportion has $\sup_pR(p,S/n)=\frac1{4n}>\frac1{4(\sqrt n+1)^2}$, although its risk is smaller for $p$ near $0$ or $1$.
+
+\solhead{8-5} (a) For $Y\sim\mathrm{Ber}(p)$, $\E(Y-q)^2=p(1-q)^2+(1-p)q^2$, with derivative $2(q-p)$ in $q$, minimized at $q=p$. (b) A point forecast at the mean has expected squared error $\Var Y$; a single independent draw $\widetilde Y\sim P$ has $\E(Y-\widetilde Y)^2=2\Var Y$. Read as a score for the distribution $Q$ from which the draw is taken, the point mass at the mean beats the true law $P$, so this score is not proper.
+
+\solhead{8-6} With a flat prior and working variance one, the posterior is $\Gauss(\overline X,\frac1n)$ and the $95\%$ credible interval is $\overline X\pm\frac{1.96}{\sqrt n}$. Since $\Var\overline X=\frac4n$, its frequentist coverage is $2\Phi(0.98)-1\approx0.673$, as in Exercise~\ref{ex:4-1}. The posterior spread is the inverse curvature $-A^{-1}/n=1/n$ of the working log likelihood, while the sampling variance is the sandwich $A^{-1}BA^{-1}/n=4/n$; under misspecification Bernstein--von Mises centres the posterior correctly but gets its width wrong. With the correct variance $\sigma^2=4$ and a $\Gauss(0,1)$ prior, $v_n=\frac4{n+4}$ and $m_n=\frac{n\overline X}{n+4}$. By Proposition~3.11 of PRE-08, $\KL(\Gauss(m_n,v_n)\|\Gauss(\overline X,\frac4n))=\frac12\bigl[\frac n{n+4}-1-\log\frac n{n+4}+\frac n4(m_n-\overline X)^2\bigr]$; the first three terms tend to zero and the last is $\frac n4\cdot\frac{16\overline X^2}{(n+4)^2}=O_P(1/n)$. Pinsker's inequality gives $\TV\to0$ in probability.
+
+\section*{Chapter \ref{ch:9}: Statistics of simulation: importance sampling, score matching, and calibration}
+
+\solhead{9-1} The target is $\frac{Q(wf)}{Qw}=\frac{1/2\cdot2}{3/2}=\frac23$. For one sample the ratio cancels the weight and the estimate is $f(X_1)$, with expected value $\frac12$, so the bias is $-\frac16$. The formula of Proposition~\ref{prop:9-snis} uses $\Var_Q(w)=\frac52-\frac94=\frac14$ and $\Cov_Q(wf,w)=\E[w^2f]-\E[wf]\E w=2-\frac32=\frac12$, giving $\frac{\frac23\cdot\frac14-\frac12}{1\cdot\frac94}=-\frac4{27}\approx-0.148$: the right sign and order, with the $O(N^{-3/2})$ remainder visible at $N=1$.
+
+\solhead{9-2} Average within training runs first. By Proposition~\ref{prop:9-nested}, the total variance of each run mean is $a+b/R$, and averaging over $J$ independent runs gives $(a+b/R)/J$.
+
+\solhead{9-3} $p_\sigma=\Gauss(0,(s^2+\sigma^2)I)$, so $\nabla\log p_\sigma(y)=-\frac y{s^2+\sigma^2}$ and $\E|\nabla\log p_\sigma(Y)|^2=\frac d{s^2+\sigma^2}$. By Proposition~\ref{prop:9-dsm} the minimal loss is $\frac d{\sigma^2}-\frac d{s^2+\sigma^2}=\frac{ds^2}{\sigma^2(s^2+\sigma^2)}$. It blows up like $d/\sigma^2$ as $\sigma\to0$ and vanishes like $ds^2/\sigma^4$ as $\sigma\to\infty$, which is why losses at different noise levels are reweighted before being combined.
+
+\solhead{9-4} Given $Y=y$, $\Theta\sim\Gauss(m(y),v)$ and independently $S\sim\Gauss(m(y)+\beta,v)$, so $S-\Theta\sim\Gauss(\beta,2v)$ and $\Prob(S<\Theta\mid y)=\Phi(-\beta/\sqrt{2v})$, the same for every $y$. With $M=1$ the rank is $1$ with probability $\Phi(-\beta/\sqrt{2v})$, which differs from $\frac12$ for every $\beta\ne0$. The count of rank one over $J$ repetitions is binomial, so the test that compares it with $J/2$ has power tending to one as $J\to\infty$.
+
+\solhead{9-5} If $S$ is an independent prior draw, then marginally $\Theta$ and $S$ are i.i.d.\ $\Gauss(0,1)$ and independent of each other, and the same exchangeability argument as in Theorem~\ref{thm:9-sbc} (applied unconditionally) gives uniform ranks. Conditionally on $Y=y$, $\E[(S-\Theta)^2\mid y]=\Var S+\Var(\Theta\mid y)+(0-m(y))^2=1+v+m(y)^2$, whereas an exact posterior sampler has $2v$. The conditional diagnostic separates them whenever $1+m(y)^2>v$, which always holds.
+
+\solhead{9-6} With $J=C/(c_T+Rc_S)$, the variance is $V(R)=\frac{(a+b/R)(c_T+Rc_S)}C=\frac{ac_T+bc_S+aRc_S+bc_T/R}C$. Its derivative $\frac{ac_S-bc_T/R^2}C$ vanishes at $R_*=\sqrt{bc_T/(ac_S)}$, a minimum by convexity. When training is expensive ($c_T\gg c_S$) and training variability is small ($a\ll b$), many replicates per training run are optimal; but the term $a/J$ remains, and only more training runs reduce it.
+
+\chapter{Reading guide}
+
+\section*{Textbooks}
+\begin{itemize}
+\item \citet{wasserman2004}: a concise course covering most of Chapters~\ref{ch:1}--\ref{ch:4} and~\ref{ch:8}, at the level of CMU 36-700; \citet{bickel2015}: the text of MIT 18.655, with a fuller treatment of experiments, sufficiency, testing and decision theory.
+\item \citet{vandervaart1998}: asymptotic statistics (delta method, $M$- and $Z$-estimators, bootstrap, likelihood ratio tests, Bernstein--von Mises), the reference for Chapters~\ref{ch:4} and~\ref{ch:8}; \citet{lehmann1998} and \citet{lehmann2005}: optimal estimation and testing.
+\item \citet{wainwright2019} and \citet{shalev2014}: nonasymptotic learning theory (Chapter~\ref{ch:6}); \citet{tsybakov2009}: nonparametric estimation and minimax lower bounds (Chapter~\ref{ch:7}); \citet{hastie2009}: linear models and regularization in practice (Chapter~\ref{ch:5}); \citet{efron1993}: the bootstrap.
+\end{itemize}
+
+\section*{Papers connected to this course}
+\begin{itemize}
+\item Read \citet{hyvarinen2005} and \citet{vincent2011} alongside their respective population losses (Sections~\ref{sec:2-spatial} and~\ref{sec:9-dsm}); \citet{sriperumbudur2017} for score matching in kernel exponential families, a ridge-type problem (Chapter~\ref{ch:5}).
+\item For a simulation study, use \citet{talts2018} and \citet{zach2026} to distinguish calibration across datasets from error at one fixed observation. Write down the independent replication unit for each uncertainty estimate.
+\item \citet{chopin2004}, \citet{cerou2011} and \citet{wu2023}: particle methods beyond the i.i.d.\ analysis of Section~\ref{sec:9-snis}.
+\item \citet{bartlett2002}: Rademacher risk bounds; \citet{benjamini1995}: the false discovery rate; \citet{gneiting2007}: proper scoring rules for probabilistic forecasts and generators; \citet{massart1990}: the sharp DKW inequality.
+\end{itemize}
+
+\section*{Scope and further study}
+The minimax example proves a lower bound in a two-point normal experiment, while the kernel calculations derive pointwise bias and variance. A minimax theorem for an RKHS score estimator additionally needs a specified class of densities, a loss, a lower-bound construction for that class, and a matching upper bound. Not covered here are semiparametric efficiency, empirical process theory beyond Rademacher complexity (chaining, VC classes, local complexities), high-dimensional inference, and nonparametric Bayesian posterior contraction; \citet{vandervaart1998} and \citet{wainwright2019} are the entry points.
+
+\chapter{Self-assessment}
+
+Closed-book, about three hours; aligned with gate G4.
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item For i.i.d.\ uniform $(0,\theta)$ data, show that $X_{(n)}$ is sufficient, and compute the Rao--Blackwellization of the unbiased estimator $2X_1$.
+\item For $\Gauss(0,\sigma^2)$ data, compute the Fisher information for $\sigma^2$ and check whether $\frac1n\sum_iX_i^2$ attains the Cram\'er--Rao bound.
+\item A paired benchmark has difference standard deviation $0.2$. How many independent seeds detect a mean difference of $0.05$ with a one-sided level-$0.05$ test and power $0.9$?
+\item For i.i.d.\ Poisson($\lambda$) data, find the asymptotic law of $\log\overline X$.
+\item For ridge regression with $X^\top X=\diag(10,1)$, $\beta=(1,1)$, $\sigma^2=1$ and $\lambda=1$, compute the mean squared error and compare it with least squares.
+\item For the class $\{x\mapsto\ip w{\phi(x)}:\norm w\le2\}$ with $\norm{\phi}\le1$ and $n=400$, bound $\E\sup_g|P_ng-Pg|$.
+\item Give the optimal bandwidth exponents and the resulting rates for estimating a twice-differentiable density and its gradient in dimension $d=2$.
+\item With a uniform prior and $7$ successes in $10$ Bernoulli trials, find the posterior, its mean, and the predictive probability of two further successes.
+\item In simulation-based calibration with $M=9$ draws and $J=500$ repetitions, give the mean and standard deviation of each rank count. What is the conditional coverage of a nominal $90\%$ Gaussian interval if the sampler variance is half the posterior variance?
+\end{enumerate}
+
+\paragraph{Answers.}
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item The joint density $\theta^{-n}\ind\{X_{(n)}\le\theta\}\ind\{X_{(1)}\ge0\}$ factorizes through $X_{(n)}$. Given $X_{(n)}=t$, $X_1=t$ with probability $\frac1n$ and is otherwise uniform on $(0,t)$, so $\E[2X_1\mid X_{(n)}]=2(\frac tn+\frac{n-1}n\frac t2)=\frac{n+1}nX_{(n)}$.
+\item $\log p=-\frac12\log(2\pi\sigma^2)-\frac{x^2}{2\sigma^2}$ gives $I(\sigma^2)=\frac1{2\sigma^4}$. The estimator is unbiased with variance $\frac{2\sigma^4}n$, equal to the bound: it is efficient (an exponential-family moment).
+\item $n\ge0.2^2(1.645+1.2816)^2/0.05^2\approx137.1$, so $138$ seeds.
+\item $\sqrt n(\log\overline X-\log\lambda)\rightsquigarrow\Gauss(0,\lambda/\lambda^2)=\Gauss(0,1/\lambda)$.
+\item Ridge: $\frac{1+10}{121}+\frac{1+1}4\approx0.591$; least squares: $\frac1{10}+1=1.1$.
+\item By symmetrization and Proposition~\ref{prop:6-linear}, at most $2\cdot2\cdot1/\sqrt{400}=0.2$.
+\item Density: $h\asymp n^{-1/6}$, mean squared error $n^{-2/3}$; gradient: $h\asymp n^{-1/8}$, mean squared error $n^{-1/2}$.
+\item $\mathrm{Beta}(8,4)$, mean $\frac23$, predictive probability $\E p^2=\frac{8\cdot9}{12\cdot13}\approx0.462$ (the plug-in gives $0.444$).
+\item Mean $50$, standard deviation $\sqrt{500\cdot0.1\cdot0.9}\approx6.7$. Coverage $2\Phi(1.645\sqrt{0.5})-1=2\Phi(1.163)-1\approx0.755$.
+\end{enumerate}
+
+\cleardoublepage\phantomsection\addcontentsline{toc}{chapter}{Bibliography}
+\begin{thebibliography}{99}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+
+\bibitem[Bartlett and Mendelson(2002)]{bartlett2002}
+Peter~L. Bartlett and Shahar Mendelson.
+\newblock Rademacher and {G}aussian complexities: Risk bounds and structural results.
+\newblock \emph{Journal of Machine Learning Research}, 3:\penalty0 463--482, 2002.
+
+\bibitem[Benjamini and Hochberg(1995)]{benjamini1995}
+Yoav Benjamini and Yosef Hochberg.
+\newblock Controlling the false discovery rate: A practical and powerful approach to multiple testing.
+\newblock \emph{Journal of the Royal Statistical Society: Series B}, 57\penalty0 (1):\penalty0 289--300, 1995.
+
+\bibitem[Bickel and Doksum(2015)]{bickel2015}
+Peter~J. Bickel and Kjell~A. Doksum.
+\newblock \emph{Mathematical Statistics: Basic Ideas and Selected Topics}, volume~I.
+\newblock CRC Press, second edition, 2015.
+
+\bibitem[Boucheron et~al.(2013)Boucheron, Lugosi, and Massart]{boucheron2013}
+St{\'e}phane Boucheron, G{\'a}bor Lugosi, and Pascal Massart.
+\newblock \emph{Concentration Inequalities: A Nonasymptotic Theory of Independence}.
+\newblock Oxford University Press, 2013.
+
+\bibitem[C{\'e}rou et~al.(2011)C{\'e}rou, Del~Moral, and Guyader]{cerou2011}
+Fr{\'e}d{\'e}ric C{\'e}rou, Pierre Del~Moral, and Arnaud Guyader.
+\newblock A nonasymptotic theorem for unnormalized {F}eynman--{K}ac particle models.
+\newblock \emph{Annales de l'Institut Henri Poincar{\'e}, Probabilit{\'e}s et Statistiques}, 47\penalty0 (3):\penalty0 629--649, 2011.
+\newblock \doi{10.1214/10-AIHP358}.
+
+\bibitem[Chopin(2004)]{chopin2004}
+Nicolas Chopin.
+\newblock Central limit theorem for sequential {M}onte {C}arlo methods and its application to {B}ayesian inference.
+\newblock \emph{The Annals of Statistics}, 32\penalty0 (6):\penalty0 2385--2411, 2004.
+\newblock \doi{10.1214/009053604000000698}.
+
+\bibitem[Efron and Tibshirani(1993)]{efron1993}
+Bradley Efron and Robert~J. Tibshirani.
+\newblock \emph{An Introduction to the Bootstrap}.
+\newblock Chapman \& Hall, 1993.
+
+\bibitem[Gneiting and Raftery(2007)]{gneiting2007}
+Tilmann Gneiting and Adrian~E. Raftery.
+\newblock Strictly proper scoring rules, prediction, and estimation.
+\newblock \emph{Journal of the American Statistical Association}, 102\penalty0 (477):\penalty0 359--378, 2007.
+
+\bibitem[Hastie et~al.(2009)Hastie, Tibshirani, and Friedman]{hastie2009}
+Trevor Hastie, Robert Tibshirani, and Jerome Friedman.
+\newblock \emph{The Elements of Statistical Learning}.
+\newblock Springer, second edition, 2009.
+
+\bibitem[Hyv{\"a}rinen(2005)]{hyvarinen2005}
+Aapo Hyv{\"a}rinen.
+\newblock Estimation of non-normalized statistical models by score matching.
+\newblock \emph{Journal of Machine Learning Research}, 6\penalty0 (24):\penalty0 695--709, 2005.
+\newblock URL \url{https://www.jmlr.org/papers/v6/hyvarinen05a.html}.
+
+\bibitem[Lehmann and Casella(1998)]{lehmann1998}
+Erich~L. Lehmann and George Casella.
+\newblock \emph{Theory of Point Estimation}.
+\newblock Springer, second edition, 1998.
+
+\bibitem[Lehmann and Romano(2005)]{lehmann2005}
+Erich~L. Lehmann and Joseph~P. Romano.
+\newblock \emph{Testing Statistical Hypotheses}.
+\newblock Springer, third edition, 2005.
+
+\bibitem[Massart(1990)]{massart1990}
+Pascal Massart.
+\newblock The tight constant in the {D}voretzky--{K}iefer--{W}olfowitz inequality.
+\newblock \emph{The Annals of Probability}, 18\penalty0 (3):\penalty0 1269--1283, 1990.
+
+\bibitem[Shalev-Shwartz and Ben-David(2014)]{shalev2014}
+Shai Shalev-Shwartz and Shai Ben-David.
+\newblock \emph{Understanding Machine Learning: From Theory to Algorithms}.
+\newblock Cambridge University Press, 2014.
+
+\bibitem[Sriperumbudur et~al.(2017)Sriperumbudur, Fukumizu, Gretton, Hyv{\"a}rinen, and Kumar]{sriperumbudur2017}
+Bharath Sriperumbudur, Kenji Fukumizu, Arthur Gretton, Aapo Hyv{\"a}rinen, and Revant Kumar.
+\newblock Density estimation in infinite dimensional exponential families.
+\newblock \emph{Journal of Machine Learning Research}, 18\penalty0 (57):\penalty0 1--59, 2017.
+\newblock URL \url{https://www.jmlr.org/papers/v18/16-011.html}.
+
+\bibitem[Talts et~al.(2018)Talts, Betancourt, Simpson, Vehtari, and Gelman]{talts2018}
+Sean Talts, Michael Betancourt, Daniel Simpson, Aki Vehtari, and Andrew Gelman.
+\newblock Validating {B}ayesian inference algorithms with simulation-based calibration.
+\newblock arXiv:1804.06788, 2018.
+\newblock URL \url{https://arxiv.org/abs/1804.06788}.
+
+\bibitem[Tsybakov(2009)]{tsybakov2009}
+Alexandre~B. Tsybakov.
+\newblock \emph{Introduction to Nonparametric Estimation}.
+\newblock Springer, 2009.
+\newblock \doi{10.1007/b13794}.
+
+\bibitem[van~der Vaart(1998)]{vandervaart1998}
+Aad~W. van~der Vaart.
+\newblock \emph{Asymptotic Statistics}.
+\newblock Cambridge University Press, 1998.
+\newblock \doi{10.1017/CBO9780511802256}.
+
+\bibitem[Vincent(2011)]{vincent2011}
+Pascal Vincent.
+\newblock A connection between score matching and denoising autoencoders.
+\newblock \emph{Neural Computation}, 23\penalty0 (7):\penalty0 1661--1674, 2011.
+\newblock \doi{10.1162/NECO_a_00142}.
+
+\bibitem[Wainwright(2019)]{wainwright2019}
+Martin~J. Wainwright.
+\newblock \emph{High-Dimensional Statistics: A Non-Asymptotic Viewpoint}.
+\newblock Cambridge University Press, 2019.
+\newblock \doi{10.1017/9781108627771}.
+
+\bibitem[Wasserman(2004)]{wasserman2004}
+Larry Wasserman.
+\newblock \emph{All of Statistics: A Concise Course in Statistical Inference}.
+\newblock Springer, 2004.
+\newblock \doi{10.1007/978-0-387-21736-9}.
+
+\bibitem[Wu et~al.(2023)Wu, Trippe, Naesseth, Blei, and Cunningham]{wu2023}
+Luhuan Wu, Brian~L. Trippe, Christian~A. Naesseth, David~M. Blei, and John~P. Cunningham.
+\newblock Practical and asymptotically exact conditional sampling in diffusion models.
+\newblock In \emph{Advances in Neural Information Processing Systems}, volume~36, 2023.
+\newblock URL \url{https://proceedings.neurips.cc/paper_files/paper/2023/hash/63e8bc7bbf1cfea36d1d1b6538aecce5-Abstract.html}.
+
+\bibitem[Zach et~al.(2026)Zach, Haouchat, and Unser]{zach2026}
+Martin Zach, Youssef Haouchat, and Michael Unser.
+\newblock A statistical benchmark for diffusion-posterior-sampling algorithms.
+\newblock In \emph{International Conference on Learning Representations}, 2026.
+\newblock URL \url{https://proceedings.iclr.cc/paper_files/paper/2026/hash/b1449228e8841aa6844e516e043d107c-Abstract-Conference.html}.
+
+\end{thebibliography}
+
+\end{document}
